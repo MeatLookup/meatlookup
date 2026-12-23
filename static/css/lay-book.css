@@ -132,7 +132,8 @@ html:not(.bk-on) .bk-js { visibility: hidden; }
   .bk-chip { position: static; }
   .bk-printout { display: none; }
   body.bk-print > *:not(.bk-printout) { display: none !important; }
-  body.bk-print .bk-printout { display: block; color: #000; font-size: 13pt; }
+  body.bk-print .bk-printout { display: block; color: #000; font: 400 13pt/1.45 var(--font); }
+  .bk-printout li, .bk-printout p { font-weight: 400; color: #000; }
   .bk-printout-h { font-size: 10pt; margin: 0 0 8pt; }
   .bk-printout h2 { font-size: 16pt; text-transform: none; letter-spacing: 0; color: #000; margin: 0 0 6pt; }
   .bk-printout .bk-sheet { box-shadow: none; border: 1px solid #999; }
