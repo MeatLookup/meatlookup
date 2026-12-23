@@ -12,8 +12,8 @@ export function numbersSection(d) {
   const hasYearPage = thisYear.length > 0;
   const tiles = [
     { n: facilities.length, l: 'USDA-inspected plants', url: '/state/' },
-    { n: facilities.filter((f) => f.animals.slaughter.includes('beef')).length, l: 'slaughter beef cattle', url: '/?animal=beef#finder' },
-    { n: facilities.filter((f) => f.animals.slaughter.includes('chicken') || f.animals.processing.includes('chicken')).length, l: 'slaughter or process chicken', url: '/?animal=chicken#finder' },
+    { n: facilities.filter((f) => f.animals.slaughter.includes('beef')).length, l: 'slaughter beef cattle', url: '/animal/beef/' },
+    { n: facilities.filter((f) => f.animals.slaughter.includes('chicken') || f.animals.processing.includes('chicken')).length, l: 'slaughter or process chicken', url: '/animal/chicken/' },
     { n: inactive.filter((f) => f.inactiveDate && f.inactiveDate >= RECENT_SINCE).length, l: 'gone inactive in the past 90 days', url: '/changes/#inactive' },
     { n: recallsYear, l: `FSIS recalls in ${year}${alertsYear ? `, plus ${num(alertsYear)} public health alert${alertsYear === 1 ? '' : 's'}` : ''}`, url: hasYearPage ? `/recalls/${year}/` : '/recalls/' },
   ];
