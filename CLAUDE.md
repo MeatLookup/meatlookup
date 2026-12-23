@@ -27,7 +27,7 @@ Two audiences, two doors on the home page:
 Break none of these. They protect visitors, small farms and the owner.
 
 - **Not affiliated with USDA or FSIS.** The header notice and the footer fine print say so on every page
-  (`templates/layout.html`). Never use the USDA mark of inspection, seals or logos. The label drawing
+  (`templates/layout.html`: the `.disclaimer` line at the top of `main` and the footer fine print). Never use the USDA mark of inspection, seals or logos. The label drawing
   (`static/img/est-label.svg`) is our own drawing of a package, not the mark.
 - **Religious fields are exemptions, not certifications.** Write "halal (religious) slaughter exemption on file",
   never "certified halal" or "certified kosher". Every religious list page carries the "Exemption, not
@@ -126,11 +126,12 @@ scripts/
   lib/csv.mjs      RFC 4180 CSV reader, header normalizer, UTF-8 / Windows-1252 reading
   lib/states.mjs   state and territory codes, names, slugs
   lib/util.mjs     paths, JSON, escaping, dates, phone format, slugify, truthy, file count
+  lib/icons.mjs    inline SVG icons for templates
 templates/
   layout.html      the one page shell (head, header notice, footer stamp, scripts)
   help/*.html      help page bodies, JSON front matter in a leading <!--{...}--> comment
   about/*.html     about page bodies, same format ({{contactEmail}} etc. filled from site.config.json)
-static/            copied to dist/ as is: css/site.css, img/, js/filters.js, nearme.js, report.js
+static/            copied to dist/ as is: css/ds.css (design system), css/site.css, img/, js/filters.js, nearme.js, report.js, saved.js
                    (static/js/search-main.js is NOT copied; it becomes dist/js/search.js)
 data/              see "Data files"
 docs/              FSIS documentation PDFs (3) + README
@@ -192,7 +193,7 @@ functions), and run `npm test` after any change.
 
 | Page | URL | Notes |
 |---|---|---|
-| Home | `/` | Two doors, label drawing, 5 recent recalls, states list. WebSite + SearchAction JSON-LD. |
+| Home | `/` | Lookup, label card, processor finder, 3 recent recalls, browse rows (desktop: top states sidebar, past-90-days card). WebSite + SearchAction JSON-LD. See "Design system". |
 | Facility | `/est/<primary>/` | Primary = first number by M, P, G, I, V order. LocalBusiness JSON-LD (no street when hidden). Report a problem box. |
 | Alias number | `/est/<alias>/` | Tiny page: canonical to the primary, `noindex, follow`, meta refresh. Not in the sitemap. |
 | Inactive facility | `/est/<number>/` | Plants inactive in the past 3 years, "No longer active" callout, warning that numbers can be reused. |
@@ -208,6 +209,7 @@ functions), and run `npm test` after any change.
 | Help | `/help/`, `/help/<slug>/` | find-est-number, est-prefixes, product-of-usa, book-a-usda-processor, inspected-vs-custom-exempt, deer-and-wild-game. Order in `helpOrder`. |
 | About | `/about/contact/`, `disclaimer/`, `methodology/`, `privacy/` | Methodology carries the Dataset JSON-LD (`"dataset": true` front matter). |
 | Search | `/search/?q=` | noindex, no Google tag. |
+| Saved | `/saved/` | noindex, not in the sitemap. Lists facilities saved on this device (`localStorage.ml_saved`, `static/js/saved.js`). |
 | 404 | `/404.html` | noindex. |
 
 State slugs come from `lib/states.mjs` (50 states, DC, PR, GU, VI, AS, MP). Every page gets BreadcrumbList
@@ -309,9 +311,8 @@ Run all of these on a real build (not fixtures) and read the output:
 5. Dash grep on visitor output: `grep -rlE "$(printf '\342\200\224|\342\200\223')" dist/ | head`
    (em dash U+2014, en dash U+2013 as UTF-8 bytes; works in zsh and macOS bash 3.2) must print nothing for
    anything we wrote.
-   **It fails today** (see TODO.md): the en dash placeholder in table cells (`build-site.mjs`, `nearme.js`), "bands 1
-   (en dash) 5" in `templates/about/methodology.html`, and FSIS's own data ("Kailua (en dash) Kona"). Fix our copy; data from
-   FSIS is shown as FSIS wrote it unless a cleanup rule is added on purpose.
+   Our own copy is clean since the 2026-12-23 redesign; the only hits left are FSIS's own data ("Kailua (en dash)
+   Kona" in a Hawaii address: 5 pages plus `est-index.json`), shown as FSIS wrote it (TODO.md).
 6. `git checkout -- data/state` after a local full build, then `git status` and `git diff --cached` before
    committing: commit only your own files, never `.DS_Store`, never `dist/` or `data/out/`.
 7. Commits that do not touch `data/manual/` do not deploy anything; the site updates on the next data push or a
@@ -323,17 +324,91 @@ Run all of these on a real build (not fixtures) and read the output:
 ## Style rules (owner's rules across his sites)
 
 - **No em or en dashes in visitor copy** (pages, titles, descriptions, JSON-LD, templates, JS strings). Use a
-  comma, period, colon or parentheses; a plain hyphen for ranges ("1-5"). Not met today, see above.
-- **No emojis** in code, copy or commits. Not met today: the near-me button starts with a pushpin emoji (U+1F4CD), "Sort by distance from me"
-  (`facilityTable` in `build-site.mjs`), on about 600 pages. The `◆` brand mark is a plain shape, not an emoji.
+  comma, period, colon or parentheses; a plain hyphen for ranges ("1-5"). Empty cells say "Not listed".
+- **No emojis** in code, copy or commits. Icons are inline SVG from `scripts/lib/icons.mjs`.
 - **Plain, craigslist-simple UI.** No decoration for its own sake. Everything that matters is plain HTML text; JS
   only adds search, near-me, filters and the report buttons. Keep rows in the HTML (filters hide, never remove).
 - **Short files, one job per file** where practical. `build-data.mjs` (516 lines) and `build-site.mjs` (600
   lines) are the exceptions today; split them rather than grow them.
-- **Never show the contact email as visible text**: use a `mailto:` link labeled "Contact us". Not met today:
-  `templates/about/contact.html` prints `{{contactEmail}}` as the link text. The email also sits in the
-  `userAgent` string in `site.config.json`, which is not visitor copy.
+- **Never show the contact email as visible text**: use a `mailto:` link labeled "Contact us" (`templates/about/contact.html`
+  does). The email also sits in the `userAgent` string in `site.config.json`, which is not visitor copy.
 - Plain, honest wording; speak to the reader; no health claims.
+
+---
+
+## Design system (redesign 2026-12-23, owner mockups "Home", "State · Alabama", "Beef processors · Alabama", "Facility · Barry's Barbeque", plus desktop versions)
+
+iOS Settings look: light grey page, white rounded grouped lists with hairline separators and chevrons, small
+uppercase grey section headers, big bold page titles, a rust accent. Phones get a bottom tab bar; desktop (900px
+and wider) gets a fixed left sidebar instead. Plain HTML first: every list is links in the page, JS only adds search,
+filters, near-me, the finder labels and the Saved list.
+
+**Files.** `static/css/ds.css` = tokens and shared components (the contract; never page rules). `static/css/site.css`
+= page rules and the older parts (tables, recall list, callouts, help prose). Both are loaded by `layout.html` and
+hashed together into `cssVersion`. `scripts/lib/icons.mjs` = `icon(name)` (inline SVG, `aria-hidden`, stroke
+`currentColor`: search, map, alert, bookmark, plus, flask, back, info, help, tag, letter, pin, book, check) and
+`chev()` (row chevron). Never use emojis for icons.
+
+**Tokens (`:root` in ds.css).** `--bg` #f2f2f7, `--card` #fff, `--sep` #d1d1d6 (hairlines), `--text` #1c1c1e,
+`--text2` #636366 (secondary text), `--text3` #aeaeb2 (chevrons and dots only, never text), `--accent` #b5452b
+(links, back buttons, active tab, primary button; `--accent-press` #93361f hover), `--accent-soft` #f6e3dd,
+`--notice-bg` #fdf3d7 / `--notice-fg` #463810, `--side-bg` #e9e9ee, `--radius` 12px, `--mono` for EST numbers.
+Chips (bg/fg): Very small butter `--chip-vsmall-*` #fcefc7/#6b5000, Slaughter pink `--chip-slaughter-*`
+#fbe0da/#8f2f1c, Processing grey `--chip-processing-*` #ebebf0/#48484d, Custom-exempt green `--chip-exempt-*`
+#dcf1e1/#1d6332, Small blue `--chip-small-*` #dde8fa/#21508a, Large purple `--chip-large-*` #ebe1f8/#5a378c.
+
+**Contrast (WCAG ratio, computed from these hex values, 2026-12-23).** Accent on white 5.45, on `--bg` 4.89, on
+`--side-bg` 4.51; white on accent 5.45; `--text2` on white 5.99, on `--bg` 5.37, on `--side-bg` 4.95, on the
+sidebar hover #e0e0e6 4.55; tab bar idle #6c6c70 4.97; placeholder #58585d on the grey field 5.53; chips 6.14
+(exempt) to 7.65 (processing); notice text 10.35, notice link 4.93; soft button 6.08; white letters on the animal
+squares 5.81 (pork) to 8.68 (bison). Recheck with a script after changing any colour; keep everything 4.5 or more.
+Tap targets: rows, pills, segments, tabs, back links and footer links are 44px or taller.
+
+**Components (class names are shared by every template).**
+- `.pg-nav` page header row: `.crumbs` (desktop trail) + `.pg-back` (phone back link to the parent crumb) +
+  optional `.pg-act` (right link, `page({ action: {name, url} })`). `page()` draws it from `crumbs`; a body that
+  contains `class="pg-nav"` or `class="crumbs"` draws its own and the layout skips it. Title block `.pg-head` with
+  `h1` and `.pg-sub`.
+- `.sec-h` uppercase section header (use an `h2`), `.group-foot` small grey text under a group.
+- `.group` white rounded list; `.row` (an `a` or `button`) with `.row-ico` (30px coloured square) or `.dot`
+  (`.dot-red|orange|green|grey`), `.row-main` > `.row-title` + `.row-sub`, `.row-val` (grey right value),
+  `.row-chev`. `.row-sep` adds a hairline to a row that is not a direct sibling. `.group-pad` for a padded block.
+  Build rows in `build-site.mjs` with `rowHtml({ url, title, sub, val, ico, dot, external, cls })`.
+- `.chip` + `.chip-vsmall|slaughter|processing|exempt|small|large` tag chips; `.chips-row` wraps them.
+- `.seg` segmented control (buttons with `aria-pressed`, or labels wrapping radios), `.pill` filter pill
+  (`aria-pressed="true"` = dark), `.pills` sideways-scrolling row. Table filter buttons in `facilityTable` are
+  `.pill`s (`.chip` is the tag look, not a button).
+- `.notice` yellow info box (an `.ico` then `<p>`), `.tiles` / `.tile` stat tiles (4 across, 2 under 360px).
+- `.btn` (accent), `.btn.secondary`, `.btn.soft`; `.sfield` search field.
+- `.tabbar` (phones, `navHtml()` in `build-site.mjs`): Look up `/`, Processors `/state/` (also facility, changes and
+  cell-cultured pages), Recalls `/recalls/`, Saved `/saved/`.
+- `.side` (desktop sidebar, `layout.html`): `.side-brand`, `.side-nav` (Look up a number, Processors by state,
+  Recalls, New & closed, Cell-cultured, Saved; `.on` = current), then the page's own sections from the
+  `{{{side}}}` slot: `page({ side })`, built with `sideSec(title, [{ name, url, n, on }])` (`.side-sec`,
+  `.side-h`, `.side-row`, `.side-n`, `.side-row.on`). Each state page passes `stateSide(cur)` (by animal, special
+  cases).
+- `.mob-only` / `.desk-only` (site.css) show a block only under / from 900px.
+- Footer (inside `main`): the `<!--stamp-->` "USDA data updated" line, links (Contact goes to `/about/contact/`,
+  labeled "Contact us"), the independence fine print and the analytics note. The top line of every page is
+  `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
+
+**Pages drawn by this system.** Home (`/`): phone = brand title, search, door card with label drawing and help rows,
+finder (animal `.seg` Beef/Pork/Lamb/Goat/Chicken, state row with an invisible native select, find button whose
+text `search-main.js` keeps in step), 3 latest real recalls (dot red Class I, orange Class II, grey otherwise; each
+opens the FSIS notice), Browse rows. Desktop = sidebar Top states (6 largest by count) and About, title, lead, wide
+search, two-column grid (Where's the number? | Find a USDA processor, Recent recalls | Past 90 days in the
+directory). State (`/state/<slug>/`): back "States", "Change" to `/state/`, tiles, animals with coloured letter
+squares (`ANIMAL_COLORS`), special cases (custom, religious, halal, kosher, largest), recent changes in the state
+(new grants and plants gone inactive in the 90 days before the data date, `RECENT_SINCE`), then every facility in
+`facilityTable`. States index (`/state/`) is one grouped list. `/changes/` lists new grants of inspection
+(`#new-grants`) and plants gone inactive (`#inactive`) in those 90 days, then the weekly diffs. `/saved/` (noindex,
+not in the sitemap) is filled by `static/js/saved.js` from `localStorage.ml_saved` = `[{k, n, c, u}]` newest first,
+written by the facility page bookmark; it stays on the device.
+
+**Left out on purpose (no real data or not allowed):** "Scan a label" (nothing reads a label), the microphone in the
+search field, "Or use your location" on the home finder (near-me works on list pages only), the round "U.S.
+INSPECTED ... USDA" seal (imitates the mark of inspection; never draw it), example rows and counts from the mockups.
+Animal squares use the group's first letter, not drawn animals.
 
 ---
 

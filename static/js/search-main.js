@@ -107,12 +107,32 @@
     if (q) run(page, q);
   }
 
-  // Farmer door on the home page: state + animal -> /state/<slug>/<animal>/
+  // Farmer door on the home page: animal (segmented) + state -> /state/<slug>/<animal>/
   var finder = document.getElementById('processor-finder');
-  if (finder) finder.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var st = finder.elements.state.value, an = finder.elements.animal.value;
-    if (!st) return;
-    location.href = '/state/' + st + '/' + (an ? an + '/' : '');
-  });
+  if (finder) {
+    var selects = finder.querySelectorAll('[data-finder-state]');
+    var label = finder.querySelector('[data-finder-label]');
+    var longBtn = finder.querySelector('[data-finder-long]');
+    var shortBtn = finder.querySelector('[data-finder-short]');
+    var picked = function () { var a = finder.querySelector('input[name=animal]:checked'); return a ? a.value : ''; };
+    var animalName = function () { var a = finder.querySelector('input[name=animal]:checked'); return a ? a.parentNode.textContent.trim().toLowerCase() : ''; };
+    var stateVal = function () { return selects.length ? selects[0].value : ''; };
+    var update = function () {
+      var sel = selects[0], name = sel && sel.value ? sel.options[sel.selectedIndex].text : '';
+      if (label) label.textContent = name || 'Choose';
+      if (longBtn) longBtn.textContent = name ? 'Find ' + animalName() + ' processors in ' + name : 'Choose a state';
+      if (shortBtn) shortBtn.textContent = 'Find ' + animalName();
+    };
+    selects.forEach(function (s) {
+      s.addEventListener('change', function () { selects.forEach(function (o) { o.value = s.value; }); update(); });
+    });
+    finder.addEventListener('change', function (e) { if (e.target.name === 'animal') update(); });
+    update();
+    finder.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var st = stateVal(), an = picked();
+      if (!st) { (selects[0].offsetParent ? selects[0] : selects[selects.length - 1]).focus(); return; }
+      location.href = '/state/' + st + '/' + (an ? an + '/' : '');
+    });
+  }
 })();
