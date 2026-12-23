@@ -58,14 +58,14 @@ export function farmBanner() {
 const STATE_DIR = new URL('../../static/img/states/', import.meta.url);
 const STATE_ALT = {
   alabama: 'Watercolor of a white farmhouse with chickens and planted rows in Alabama',
-  alaska: 'Watercolor of a farmhouse and red barns by a lake below snowy mountains in Alaska',
+  alaska: 'Watercolor of a log cabin with a blue roof and caribou in a meadow below snowy peaks and a glacier in Alaska',
   arizona: 'Watercolor of saguaro cactus, a windmill and a small ranch house below red cliffs in Arizona',
   arkansas: 'Watercolor of a red barn and farmhouse beside a pond in Arkansas',
   california: 'Watercolor of a farmhouse with a red tile roof and golden hills in California',
   colorado: 'Watercolor of a ranch house and wooden barns below snowy peaks in Colorado',
   connecticut: 'Watercolor of a white farmhouse, a church steeple and autumn trees in Connecticut',
   delaware: 'Watercolor of a farmhouse on a green rise above a pond in Delaware',
-  florida: 'Watercolor of a white farmhouse with palm trees, cows and a pond in Florida',
+  florida: 'Watercolor of a white farmhouse among palms and orange trees with egrets beside a pond in Florida',
   georgia: 'Watercolor of a white farmhouse on a dirt road with blossoming peach trees in Georgia',
   hawaii: 'Watercolor of a white farmhouse above the ocean with palm trees in Hawaii',
   idaho: 'Watercolor of green crop fields and a white barn below mountains in Idaho',
@@ -95,6 +95,18 @@ const STATE_ALT = {
   oklahoma: 'Watercolor of a white farmhouse with a red roof and a windmill on the open prairie in Oklahoma',
   oregon: 'Watercolor of a weathered wooden barn below forested hills in Oregon',
   pennsylvania: 'Watercolor of a stone barn, a silo and grazing cows on a green hillside in Pennsylvania',
+  'rhode-island': 'Watercolor of a shingled cottage above the sea with a sailboat and grazing cows in Rhode Island',
+  'south-carolina': 'Watercolor of a white farmhouse with a wide porch under spreading oak trees in South Carolina',
+  'south-dakota': 'Watercolor of bison grazing near a red barn below dark wooded hills at sunset in South Dakota',
+  tennessee: 'Watercolor of a log cabin among wildflowers and rolling green hills in Tennessee',
+  texas: 'Watercolor of a white farmhouse, a windmill and a longhorn steer at dusk in Texas',
+  utah: 'Watercolor of a red brick farmhouse below towering red rock buttes in Utah',
+  vermont: 'Watercolor of a red barn and a white farmhouse on a hill among autumn maples in Vermont',
+  virginia: 'Watercolor of a brick manor house behind a white fence among rolling hills in Virginia',
+  washington: 'Watercolor of a weathered barn and grazing cows below a snowy volcano in Washington',
+  'west-virginia': 'Watercolor of a wooden cabin in a green mountain valley with grazing cattle and sheep in West Virginia',
+  wisconsin: 'Watercolor of red barns, blue silos and a white farmhouse on rolling green fields in Wisconsin',
+  wyoming: 'Watercolor of a log ranch house and an antler gate with bison below jagged mountains in Wyoming',
 };
 // Desktop crop (4:1 box over the 3:1 strip, so phones show the whole strip and ignore it): object-position per state.
 const STATE_POS = { oklahoma: '50% 100%' };
