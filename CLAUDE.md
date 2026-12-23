@@ -215,6 +215,40 @@ JSON-LD. Titles end in " | MeatLookup". A fixture build makes every page noindex
 
 ---
 
+## Facility and state + animal pages (redesign 2026-12-23)
+
+Owner mockups: "Facility · Barry's Barbeque" and "Beef processors · Alabama" (phone), plus their desktop versions.
+Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}`, `.pg-nav`, `.group`, `.row`,
+`.chip-*`, `.seg`, `.pill`, `.notice`, `.tiles`). Page-only CSS is `static/css/pages.css` (loaded on every page after
+`site.css`; every rule is scoped to `.pp-list`, `.pp-fac`, `table.plist` or the sidebar pieces it names).
+
+| File | Job |
+|---|---|
+| `scripts/lib/page-facility.mjs` | Facility body + sidebar (`facilityPage(f, ctx)` returns `{ body, side }`); exports `SIZE_CHIP`, `estSeal()` |
+| `scripts/lib/page-list.mjs` | State + animal list body (`animalListPage`) |
+| `scripts/lib/nearby.mjs` | Nearest 3 active plants by FSIS coordinates (build time, 1-degree grid, within 150 mi), for the facility sidebar |
+| `static/js/facility.js` | Share (share sheet, else copy link) and Save (`localStorage.ml_saved` = `[{k, n, c, u}]`, newest first, read by `/saved/`) |
+| `static/js/list.js` | All / Slaughter / Processing only, pills (Nearest first, Very small only, Custom-exempt, Religious exemption), "Showing N of M", distance column, Export CSV of the rows shown (made on the device) |
+
+- **List page** (`/state/<state>/<animal>/`): one `<table class="plist">`, a real table from 900px and card rows on
+  phones (the name link's `::after` covers the row). Rows stay in the HTML; filters only hide. "Processing only" means
+  processes this animal and does not slaughter it. Pills appear only when they would change the list. Distance shows
+  only after "Nearest first" and a location; the location never leaves the device. Desktop sidebar: "<State> · by
+  animal" (counts, current one `.on`) and "Special cases". Five tiles are this animal's numbers, not the state's.
+  The notice keeps the hard-rule sentence "Call to check availability and prices". No Map button: the site has no map.
+- **Facility page** (`/est/<primary>/`): round badge with "EST." and the number only. **Never add "U.S. INSPECTED",
+  "USDA" or any department wording to it**: that would imitate the USDA mark of inspection (hard rule); the owner's
+  mockup showed it and it was left out on purpose. Number cards and four action tiles on phones; header buttons
+  (phone, Directions, share, save) on desktop. Grid areas on desktop: Contact | Inspection, Animals | Activities +
+  Recalls, Help | Recalls. "FSIS district" shows the directory's district number (`district`, added to
+  build-data 2026-12-23); FSIS publishes no district names in these files, so none are shown. "Since <year>" is the
+  earliest recall date in the loaded recall data. Report buttons keep the `report_problem` reasons; "I own this
+  facility" links to `/about/contact/` (no event). Inactive facility pages keep the older layout.
+- Header chips: "Recall notice lists this number" (number match), "Possibly related recall" (name match only), or
+  "No recalls matched". Never a stronger word.
+
+---
+
 ## Data files and outputs
 
 | Path | Committed? | What |
