@@ -59,6 +59,14 @@ if (projected > cfg.maxFiles) errors.push(`Projected ${projected} files is over 
 if (meta.recallsStale) warnings.push('Recall feed failed this week; last week\'s recalls are reused. Directory still publishes.');
 if (!meta.recallsStale && !c.recalls) warnings.push('Recall feed parsed but no recalls kept.');
 
+// A recall whose notice prints no EST number must never link to a plant (owner rule, 2026-12-23): not in the
+// recall's own match lists, and not in any facility's recall list.
+const recallList = readJSON(p('data', 'out', 'recalls.json'), []);
+const noEst = new Set(recallList.filter((r) => !r.estNumbersInText?.length).map((r) => r.id));
+const badRecalls = recallList.filter((r) => noEst.has(r.id) && (r.numberMatches?.length || r.nameMatches?.length));
+const badFacs = [...facilities, ...readJSON(p('data', 'out', 'inactive.json'), [])].filter((f) => (f.recalls ?? []).some((x) => noEst.has(x.id)));
+if (badRecalls.length || badFacs.length) errors.push(`Recalls with no EST number in the notice are linked to plants: ${[...badRecalls.map((r) => r.id), ...badFacs.map((f) => f.primary)].slice(0, 10).join(', ')}`);
+
 for (const w of warnings) console.warn(`⚠ ${w}`);
 if (errors.length) {
   console.error(`\n✖ check failed (${errors.length}):`);

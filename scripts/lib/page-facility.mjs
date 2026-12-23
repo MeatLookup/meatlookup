@@ -41,7 +41,9 @@ function animalRows(f, groupLabel) {
 const andList = (arr) => arr.length < 2 ? arr.join('') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`;
 
 export function facilityPage(f, ctx) {
-  const { meta, aliases, recallById, recallItem, RECALL_NOTE, groupLabel, allGroups, cityLine, nearby, recallsSince, SLAUGHTER_BANDS, crumbsHtml = '' } = ctx;
+  const { meta, aliases, recallById, recallItem, RECALL_NOTE, groupLabel, allGroups, cityLine, nearby, recallsSince, SLAUGHTER_BANDS, crumbsHtml = '', recentSince = null } = ctx;
+  // "New": FSIS grant date in the 90 days before the data date (same window as /changes/).
+  const isNew = Boolean(recentSince && f.grantDate && f.grantDate >= recentSince);
   const phone = fmtPhone(f.phone);
   const place = [f.city, f.stateName ?? f.state].filter(Boolean).join(', ');
   const mapQuery = f.addressHidden ? `${f.company}, ${cityLine(f)}` : `${f.company}, ${f.street ?? ''}, ${cityLine(f)} ${f.zip ?? ''}`;
@@ -50,7 +52,7 @@ export function facilityPage(f, ctx) {
   const byNumber = linked.filter((x) => x.match === 'number');
   const byName = linked.filter((x) => x.match === 'name');
   const recallChip = byNumber.length ? '<span class="chip chip-slaughter">Recall notice lists this number</span>'
-    : byName.length ? '<span class="chip chip-processing">Possibly related recall</span>'
+    : byName.length ? '<span class="chip chip-processing">Possibly related (company name match)</span>'
       : '<span class="chip chip-exempt">No recalls matched</span>';
   const religious = f.exemptions.religious.map((k) => RELIGIOUS[k]);
   const numsText = f.numbers.map((n) => `${PREFIX[n[0]] ?? 'EST.'} <span class="mono">${esc(n)}</span>`).join(' · ');
@@ -75,7 +77,7 @@ ${f.stateSlug ? `<a class="pg-back" href="/state/${f.stateSlug}/">${icon('back')
     <h1>${esc(f.company)}</h1>
     <p class="fac-place">${esc(place)}${f.county ? ` · ${esc(f.county)} County` : ''}<span class="fac-nums-inline"> · ${numsText}</span></p>
     ${f.dbas.length ? `<p class="fac-dba">Also does business as: ${f.dbas.map(esc).join('; ')}</p>` : ''}
-    <p class="chips-row">${f.size ? `<span class="chip ${SIZE_CHIP[f.size] ?? 'chip-processing'}">${esc(f.size)} plant</span>` : ''}<span class="chip chip-exempt"><span class="dot dot-live" aria-hidden="true"></span>Active</span><span class="fac-recall-chip">${recallChip}</span></p>
+    <p class="chips-row">${f.size ? `<span class="chip ${SIZE_CHIP[f.size] ?? 'chip-processing'}">${esc(f.size)} plant</span>` : ''}<span class="chip chip-exempt"><span class="dot dot-live" aria-hidden="true"></span>Active</span>${isNew ? '<span class="chip chip-small">New</span>' : ''}<span class="fac-recall-chip">${recallChip}</span></p>
   </div>
   <div class="fac-hbtns">
     ${phone ? `<a class="hbtn" href="tel:${phone.tel}">${icon('phone')}<span>${esc(phone.display)}</span></a>` : ''}
@@ -109,7 +111,7 @@ ${f.stateSlug ? `<a class="pg-back" href="/state/${f.stateSlug}/">${icon('back')
   <h2 class="sec-h" id="h-insp">Inspection details</h2>
   <ul class="group">
     ${f.size ? `<li class="row"><span class="row-main"><span class="row-title">Size</span>${sizeNote ? `<span class="row-sub">${esc(sizeNote)}</span>` : ''}</span><span class="row-val">${esc(f.size)}</span></li>` : ''}
-    ${f.grantDate ? `<li class="row"><span class="row-main">Grant of inspection</span><span class="row-val">${fmtDate(f.grantDate)}</span></li>` : ''}
+    ${f.grantDate ? `<li class="row"><span class="row-main">${isNew ? '<span class="row-title">Grant of inspection</span><span class="row-sub">New: granted in the past 90 days. <a href="/changes/#new-grants">All new plants</a></span>' : 'Grant of inspection'}</span><span class="row-val">${fmtDate(f.grantDate)}</span></li>` : ''}
     ${f.district ? `<li class="row"><span class="row-main">FSIS district</span><span class="row-val">${esc(f.district)}</span></li>` : ''}
     ${f.volume.slaughter ? `<li class="row row-band"><span class="row-main"><span class="row-title">Slaughter volume</span><span class="row-sub">${esc(SLAUGHTER_BANDS[f.volume.slaughter])} in the past 360 days</span></span><span class="row-val">Band ${f.volume.slaughter} of 5</span>${bandBar(f.volume.slaughter)}</li>` : ''}
     ${f.volume.processing ? `<li class="row row-band"><span class="row-main">Processing volume</span><span class="row-val">Band ${f.volume.processing} of 5</span>${bandBar(f.volume.processing)}</li>` : ''}
@@ -133,7 +135,7 @@ ${f.stateSlug ? `<a class="pg-back" href="/state/${f.stateSlug}/">${icon('back')
 <section class="g-recalls" id="recalls" aria-labelledby="h-recalls">
   <h2 class="sec-h" id="h-recalls">Recalls</h2>
   ${linked.length ? `${byNumber.length ? `<div class="group group-pad"><h3 class="grp-h">Recall notice lists this EST number</h3><ul class="recall-list">${byNumber.map((x) => recallItem(x.r, { showFacilities: false })).join('')}</ul></div>` : ''}
-  ${byName.length ? `<div class="group group-pad"><h3 class="grp-h">Possibly related recall (company name match)</h3><ul class="recall-list">${byName.map((x) => recallItem(x.r, { showFacilities: false })).join('')}</ul></div>` : ''}
+  ${byName.length ? `<div class="group group-pad"><h3 class="grp-h">Possibly related (company name match)</h3><ul class="recall-list">${byName.map((x) => recallItem(x.r, { showFacilities: false })).join('')}</ul></div>` : ''}
   <div class="group-foot">${RECALL_NOTE}</div>`
     : `<ul class="group"><li class="row"><span class="ok-ico">${icon('check')}</span><span class="row-main">No recalls matched</span>${recallsSince ? `<span class="row-val">Since ${recallsSince}</span>` : ''}</li></ul>
   <p class="group-foot">Matched on EST. ${andList(f.numbers.map(esc))} in FSIS recall notices.</p>`}

@@ -37,7 +37,7 @@ export function homePage(ctx) {
 
   // Recalls
   const recallDot = (r) => /class i\b(?!i)/i.test(r.classification ?? '') ? 'red' : /class ii\b(?!i)/i.test(r.classification ?? '') ? 'orange' : 'grey';
-  const recallSub = (r) => [r.classification || r.type, r.reason && r.reason.replace(/\s*,\s*/g, ', '), r.estNumbersInText?.[0] && `EST. ${r.estNumbersInText[0]}`, r.date && fmtShort(r.date)].filter(Boolean).join(' · ');
+  const recallSub = (r) => [r.classification || r.type, r.reason && r.reason.replace(/\s*,\s*/g, ', '), r.estNumbersInText?.[0] && `EST. ${r.estNumbersInText[0]}`, !r.numberMatches?.length && r.nameMatches?.length && 'Possibly related (company name match)', r.date && fmtShort(r.date)].filter(Boolean).join(' · ');
   const recallRows = (list) => list.map((r) => rowHtml({ url: r.url || cfg.fsis.recallsPage, title: r.title, sub: recallSub(r), dot: recallDot(r), external: true, cls: 'row-recall' })).join('');
   const homeRecalls = recalls.slice(0, 6);
   const year = Number(meta.dataDate.slice(0, 4));

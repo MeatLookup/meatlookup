@@ -33,7 +33,7 @@ Break none of these. They protect visitors, small farms and the owner.
   never "certified halal" or "certified kosher". Every religious list page carries the "Exemption, not
   certification" callout; the facility page says "This is an exemption, not a certification."
 - **Recall wording.** A number match reads "Recall notice lists this EST number". A company name match reads
-  "Possibly related recall (company name match)" and is never shown as certain. `RECALL_NOTE` in
+  "Possibly related (company name match)" and is never shown as certain; a notice with no EST number links to no plant (see "New plants, recall links, ZIP fix"). `RECALL_NOTE` in
   `build-site.mjs` adds that a listed number does not always mean that facility was at fault. Name matches are
   skipped when a company name is shared by more than 3 plants. Recall entries stay short (title, date, class,
   reason, states, FSIS number, link to the official notice); never copy the press release.
@@ -248,6 +248,31 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
   facility" links to `/about/contact/` (no event). Inactive facility pages keep the older layout.
 - Header chips: "Recall notice lists this number" (number match), "Possibly related recall" (name match only), or
   "No recalls matched". Never a stronger word.
+
+---
+
+## New plants, recall links, ZIP fix (2026-12-23, branch home-fixes)
+
+- **New = grant date in the past 90 days** (`RECENT_SINCE` in `build-site.mjs`, 90 days before the data date). No
+  weekly diff needed. Shown on `/changes/#new-grants` (183 on the 2026-12-23 data), the state pages' recent changes,
+  the home "new grants" rows, and as a "New" chip on the facility page header (`isNew` in `page-facility.mjs`,
+  `ctx.recentSince`), with "New: granted in the past 90 days" under the grant row.
+- **`/changes/` says 90 days everywhere** (title, description, lede, headings). The weekly directory diffs use the same
+  90-day window and their section (`#weekly`) is left out entirely while `history.json` has none in that window.
+- **Recall links.** `build-data.mjs` name-matches a recall only when its notice prints an EST number we could not find
+  in the directory; a notice with no EST number at all (`estNumbersInText` empty, 288 of 1,250 on 2026-12-23, e.g.
+  PHA-12222026-01, the burrito alert) links to no plant, also for recalls reused from the cache. Name-only matches
+  dropped from 65 to 11. Every name match reads "Possibly related (company name match)" (recall lists, facility chip
+  and heading, home recent-recall rows). `check.mjs` fails the build if any recall without an EST number has a
+  match or appears in any facility's recall list.
+- **ZIP codes.** FSIS's CSV drops leading zeros ("7207" for Elizabeth, NJ 07207; "956" for Bayamon, PR 00956).
+  `fixZip` pads 3 and 4 digit ZIPs back to 5 only in CT, MA, ME, NH, NJ, RI, VT, PR, VI (646 facilities). Two short
+  ZIPs elsewhere are FSIS errors left as written: M47309 Jessup, MD "6877" and P3442 Bronx, NY "1457".
+- **Spot check (2026-12-23)** of M46006, M5934, I3546, M8615 pages against `data/manual/mpi.csv` and
+  `supplement.csv`: name, DBAs, phone, street, city, state, size, grant date, activities and species all match
+  (activities in plain words, species grouped by animal; "N / A" size shows no size row). Only mismatch was the ZIP
+  above. M46006 "AZ Grass Fed Beef" has its street hidden by the home-like rule (very small, no business word in the
+  name: "beef" is not in `BUSINESS_RE`); that is policy, not a bug, but worth a look.
 
 ---
 

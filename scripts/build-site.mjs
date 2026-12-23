@@ -195,10 +195,10 @@ function recallItem(r, { showFacilities = true } = {}) {
   return `<li>
   <div>${recallTags(r)} ${recallLink(r)}</div>
   <div class="recall-meta">${r.date ? fmtDate(r.date) : ''}${r.reason ? ` · ${esc(r.reason)}` : ''}${r.states ? ` · States: ${esc(r.states)}` : ''}${r.number ? ` · FSIS ${esc(r.number)}` : ''}</div>
-  ${showFacilities ? facLinks(r.numberMatches, 'Recall notice lists this EST number') + facLinks(r.nameMatches, '<span class="tag maybe">Possibly related</span> company name match') : ''}
+  ${showFacilities ? facLinks(r.numberMatches, 'Recall notice lists this EST number') + facLinks(r.nameMatches, '<span class="tag maybe">Possibly related (company name match)</span>') : ''}
 </li>`;
 }
-const RECALL_NOTE = '<p class="muted small">A recall notice that lists an establishment number doesn\'t always mean that facility was at fault. "Possibly related" means only the company name matched, and the link may be wrong. Read the official FSIS notice for details.</p>';
+const RECALL_NOTE = '<p class="muted small">A recall notice that lists an establishment number doesn\'t always mean that facility was at fault. "Possibly related (company name match)" means only the company name matched, and the link may be wrong. A notice that lists no EST number is never linked to a plant. Read the official FSIS notice for details.</p>';
 
 // ---------- design-system row helpers (see CLAUDE.md "Design system") ----------
 // One grouped-list row: { url, title, sub?, val?, ico?, dot?, external? }.
@@ -263,7 +263,7 @@ const recallsSince = recalls.map((r) => r.date).filter(Boolean).sort()[0]?.slice
 const nearbyBy = nearbyMap(facilities, 3);
 function facilityPage(f) {
   const phone = fmtPhone(f.phone);
-  const { body, side } = facilityBody(f, { meta, aliases, recallById, recallItem, RECALL_NOTE, groupLabel, allGroups, cityLine, SLAUGHTER_BANDS, recallsSince, nearby: nearbyBy.get(f.key) ?? [], crumbsHtml: crumbTrail(facilityCrumbs(f)) });
+  const { body, side } = facilityBody(f, { meta, aliases, recallById, recallItem, RECALL_NOTE, groupLabel, allGroups, cityLine, SLAUGHTER_BANDS, recallsSince, nearby: nearbyBy.get(f.key) ?? [], crumbsHtml: crumbTrail(facilityCrumbs(f)), recentSince: RECENT_SINCE });
   const title = `EST. ${f.primary}: ${f.company}, ${cityLine(f)}`;
   const desc = `${f.company} in ${cityLine(f)} holds USDA establishment number${f.numbers.length > 1 ? 's' : ''} ${f.numbers.join(', ')}. ${f.slaughter.length ? `Slaughters ${f.slaughter.map((s) => s.label.toLowerCase()).slice(0, 5).join(', ')}. ` : ''}${f.processing.length ? `Processes ${f.processing.map((s) => s.label.toLowerCase()).slice(0, 5).join(', ')}. ` : ''}Size, activities and recalls.`;
   const org = {
@@ -498,24 +498,25 @@ for (const y of years) {
 // ---------- changes ----------
 const event = { date: changes.date, added: changes.added, removed: changes.removed };
 const fullHistory = changes.baseline && (changes.added.length || changes.removed.length) ? [event, ...history.filter((h) => h.date !== event.date)] : history;
-const cutoff = new Date(Date.now() - 35 * 864e5).toISOString().slice(0, 10);
-const recent = fullHistory.filter((h) => h.date >= cutoff);
+// Weekly diffs use the same 90-day window as the grant-date and inactive lists, so every number on the page
+// covers the same period. The weekly section is left out while no diff has been recorded.
+const recent = fullHistory.filter((h) => h.date >= RECENT_SINCE);
 const changeRows = (arr, linkIt) => arr.map((x) => `<li>${linkIt && facByKey.has(x.key) ? `<a href="/est/${x.key}/">${esc(x.company)}</a>` : esc(x.company)} <span class="muted">EST. ${esc(x.primary ?? x.key.toUpperCase())} · ${esc([x.city, x.state].filter(Boolean).join(', '))}</span></li>`).join('');
 page('/changes/', {
   title: 'New and Closed USDA Meat & Poultry Facilities',
-  description: 'USDA-inspected facilities added to or no longer listed in the FSIS directory in the past month.',
+  description: 'USDA-inspected meat and poultry facilities with a new grant of inspection or gone inactive in the past 90 days, from FSIS grant dates and FSIS\'s inactive establishment list.',
   crumbs: [{ name: 'New & closed', url: '/changes/' }],
   body: `<h1>New and no-longer-listed facilities</h1>
-<p class="lede">New grants of inspection and plants gone inactive in the past 90 days, plus weekly differences in FSIS's directory. "No longer listed" can mean a plant closed, merged or changed numbers.</p>
+<p class="lede">New grants of inspection and plants gone inactive in the past 90 days${recent.length ? ', plus weekly differences in FSIS\'s directory over the same 90 days' : ''}. A plant counts as new when its FSIS grant date falls in the past 90 days. ${recent.length ? '"No longer listed" and "gone inactive" can' : '"Gone inactive" can'} mean a plant closed, merged or changed numbers.</p>
 ${(() => {
   const closed = inactive.filter((f) => f.inactiveDate && f.inactiveDate >= RECENT_SINCE).sort((a, b) => b.inactiveDate.localeCompare(a.inactiveDate));
   const grants = facilities.filter((f) => f.grantDate && f.grantDate >= RECENT_SINCE).sort((a, b) => b.grantDate.localeCompare(a.grantDate) || a.company.localeCompare(b.company));
-  return (grants.length ? `<h2 id="new-grants">New grants of inspection in the past 90 days (${grants.length})</h2><p class="small muted">From the grant date in FSIS's directory. A new grant can also mean a new owner or a new number for an existing plant.</p><ul>${grants.map((f) => `<li><a href="${f.url}">${esc(f.company)}</a> <span class="muted">EST. ${esc(f.primary)} · ${esc(cityLine(f))} · granted ${fmtDate(f.grantDate)}</span></li>`).join('')}</ul>` : '')
-    + (closed.length ? `<h2 id="inactive">Gone inactive in the past 90 days (${closed.length})</h2><p class="small muted">From FSIS's inactive establishment list.</p><ul>${closed.map((f) => `<li><a href="${f.url}">${esc(f.company)}</a> <span class="muted">EST. ${esc(f.primary)} · ${esc(cityLine(f))} · inactive ${fmtDate(f.inactiveDate)}</span></li>`).join('')}</ul>` : '') + '<h2>Weekly directory changes</h2>';
+  return (grants.length ? `<h2 id="new-grants">New grants of inspection in the past 90 days (${grants.length})</h2><p class="small muted">From the grant date in FSIS's directory. A new grant can also mean a new owner or a new number for an existing plant.</p><ul>${grants.map((f) => `<li><a href="${f.url}">${esc(f.company)}</a> <span class="muted">EST. ${esc(f.primary)} · ${esc(cityLine(f))} · granted ${fmtDate(f.grantDate)}</span></li>`).join('')}</ul>` : '<h2 id="new-grants">New grants of inspection in the past 90 days (0)</h2><p>No facility in this week\'s FSIS directory has a grant date in the past 90 days.</p>')
+    + (closed.length ? `<h2 id="inactive">Gone inactive in the past 90 days (${closed.length})</h2><p class="small muted">From FSIS's inactive establishment list.</p><ul>${closed.map((f) => `<li><a href="${f.url}">${esc(f.company)}</a> <span class="muted">EST. ${esc(f.primary)} · ${esc(cityLine(f))} · inactive ${fmtDate(f.inactiveDate)}</span></li>`).join('')}</ul>` : '');
 })()}
-${recent.length ? recent.map((h) => `<h2>Week of ${fmtDate(h.date)}</h2>
-${h.added.length ? `<h3>Added (${h.added.length})</h3><ul>${changeRows(h.added, true)}</ul>` : ''}
-${h.removed.length ? `<h3>No longer listed (${h.removed.length})</h3><ul>${changeRows(h.removed, false)}</ul>` : ''}`).join('') : '<p>No changes recorded in the past month yet. This page fills in from the weekly updates.</p>'}`,
+${recent.length ? `<h2 id="weekly">Weekly directory changes in the past 90 days</h2>${recent.map((h) => `<h3>Week of ${fmtDate(h.date)}</h3>
+${h.added.length ? `<h4>Added (${h.added.length})</h4><ul>${changeRows(h.added, true)}</ul>` : ''}
+${h.removed.length ? `<h4>No longer listed (${h.removed.length})</h4><ul>${changeRows(h.removed, false)}</ul>` : ''}`).join('')}` : ''}`,
 });
 
 // ---------- help + about ----------

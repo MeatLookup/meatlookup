@@ -28,6 +28,7 @@ const aliases = readJSON(p('data', 'aliases.json'));
 const suppress = readJSON(p('data', 'suppress.json'), { hideAddress: [], remove: [] });
 const manifest = readJSON(RAW('manifest.json'), {});
 const lastWeek = readJSON(p('data', 'state', 'last-week.json'), null);
+const ZERO_ZIP_STATES = new Set(['CT', 'MA', 'ME', 'NH', 'NJ', 'RI', 'VT', 'PR', 'VI']); // ZIP codes 00xxx-09xxx (see fixZip)
 
 // Find the two CSVs. fetch.mjs saves them as mpi.csv + supplement.csv; files downloaded by hand from the
 // FSIS page keep FSIS's names, so any other *.csv in the folder is sorted out by its header row:
@@ -238,7 +239,7 @@ for (const f of facilities) {
     state: st,
     stateName: st ? stateName(st) : null,
     stateSlug: st ? stateSlug(st) : null,
-    zip: either('zip').slice(0, 10) || null,
+    zip: fixZip(either('zip').slice(0, 10), st),
     county: either('county') ? either('county').replace(/\s+county$/i, '') : null,
     fips: either('fips') || null,
     district: either('district') || null,
@@ -340,6 +341,14 @@ if (inactiveFile) {
   }
 }
 
+// FSIS's CSV drops leading zeros from ZIP codes ("7207" for Elizabeth, NJ 07207; "956" for Bayamon, PR 00956).
+// Pad them back only in the states and territories whose ZIP codes start with 0; anywhere else a short ZIP is
+// a different error and stays as FSIS wrote it.
+function fixZip(zip, st) {
+  if (!zip) return null;
+  const m = zip.match(/^(\d{3,4})(-\d{4})?$/);
+  return m && ZERO_ZIP_STATES.has(st) ? m[1].padStart(5, '0') + (m[2] ?? '') : zip;
+}
 // ---------- recalls ----------
 const numIndex = new Map();
 for (const f of inactive) for (const n of f.numbers) numIndex.set(n, f); // old recalls can name plants that have since closed
@@ -393,7 +402,9 @@ if (recallsRaw) {
       if (f && !numberMatches.includes(f.key)) numberMatches.push(f.key);
     }
     const nameMatches = [];
-    if (!numberMatches.length) {
+    // Name matching is a fallback only for notices that do print an EST number we could not find in the
+    // directory. A notice with no EST number at all (many public health alerts) never links to a plant.
+    if (!numberMatches.length && hits.length) {
       for (const company of String(r.field_establishment ?? '').split(/;|\n/)) {
         const set = nameIndex.get(normName(company));
         // A big company name matches dozens of plants; that's noise, not a lead.
@@ -422,6 +433,8 @@ if (recallsRaw) {
   console.warn(`⚠ No fresh recall feed. Reusing last week's ${recalls.length} recalls from data/state/recalls.json.`);
 }
 
+// Same rule for recalls reused from the cache (built before the rule existed): no EST number, no plant link.
+for (const r of recalls) if (!r.estNumbersInText?.length) { r.numberMatches = []; r.nameMatches = []; }
 const facByKey = new Map([...out, ...inactive].map((f) => [f.key, f]));
 for (const r of recalls) {
   for (const k of r.numberMatches) facByKey.get(k)?.recalls.push({ id: r.id, match: 'number' });
