@@ -756,7 +756,7 @@ to bottom: the hero (`#lookup`), the "Where's the number?" strip (`.hw`), Start 
 (`section.hc3`: finder `#finder`, recent recalls `#recent-recalls`, this week in the directory `#directory`), Browse by
 state (`#states`, with the phone Browse rows `#browse` inside it), then `numbers`, `animals`, `meatmap`, `label`,
 `leaderboard`, `labgrown`, `sizes`, `imports`, `thisweek` (heading "Recalls and plant changes", the detailed lists),
-`statetable`, and the FAQ (same text as the FAQPage JSON-LD). Hero, strip, Start here and the arch helper are
+and the FAQ (same text as the FAQPage JSON-LD). Hero, strip, Start here and the arch helper are
 `scripts/lib/home/top.mjs`; the state map is `scripts/lib/home/statemap.mjs`. CSS: `home-hero.css` (hero, strip, Start
 here, animal cards), `home-top.css` (columns, map; also `body.home .wrap { max-width: 1260px }` from 900px, so the
 home content runs to 1180px). Designed for the top nav with no sidebar: the hero band uses `var(--side-w, 0px)`, so it
@@ -821,7 +821,7 @@ is full bleed whether or not a sidebar exists.
 - **Sections are modules** in `scripts/lib/home/<name>.mjs`, each `export function <name>Section(d)` returning one
   `<section class="hs hs-<name>" id="<name>">`; `d` is the ctx `build-site.mjs` passes to `homePage` (facilities,
   inactive, recalls, meta, cfg, stateIndexItems, GROUPS, rowHtml, fmtShort, sideSec, RECENT_SINCE, ...).
-  `numbers`, `thisweek`, `statetable` are imported statically; the other six through `await slot('<name>',
+  `numbers`, `thisweek` are imported statically; the other six through `await slot('<name>',
   '<name>Section')` (one line each): a missing file leaves its slot out, a module that throws fails the build.
 - **CSS:** every `static/css/home-*.css` is linked on the home page only (`homeCss()`, sorted, each with its own
   content stamp), through `page({ head })` and `{{{head}}}` in `layout.html` (on the pages.css line, so other pages'
@@ -842,9 +842,27 @@ is full bleed whether or not a sidebar exists.
 - **This week** (`thisweek.mjs`): 5 newest recalls, 5 newest grants and 5 newest inactive plants (90 days). A
   recall links plants only when the notice lists an EST number: "Recall notice lists this EST number" (number match),
   "Possibly related (company name match)" (name match); a notice with no EST number says so and links no plant.
-- **Plants by state** (`statetable.mjs`): every state and territory, alphabetical, columns All, Slaughter livestock,
-  Slaughter poultry, Process only, Very small (state-page definitions), totals row; scrolls inside its own box
-  (sticky header and state column, max 34rem tall).
+- **Plants by state table moved to `/state/`** (2026-12-23, owner: "looks out of place" on home, and it repeated the
+  Browse by state map and top 10). `scripts/lib/state-table.mjs` (`stateTable(facilities, stateIndexItems)`) draws it
+  on the states hub in place of the old plain list: every state and territory, alphabetical, columns All, Slaughter
+  livestock, Slaughter poultry, Process only, Very small (state-page definitions), totals row, the definitions note.
+  CSS `static/css/state-hub.css` (linked from that page only): a white card, no inner scroll box, the header row
+  sticky (under the top bar from 900px); under 700px each state is a stacked row (name, "All N", then the four type
+  counts on one line, labels from `data-l`). The home map's "All 56 states & territories, A to Z" row links `/state/`.
+- **Finder state picker** (`static/js/statepick.js`, loaded from `homeCss()` with a content stamp, about 7.1 KB, 2.8 KB
+  gzipped; CSS `home-statepick.css`, owner 2026-12-23: "i dont like the browser pull down"). The native selects stay
+  in the HTML (the no-JS finder, and still the source of truth: a pick sets them and fires `change`, so
+  `search-main.js` updates the Find buttons as before). With JS, `form.sp-on` hides them and shows our phone row
+  ("State  Alabama >") or desktop field (48px, same as Find). Both are buttons with `aria-haspopup="dialog"` and
+  `aria-expanded` that open one modal `<dialog>` (inert page, Escape closes and returns focus): phones a bottom sheet
+  (80dvh, scrolls inside), from 900px a popover under the field (max 380px tall, flips above when there is no room).
+  Inside: "Search states" as a combobox (`aria-activedescendant`) over a listbox of all 56 with their counts
+  (`data-n`, `data-st` on the options); filters by name or postal code, case and accent folded; arrows, Home/End,
+  Enter picks; Tab cycles the close button and the box; a tap outside closes. Default state unchanged (the first in
+  the list, not remembered). **Find buttons:** the phone "Find beef processors in <State>" and desktop "Find beef"
+  are one filled accent button (48px, arrow at the end, hover/pressed `--accent-press`, focus ring). Measured on real
+  pixels: Find text 6.05:1 light, 7.85:1 dark; list counts 4.83:1 (on the active row) light, 5.76:1 dark; CLS 0 and
+  no overflow at 320, 390, 1440.
 
 ## Home section: How to read a meat label (2026-12-23, plan v3 section 3/5)
 
