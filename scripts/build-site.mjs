@@ -13,6 +13,7 @@ import { animalListPage, listBlock, tileRow, stHead } from './lib/page-list.mjs'
 import { thumbImg, animalTile, farmBanner, stateArt, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
+import { recallsPages } from './lib/page-recalls.mjs';
 import { companyPages } from './lib/page-company.mjs';
 import { importsPages } from './lib/home/imports.mjs';
 import { cellExplainerHtml } from './lib/home/labgrown.mjs';
@@ -54,8 +55,9 @@ writeFile(path.join(DIST, 'js', 'search.js'), searchJs);
 writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const facCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-facility.css'), 'utf8')).slice(0, 8);
+const rcCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-recalls.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js', 'recalls.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
 // Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
 // phone tab bar and a round play button with a progress ring in the desktop top bar. One <audio> (songScript) for
@@ -533,29 +535,9 @@ ${cell.length ? facilityTable(cell, { filters: false }) : '<p>No facilities with
 // ---------- imports (scripts/lib/home/imports.mjs) ----------
 for (const pg of importsPages({ facilities, groups: GROUPS, meta })) page(pg.url, pg);
 
-// ---------- recalls ----------
-const years = [...new Set(recalls.map((r) => r.year).filter(Boolean))].sort((a, b) => b - a);
-const recentRecalls = recalls.slice(0, 50);
-page('/recalls/', {
-  title: 'Recent USDA Meat & Poultry Recalls',
-  description: 'Recent FSIS meat, poultry and egg product recalls and public health alerts, linked to the facilities whose EST numbers the notices list.',
-  crumbs: [{ name: 'Recalls', url: '/recalls/' }],
-  body: `${sectionHero('recalls', 'Recent meat and poultry recalls')}
-<p class="lede">The latest FSIS recalls and public health alerts. Each links to the official FSIS notice.</p>
-${meta.recallsStale ? `<p class="callout">Recalls were not refreshed at the last data update, so this list may be missing recent recalls. See <a href="${esc(cfg.fsis.recallsPage)}" rel="nofollow noopener" target="_blank">FSIS recalls</a> for the latest.</p>` : ''}
-${RECALL_NOTE}
-<ul class="recall-list">${recentRecalls.map((r) => recallItem(r)).join('')}</ul>
-<h2>By year</h2><ul class="grid-links">${years.map((y) => `<li><a href="/recalls/${y}/">${y}</a></li>`).join('')}</ul>`,
-});
-for (const y of years) {
-  const list = recalls.filter((r) => r.year === y);
-  page(`/recalls/${y}/`, {
-    title: `USDA Meat & Poultry Recalls in ${y} (${list.length})`,
-    description: `All ${list.length} FSIS meat, poultry and egg product recalls and public health alerts from ${y}.`,
-    crumbs: [{ name: 'Recalls', url: '/recalls/' }, { name: String(y), url: `/recalls/${y}/` }],
-    body: `<h1>Meat and poultry recalls in ${y}</h1>${RECALL_NOTE}<ul class="recall-list">${list.map((r) => recallItem(r)).join('')}</ul>`,
-  });
-}
+// ---------- recalls (scripts/lib/page-recalls.mjs, v2 design) ----------
+const rcHead = `\n<link rel="stylesheet" href="/css/lay-recalls.css?v=${rcCssVersion}"><noscript><style>.rc-js{display:none!important}</style></noscript>`;
+for (const pg of recallsPages({ recalls, facByKey, cfg, meta })) page(pg.url, { ...pg, head: rcHead, bodyClass: 'lay-rc', scripts: ['recalls.js'] });
 
 // ---------- changes ----------
 const event = { date: changes.date, added: changes.added, removed: changes.removed };
