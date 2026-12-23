@@ -37,17 +37,20 @@ Action greps `dist/` for test markers before deploying. Don't add more fake faci
 | Site | `scripts/build-site.mjs` | Renders `dist/`, writes the sitemap with honest lastmod (content hash), and on full real builds saves `data/state/` (last week's counts/IDs, change history, page hashes, recall cache). |
 | Ping | `scripts/indexnow.mjs` | Submits changed URLs after deploy. |
 
-## FSIS blocks some networks
+## Where the data comes from (FSIS blocks scripts)
 
-`www.fsis.usda.gov` returned **403 Access Denied** to the development machine, so the pipeline hasn't been run on
-real data yet. Column names in `build-data.mjs` (`FIELDS`) and `data/aliases.json` are best guesses. After the first real
-build, compare `data/out/meta.json → columns` with the FSIS documentation.
+FSIS returns **403 Access Denied** to scripts: from GitHub Actions *and* from a home connection (tested Dec 23, 2026,
+with an honest User-Agent). Browsers work. Don't route around the block (proxies, rented IPs, fake browsers).
 
-1. **Test GitHub's runners:** Actions tab → *fsis-access-test* → Run workflow. It only prints HTTP status codes.
-2. **If they get 403:** set an honest `userAgent` with a contact address in `site.config.json` and test again. Don't try to get around blocking beyond that.
-3. **Still blocked:** each week, download the two CSVs in a browser into `data/manual/` and commit them. When the download
-   fails, the weekly Action builds from `data/manual/` and dates the data by that commit (see `data/manual/README.md`).
-   Or ask fsis.webmaster@usda.gov whether automated downloads are allowed.
+- **Weekly, on your Mac:** `scripts/local-update.sh` tries a normal download first (it starts working if FSIS ever allows
+  it). Otherwise it takes the FSIS CSVs you downloaded in your browser from `~/Downloads`, runs build-data + every
+  safety check, and commits them to `data/manual/` and pushes. No new files: a reminder notification opens the FSIS page.
+  `DRY_RUN=1 bash scripts/local-update.sh` does everything but the commit and push.
+- **Schedule it:** `bash scripts/launchd/install.sh` (Tuesdays 9 AM; log in `~/Library/Logs/meatlookup-update.log`).
+  `--remove` uninstalls it.
+- **GitHub Action** (`build.yml`) runs on pushes to `data/manual/**` (or by hand): checks, build, test-data guard,
+  Cloudflare deploy, state commit, IndexNow. It warns when the data is more than 14 days old.
+- **Ask FSIS:** email fsis.webmaster@usda.gov about allowed automated downloads. `fsis-access-test.yml` re-tests access.
 
 ## Configuration
 

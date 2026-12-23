@@ -1,6 +1,10 @@
 name: build
+# FSIS blocks downloads from cloud servers (403), so the data comes from your Mac:
+# scripts/local-update.sh commits fresh FSIS files to data/manual/, and that push starts this build.
 on:
-  schedule: [{ cron: "23 10 * * 2" }]   # weekly, Tuesday (FSIS updates weekly)
+  push:
+    branches: [main]
+    paths: ["data/manual/**"]
   workflow_dispatch: {}
 permissions: { contents: write }
 concurrency: { group: build, cancel-in-progress: false }
@@ -14,18 +18,15 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm test                        # EST number rules
-      - name: Fetch FSIS data (falls back to CSVs you committed in data/manual/)
+      - name: Data date and age
         run: |
-          if node scripts/fetch.mjs; then
-            echo "RAW=data/raw" >> "$GITHUB_ENV"
-          elif ls data/manual/*.csv >/dev/null 2>&1; then
-            echo "::warning::FSIS download failed; building from the CSVs committed in data/manual/"
-            echo "RAW=data/manual" >> "$GITHUB_ENV"
-            echo "DATA_DATE=$(git log -1 --format=%cs -- data/manual)" >> "$GITHUB_ENV"
-          else
-            echo "::error::FSIS download failed and data/manual/ has no CSVs. Keeping last week's site."; exit 1
-          fi
-      - run: node scripts/build-data.mjs --raw "$RAW"
+          if ! ls data/manual/*.csv >/dev/null 2>&1; then echo "::error::data/manual/ has no FSIS CSVs. Run scripts/local-update.sh on your Mac."; exit 1; fi
+          d=$(git log -1 --format=%cs -- data/manual)
+          echo "DATA_DATE=$d" >> "$GITHUB_ENV"
+          age=$(( ( $(date -u +%s) - $(date -u -d "$d" +%s) ) / 86400 ))
+          echo "FSIS data committed $d ($age days ago)"
+          if [ "$age" -gt 14 ]; then echo "::warning::FSIS data is $age days old. Run scripts/local-update.sh on your Mac (or download the CSVs by hand). The site keeps working with the last good data."; fi
+      - run: node scripts/build-data.mjs --raw data/manual
       - run: node scripts/check.mjs          # exit 1 = stop, keep last week's site
       - run: node scripts/build-site.mjs
         env: { INDEXNOW_KEY: "${{ secrets.INDEXNOW_KEY }}" }
@@ -42,7 +43,7 @@ jobs:
           git config user.name "meatlookup-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/state
-          git commit -m "weekly $(date -u +%F)" || true
-          git push
+          git commit -m "build state $(date -u +%F)" || true
+          git pull --rebase --quiet && git push
       - run: node scripts/indexnow.mjs       # only changed URLs, after they're live
         env: { INDEXNOW_KEY: "${{ secrets.INDEXNOW_KEY }}" }

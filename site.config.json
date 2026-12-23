@@ -10,6 +10,6 @@
     "mpiSearch": "https://www.fsis.usda.gov/inspection/establishments/meat-poultry-and-egg-product-inspection-directory",
     "mpiApi": "https://www.fsis.usda.gov/fsis/api/establishments/mpi"
   },
-  "userAgent": "MeatLookupBot/1.0 (+https://meatlookup.com/about/methodology/)",
+  "userAgent": "MeatLookup data updater (contact: contact@meatlookup.com; +https://meatlookup.com/about/methodology/)",
   "maxFiles": 19000
 }
