@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template: scripts/launchd/install.sh fills in __REPO__, __PATH__ and __HOME__. Runs whenever files land in inbox/. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.meatlookup.watch</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>__REPO__/scripts/local-update.sh</string><string>--watch</string></array>
+  <key>WorkingDirectory</key><string>__REPO__</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>__PATH__</string><key>HOME</key><string>__HOME__</string></dict>
+  <key>WatchPaths</key>
+  <array><string>__REPO__/inbox</string></array>
+  <key>ThrottleInterval</key><integer>15</integer>
+  <key>StandardOutPath</key><string>__HOME__/Library/Logs/meatlookup-update.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/Library/Logs/meatlookup-update.log</string>
+</dict>
+</plist>

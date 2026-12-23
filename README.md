@@ -44,9 +44,11 @@ with an honest User-Agent). Browsers work. Don't route around the block (proxies
 
 - **Weekly, on your Mac:** `scripts/local-update.sh` tries a normal download first (it starts working if FSIS ever allows
   it). Otherwise it takes the FSIS CSVs you downloaded in your browser from `~/Downloads`, runs build-data + every
-  safety check, and commits them to `data/manual/` and pushes. No new files: a reminder notification opens the FSIS page.
+  safety check, and commits them to `data/manual/` and pushes. Save the browser files into `~/meatlookup/inbox/`
+  (macOS keeps background jobs out of Downloads); the watcher job runs the update as soon as both CSVs land there.
+  No new files on Tuesday: a reminder notification opens the FSIS page and the inbox.
   `DRY_RUN=1 bash scripts/local-update.sh` does everything but the commit and push.
-- **Schedule it:** `bash scripts/launchd/install.sh` (Tuesdays 9 AM; log in `~/Library/Logs/meatlookup-update.log`).
+- **Schedule it:** `bash scripts/launchd/install.sh` installs the Tuesday 9 AM job and the inbox watcher (log in `~/Library/Logs/meatlookup-update.log`).
   `--remove` uninstalls it.
 - **GitHub Action** (`build.yml`) runs on pushes to `data/manual/**` (or by hand): checks, build, test-data guard,
   GitHub Pages deploy, state commit, IndexNow. It warns when the data is more than 14 days old.

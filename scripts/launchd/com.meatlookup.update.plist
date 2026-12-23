@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Template: scripts/launchd/install.sh fills in __REPO__, __PATH__ and __HOME__. Runs Tuesdays at 9:00 AM. -->
+<!-- Template: scripts/launchd/install.sh fills in __REPO__, __PATH__ and __HOME__. Runs Tuesdays at 9:00 AM: tries a download, else reminds you to save the CSVs into inbox/. -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.meatlookup.update</string>
   <key>ProgramArguments</key>
-  <array><string>/bin/bash</string><string>__REPO__/scripts/local-update.sh</string></array>
+  <array><string>/bin/bash</string><string>__REPO__/scripts/local-update.sh</string><string>--schedule</string></array>
   <key>WorkingDirectory</key><string>__REPO__</string>
   <key>EnvironmentVariables</key>
   <dict><key>PATH</key><string>__PATH__</string><key>HOME</key><string>__HOME__</string></dict>
