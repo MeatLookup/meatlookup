@@ -9,6 +9,7 @@ import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody } from './lib/page-facility.mjs';
 import { animalListPage } from './lib/page-list.mjs';
 import { nearbyMap } from './lib/nearby.mjs';
+import { homePage } from './lib/page-home.mjs';
 
 const cfg = loadConfig();
 const SITE = cfg.siteUrl.replace(/\/$/, '');
@@ -553,99 +554,15 @@ page('/search/', {
 <noscript><p>Search needs JavaScript. You can browse <a href="/state/">facilities by state</a> instead.</p></noscript>`,
 });
 
-// ---------- home ----------
-const recallDot = (r) => /class i\b(?!i)/i.test(r.classification ?? '') ? 'red' : /class ii\b(?!i)/i.test(r.classification ?? '') ? 'orange' : 'grey';
-const recallSub = (r) => [r.classification || r.type, r.reason && r.reason.replace(/\s*,\s*/g, ', '), r.estNumbersInText?.[0] && `EST. ${r.estNumbersInText[0]}`, r.date && fmtShort(r.date)].filter(Boolean).join(' · ');
-const recallRows = (list) => list.map((r) => rowHtml({ url: r.url || cfg.fsis.recallsPage, title: r.title, sub: recallSub(r), dot: recallDot(r), external: true, cls: 'row-recall' })).join('');
-const homeRecalls = recalls.slice(0, 3);
-const closedRecent = inactive.filter((f) => f.inactiveDate && f.inactiveDate >= RECENT_SINCE);
-const grantsRecent = facilities.filter((f) => f.grantDate && f.grantDate >= RECENT_SINCE);
-const topGrantStates = Object.entries(grantsRecent.reduce((m, f) => ((m[f.state] = (m[f.state] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s]) => STATES[s]).filter(Boolean);
-const FINDER_ANIMALS = ['beef', 'pork', 'lamb', 'goat', 'chicken'];
-const homeSearch = (id, results, desk) => `<form class="${desk ? 'home-search' : 'home-mobile-search'}" action="/search/" method="get" role="search" data-est-search data-results="${results}">
-  <label class="sr-only" for="${id}">EST number</label>
-  <div class="sfield">${icon('search')}<input id="${id}" name="q" type="search" autocomplete="off" placeholder="${desk ? 'EST. 1234, P-1234, 01632 G, m17798' : 'EST number, e.g. P-1234'}">${desk ? '' : '<button type="submit">Look up</button>'}</div>
-  ${desk ? '<button class="btn" type="submit">Look up</button>' : ''}
-</form>`;
-const sortedStates = [...stateIndexItems].sort((a, b) => b.n - a.n);
-page('/', {
-  title: 'MeatLookup: Who Made My Meat? Look Up a USDA EST Number',
-  description: 'Type the EST number from a meat, poultry or egg package to see which plant made it. Farmers: find USDA-inspected processors near you for beef, pork, lamb, goat, chicken and more.',
-  jsonld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'MeatLookup', url: SITE + '/', potentialAction: { '@type': 'SearchAction', target: `${SITE}/search/?q={est}`, 'query-input': 'required name=est' } }],
-  bodyClass: 'home',
-  side: sideSec('Top states', sortedStates.slice(0, 6).map((s) => ({ name: s.name, url: `/state/${s.slug}/`, n: s.n })))
-    + `<a class="side-row" href="/state/"><span>All ${stateIndexItems.length} states &amp; territories</span></a>`
-    + sideSec('About', [{ name: 'Methodology', url: '/about/methodology/' }, { name: 'Help', url: '/help/' }, { name: 'Contact us', url: '/about/contact/' }]),
-  body: `<div class="home-head"><p class="brand-title" aria-hidden="true">MeatLookup</p><a class="home-info" href="/about/methodology/" aria-label="About the data">${icon('info')}</a></div>
-${homeSearch('home-q', 'home-results', false)}
-<p class="home-disclaimer">Independent site. Not affiliated with USDA or FSIS.</p>
-<div id="home-results" class="results" aria-live="polite"></div>
-<div class="home-desk">
-  <h1>Who made my meat?</h1>
-  <p class="lede">Every USDA-inspected package carries an establishment number. Type it to see the plant, its size, what it handles, and any recalls.</p>
-  ${homeSearch('home-qd', 'home-results-d', true)}
-  <div id="home-results-d" class="results" aria-live="polite"></div>
-</div>
-<div class="home-grid">
-<div class="home-col">
-  <h2 class="sec-h desk-only">Where's the number?</h2>
-  <div class="group">
-    <div class="group-pad door-card">
-      <div class="mini-label" role="img" aria-label="Drawing of a package label showing EST. 1234"><span>EST. 1234</span></div>
-      <div>
-        <h2 class="door-title mob-only">Who made my meat?</h2>
-        <p class="mob-only">Type the number printed next to "EST." or "P-" on the package.</p>
-        <p class="desk-only">Look for <strong>EST.</strong> and a number, often near the inspection legend or the sell-by date. <strong>M</strong> or no letter means meat, <strong>P</strong> poultry, <strong>G</strong> egg products, <strong>I</strong> imports, <strong>V</strong> voluntary. <a href="/help/est-prefixes/">What the letters mean</a></p>
-      </div>
-    </div>
-    <div class="door-rows">
-      ${rowHtml({ url: '/help/find-est-number/', title: "Where's the EST number?", ico: `<span class="row-ico" style="background:#a63d26" aria-hidden="true">${icon('tag')}</span>`, cls: 'row-sep' })}
-      ${rowHtml({ url: '/help/est-prefixes/', title: 'What the letters mean', ico: `<span class="row-ico" style="background:#8a6200" aria-hidden="true">${icon('letter')}</span>`, cls: 'row-sep' })}
-    </div>
-  </div>
-  <p class="group-foot door-foot">Works with EST. 1234, P-1234, 01632 G, m17798, 1234A.</p>
-</div>
-<div class="home-col">
-  <h2 class="sec-h">Find a USDA processor</h2>
-  <form id="processor-finder" action="/state/" method="get">
-  <div class="group">
-    <div class="group-pad">
-      <p class="finder-text">For farmers and ranchers: inspected plants that handle your animal, smallest first.</p>
-      <fieldset class="seg"><legend class="sr-only">Animal</legend>${FINDER_ANIMALS.map((a, i) => `<label><input type="radio" name="animal" value="${a}"${i === 0 ? ' checked' : ''}><span>${esc(groupLabel(a).replace(/ & sheep$/, ''))}</span></label>`).join('')}</fieldset>
-      <div class="finder-desk"><label class="sr-only" for="pf-state-d">State</label><select id="pf-state-d" data-finder-state><option value="">Choose a state</option>${stateIndexItems.map((s) => `<option value="${s.slug}">${esc(s.name)}</option>`).join('')}</select><button class="btn soft" type="submit" data-finder-short>Find</button></div>
-    </div>
-    <div class="finder-mobile">
-      <div class="row row-sep finder-state"><span class="row-main"><span class="row-title">State</span></span><span class="row-val" data-finder-label>Choose</span>${chev()}<label class="sr-only" for="pf-state">State</label><select id="pf-state" name="state" data-finder-state><option value="">Choose a state</option>${stateIndexItems.map((s) => `<option value="${s.slug}">${esc(s.name)}</option>`).join('')}</select></div>
-      <button class="row row-sep row-btn finder-go" type="submit" data-finder-long>Find processors</button>
-    </div>
-  </div>
-  </form>
-  <p class="group-foot">Call to confirm openings and prices; USDA doesn't publish them. <a href="/help/book-a-usda-processor/">How to book a processor</a>.</p>
-</div>
-<div class="home-col">
-  <h2 class="sec-h">Recent recalls</h2>
-  <div class="group">${recallRows(homeRecalls)}${rowHtml({ url: '/recalls/', title: 'All recalls and alerts' })}</div>
-  <p class="group-foot">${homeRecalls.length ? 'From FSIS recall data. Each recall opens the official FSIS notice.' : 'No recalls loaded at the last data update.'}${meta.recallsStale ? ' Recalls were not refreshed at the last update, so recent ones may be missing.' : ''}</p>
-</div>
-<div class="home-col">
-  <h2 class="sec-h desk-only">Past 90 days in the directory</h2>
-  <div class="group desk-only">
-    ${grantsRecent.length ? rowHtml({ url: '/changes/#new-grants', title: `${plural(grantsRecent.length, 'new grant')} of inspection`, sub: topGrantStates.length ? `Most in ${topGrantStates.join(', ')}` : '', dot: 'green' }) : ''}
-    ${closedRecent.length ? rowHtml({ url: '/changes/#inactive', title: `${closedRecent.length.toLocaleString('en-US')} no longer active`, sub: 'From the FSIS inactive list', dot: 'grey' }) : ''}
-    ${rowHtml({ url: '/changes/', title: 'New & closed, all states' })}
-  </div>
-  <p class="group-foot desk-only">From FSIS grant dates and FSIS's inactive establishment list.</p>
-  <h2 class="sec-h mob-only">Browse</h2>
-  <div class="group mob-only">
-    ${rowHtml({ url: '/state/', title: 'Processors by state', val: stateIndexItems.length })}
-    ${rowHtml({ url: '/changes/', title: 'New & no-longer-listed', val: grantsRecent.length + closedRecent.length || null })}
-    ${rowHtml({ url: '/cell-cultured/', title: 'Cell-cultured facilities', val: facilities.filter((f) => f.cellCultured).length || null })}
-    ${rowHtml({ url: '/help/', title: 'Help' })}
-    ${rowHtml({ url: '/about/methodology/', title: 'Methodology & data sources' })}
-  </div>
-</div>
-</div>`,
-});
+// ---------- home ---------- (body, sidebar and JSON-LD in scripts/lib/page-home.mjs)
+{
+  const home = homePage({ meta, cfg, SITE, facilities, inactive, recalls, stateIndexItems, GROUPS, groupLabel, allGroups, STATES, rowHtml, animalIco, fmtShort, sideSec, RECENT_SINCE });
+  page('/', {
+    title: 'MeatLookup: Who Made My Meat? Look Up a USDA EST Number',
+    description: 'Type the EST number from a meat, poultry or egg package to see which plant made it. Farmers: find USDA-inspected processors near you for beef, pork, lamb, goat, chicken and more.',
+    jsonld: home.jsonld, bodyClass: 'home', side: home.side, body: home.body,
+  });
+}
 
 // ---------- saved (on this device only) ----------
 page('/saved/', {
