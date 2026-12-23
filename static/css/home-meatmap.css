@@ -1,7 +1,77 @@
-/* Home section "Where your meat comes from" (scripts/lib/home/meatmap.mjs). Tokens from ds.css only;
-   the map, legend and swatches are in pages.css (shared with /imports/). */
-.hs-meatmap .mm-lede { margin: 0 0 6px; font-size: 15px; }
-.hs-meatmap .mm-note { margin: 10px 0 0; font-size: 13px; color: var(--text2); }
+/* Home section "Where your meat comes from" (scripts/lib/home/meatmap.mjs + meatmap-parts.mjs, script
+   static/js/meatmap.js). Map 60% and side panel 40% from 1000px, stacked below. Tokens from ds.css. */
+.hs-meatmap .mm-head { margin: 26px 4px 12px; }
+.hs-meatmap .mm-h { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: var(--text); }
+.hs-meatmap .mm-lede { margin: 6px 0 0; font-size: 15px; color: var(--text2); }
+.mm-card { --mm-paper: #fffdf8; --mm-chip: #f5eee3; display: grid; gap: 18px; padding: 14px 12px 16px; border-radius: 16px; background: var(--mm-paper);
+  box-shadow: 0 0 0 1px rgba(60,40,20,.07), 0 6px 20px rgba(60,40,20,.09), 0 1px 3px rgba(60,40,20,.07); }
+@media (prefers-color-scheme: dark) { .mm-card { --mm-paper: var(--card); --mm-chip: #332d26; box-shadow: var(--shadow); } }
+.mm-map { container-type: inline-size; min-width: 0; }
+
+/* Tiles: the state colour with a watercolour wash (lighter top-left, darker bottom-right) and a darker 1px edge. */
+.mm-grid { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+.mm-grid li { min-width: 0; }
+.mm-t { position: relative; display: block; aspect-ratio: 1; border-radius: 5px; text-decoration: none; color: #fff;
+  background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.18)), linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%);
+  border: 1px solid color-mix(in oklab, var(--c1) 78%, #000); }
+.mm-t b { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 10px; font-weight: 700; letter-spacing: .02em; line-height: 1; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+.mm-t0 { background: var(--field); border-color: var(--sep); color: var(--text2); }
+.mm-t0 b { text-shadow: none; }
+.mm-ico { display: none; position: absolute; right: 3px; bottom: 3px; width: 18px; height: 18px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(255,253,248,.9); }
+a.mm-t:hover, a.mm-t.mm-on { outline: 2px solid var(--text); outline-offset: 1px; z-index: 1; }
+a.mm-t:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; z-index: 2; }
+@container (min-width: 500px) {
+  .mm-grid { gap: 5px; }
+  .mm-t { border-radius: 8px; }
+  .mm-t b { top: 38%; font-size: 13px; }
+  .mm-ico { display: block; }
+}
+@container (min-width: 640px) { .mm-t b { font-size: 14px; } .mm-ico { right: 4px; bottom: 4px; } }
+
+/* Legend: pill chips with the animal paintings. */
+.mm-chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.mm-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px 4px 4px; border-radius: 999px; background: var(--mm-chip); font-size: 14px; font-weight: 600; color: var(--text); }
+.mm-chip .mm-n { font-weight: 400; color: var(--text2); }
+.mm-pic, .mm-sw40 { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.mm-sw40 { box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+@container (max-width: 499px) {
+  .mm-chips { gap: 6px; }
+  .mm-chip { gap: 6px; min-height: 40px; padding: 4px 10px 4px 4px; font-size: 13px; }
+  .mm-pic, .mm-sw40 { width: 32px; height: 32px; }
+}
+.hs-meatmap .mm-note { margin: 10px 2px 0; font-size: 13px; color: var(--text2); text-align: center; }
+
+/* Side panel: both views in one cell, so the panel keeps one height whichever shows. */
+.mm-panel { display: grid; min-width: 0; }
+.mm-view { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; }
+.mm-view[hidden] { display: flex; visibility: hidden; }
+.mm-art { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 12px; background: var(--field); }
+.mm-ph { margin: 12px 0 4px; font-size: 20px; line-height: 1.25; color: var(--text); }
+.mm-facts { margin: 4px 0 0; padding: 0 0 0 18px; font-size: 15px; line-height: 1.45; color: var(--text); }
+.mm-facts li + li { margin-top: 6px; }
+.mm-hint { margin: 10px 0 0; font-size: 13px; color: var(--text2); }
+.mm-tot { margin: 0; font-size: 15px; color: var(--text2); }
+.mm-bars { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 10px; }
+.mm-bars li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; font-size: 15px; color: var(--text); min-height: 28px; }
+.mm-bars li > :first-child { grid-row: span 2; }
+.mm-bars img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; grid-row: span 2; }
+.mm-bars .mm-bl { font-weight: 600; }
+.mm-bars .mm-bn { font-variant-numeric: tabular-nums; color: var(--text2); }
+.mm-bars i { grid-column: 2 / 4; height: 8px; border-radius: 4px; background: var(--field); overflow: hidden; }
+.mm-bars i span { display: block; height: 100%; border-radius: 4px; background: var(--c, var(--accent)); }
+.mm-go { align-self: flex-start; margin-top: auto; }
+.mm-go:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+@media (min-width: 900px) {
+  .hs-meatmap .mm-head { margin-top: 34px; }
+  .hs-meatmap .mm-h { font-size: 32px; }
+  .mm-card { padding: 22px 22px 20px; }
+}
+@media (min-width: 1000px) {
+  .mm-card { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+}
+
+/* Under the card: the closed list of every state. */
 .hs-meatmap .mm-all { margin: 12px 0 0; background: var(--card); border-radius: var(--radius); }
 .hs-meatmap .mm-all summary { min-height: 44px; display: flex; align-items: center; padding: 0 16px; cursor: pointer; color: var(--accent); font-weight: 600; }
 .hs-meatmap .mm-lists { padding: 0 16px 12px; font-size: 15px; }

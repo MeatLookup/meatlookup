@@ -33,8 +33,10 @@ await slot('imports', 'importsSection');
 const CSS_DIR = new URL('../../static/css/', import.meta.url);
 // The finder's state picker (statepick.js) is home only, so it is loaded here, stamped like the CSS.
 const PICK_JS = new URL('../../static/js/statepick.js', import.meta.url);
+const MAP_JS = new URL('../../static/js/meatmap.js', import.meta.url); // the meat map's side panel, home only too
+const jsTag = (name, url) => `<script src="/js/${name}?v=${sha1(fs.readFileSync(url, 'utf8')).slice(0, 8)}" defer></script>\n`;
 function homeCss() {
-  return `<script src="/js/statepick.js?v=${sha1(fs.readFileSync(PICK_JS, 'utf8')).slice(0, 8)}" defer></script>\n` + fs.readdirSync(CSS_DIR).filter((f) => /^home-[\w-]+\.css$/.test(f)).sort()
+  return jsTag('statepick.js', PICK_JS) + jsTag('meatmap.js', MAP_JS) + fs.readdirSync(CSS_DIR).filter((f) => /^home-[\w-]+\.css$/.test(f)).sort()
     .map((f) => `<link rel="stylesheet" href="/css/${f}?v=${sha1(fs.readFileSync(new URL(f, CSS_DIR), 'utf8')).slice(0, 8)}">`).join('\n');
 }
 

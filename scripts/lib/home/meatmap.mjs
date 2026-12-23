@@ -5,12 +5,12 @@
 // Usage: meatmapSection(d) with d = { facilities?, groups? } (read from data/out when missing).
 import { esc } from '../util.mjs';
 import { STATES, stateSlug } from '../states.mjs';
-import { usMap } from '../usmap.mjs';
+import { mapGrid, legendChips, mapFacts, panel, panelData } from './meatmap-parts.mjs';
 import { thumbImg, animalTile } from '../art.mjs';
 import { mapData, num, plural, row } from './maputil.mjs';
 
-// ANIMAL_COLORS from build-site.mjs, except pork: its rose (#a8435a) is too close to beef's rust on a map, so the
-// map and this section use violet #6b4bb0 (white on it 6.44). White text on every colour 5.81 or more.
+// Letter tiles of the "Most plants by animal" rows (only for an animal with no painting). The map itself uses the
+// watercolour MAP_COLORS in meatmap-parts.mjs. White text on every colour 5.81 or more.
 export const ANIMAL_COLORS = { beef: '#a63d26', pork: '#6b4bb0', lamb: '#5f5f66', goat: '#74502f', bison: '#5a4838', chicken: '#7d5c00', turkey: '#9a4a10', duck: '#28627b', rabbit: '#65558a' };
 const NO_ANIMAL = '#636366'; // white on it 5.99
 const FACT_MIN = 50; // fact lines for animals handled by at least this many plants nationwide
@@ -33,23 +33,6 @@ export function meatmapSection(d) {
   }
   const name = (code) => STATES[code] ?? code;
   const words = (slugs) => slugs.map((g) => label[g].toLowerCase()).join(' and ');
-  const svg = usMap({
-    label: 'Map: the animal handled by the most USDA plants in each state',
-    cls: 'usmap-meat',
-    tile: (code) => {
-      const s = per[code];
-      if (!s) return { name: `${name(code)}: no USDA plants in this data` };
-      const t = tops[code];
-      const href = `/state/${stateSlug(code)}/`;
-      if (!t.slugs.length) return { fill: NO_ANIMAL, ink: '#fff', href, name: `${name(code)}: ${plural(s.n, 'USDA plant')}, none list an animal` };
-      const tie = t.slugs.length > 1;
-      return {
-        fill: ANIMAL_COLORS[t.slugs[0]], fill2: tie ? ANIMAL_COLORS[t.slugs[1]] : null, ink: '#fff', href,
-        name: `${name(code)}: ${tie ? `tie, ${words(t.slugs)}` : label[t.slugs[0]].toLowerCase()}, ${plural(t.max, 'USDA plant')}${tie ? ' each' : ''}`,
-      };
-    },
-  });
-
   // Legend and the plain-text list of states by top animal (ties listed under "Tie").
   const byTop = {};
   const ties = [], none = [];
@@ -61,7 +44,6 @@ export function meatmapSection(d) {
   }
   const shown = order.filter((g) => byTop[g]);
   const link = (code, extra = '') => `<a href="/state/${stateSlug(code)}/">${esc(name(code))}</a>${extra}`;
-  const legend = `<ul class="mm-legend">${shown.map((g) => `<li><span class="mm-sw" style="background:${ANIMAL_COLORS[g]}" aria-hidden="true"></span>${esc(label[g])} <span class="mm-n">${plural(byTop[g].length, 'state')}</span></li>`).join('')}${ties.length ? `<li><span class="mm-sw" style="background:linear-gradient(135deg, ${ANIMAL_COLORS[tops[ties[0]].slugs[0]]} 50%, ${ANIMAL_COLORS[tops[ties[0]].slugs[1]]} 50%)" aria-hidden="true"></span>Tie, two colours <span class="mm-n">${plural(ties.length, 'state')}</span></li>` : ''}${none.length ? `<li><span class="mm-sw" style="background:${NO_ANIMAL}" aria-hidden="true"></span>No animal listed <span class="mm-n">${plural(none.length, 'place')}</span></li>` : ''}</ul>`;
   const lists = shown.map((g) => `<p><b>${esc(label[g])}</b> (${byTop[g].length}): ${byTop[g].map((c) => link(c)).join(', ')}</p>`).join('')
     + (ties.length ? `<p><b>Tie</b> (${ties.length}): ${ties.map((c) => link(c, ` (${words(tops[c].slugs)})`)).join(', ')}</p>` : '')
     + (none.length ? `<p><b>No animal listed</b> (${none.length}): ${none.map((c) => link(c)).join(', ')}</p>` : '');
@@ -82,14 +64,19 @@ export function meatmapSection(d) {
     });
   }).join('');
 
-  return `<section class="hs hs-meatmap" id="meatmap">
-<h2 class="sec-h">Where your meat comes from</h2>
-<div class="group group-pad mm-card">
-<p class="mm-lede">Each state is coloured by the animal that the most USDA plants there slaughter or process. Tap a state to see its plants.</p>
-${svg}
-${legend}
-<p class="mm-note">Number of USDA plants, not pounds of meat. A plant counts once for each animal it handles.</p>
+  const map = mapGrid({ per, tops, label, name });
+  const chips = legendChips({ shown, byTop, ties, none, tops, label });
+  const facts3 = mapFacts({ byTop, label, name });
+  return `<section class="hs hs-meatmap" id="meatmap" aria-labelledby="mm-h">
+<div class="mm-head"><h2 class="mm-h" id="mm-h">Where your meat comes from</h2>
+<p class="mm-lede">Each state is coloured by the animal that the most USDA plants there slaughter or process. Tap a state to see its plants.</p></div>
+<div class="mm-card">
+<div class="mm-map">${map}
+${chips}
+<p class="mm-note">Number of USDA plants, not pounds of meat. A plant counts once for each animal it handles.</p></div>
+${panel(facts3)}
 </div>
+<script type="application/json" id="mm-data">${panelData({ per, label, name })}</script>
 <h3 class="sec-h">Most plants by animal</h3>
 <div class="group">${facts}</div>
 <details class="mm-all"><summary>Top animal in every state</summary><div class="mm-lists">${lists}</div></details>
