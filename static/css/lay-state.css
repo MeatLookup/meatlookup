@@ -3,7 +3,10 @@
    Layout v2 2026-12-23 (owner mockups "State + beef list · wide", "State · Alabama", "Beef processors · Alabama-2").
    .pp-list children: .st-head, .st-art, .st-tiles, .state-grid (state page, phones), section.lst, .lst-aside.
    Phones and up to 1099px: one flex column, the list's own pieces joined in with display: contents and `order`.
-   From 1100px: grid, head and tiles across, list left, painting card and aside right. */
+   From 1100px: grid, head and tiles across, list left, painting card and aside right.
+   List pages v3 (owner mockup "Beef processors · Alabama · wide"): .lh hero (state painting full width, white card
+   over its lower edge, number cards beside it) before .pp-list; the table is grouped by size band (tbody.bd) with
+   a phone pill and a Save button per row (stacked cards under 900px). */
 
 .lay-st .pp-list { display: flex; flex-direction: column; }
 .lay-st .lst, .lay-st .lst-main, .lay-st .lst-aside { display: contents; }
@@ -69,10 +72,71 @@
 table.plist .c-an { display: block; font-size: 14px; color: var(--text2); margin-top: 2px; }
 table.plist td.c-work .chip-small, table.plist td.c-work .chip-large { white-space: nowrap; }
 
+/* v3 hero: state painting full width, white card over its lower edge (phones: 200px painting, card from 150px) */
+.lay-st .wrap:has(> .lh) > .pg-nav { display: none; }
+.lh { position: relative; margin: 0 calc(50% - 50vw) 0; padding-top: 150px; }
+.lh-img { position: absolute; left: 0; top: 0; width: 100%; height: 200px; object-fit: cover; object-position: 50% 60%; background: #b9c4a8; }
+.lh-in { position: relative; padding: 0 16px; }
+.lh-card { position: relative; background: var(--card); border-radius: 16px; padding: 16px 16px 14px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(30,25,20,.14); }
+.lh-chip { display: inline-block; margin: 0 0 10px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-press); font-size: 13px; font-weight: 600; line-height: 18px; }
+.lh .crumbs { display: block; margin: 0 0 6px; }
+.lh .crumbs ol { row-gap: 2px; }
+.lh .crumbs a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }
+.lh .crumbs ol { padding: 2px 0; }
+.lh h1 { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+.lh-lede { margin: 8px 0 0; color: var(--text2); font-size: 16px; line-height: 1.45; }
+.lh-lede a { font-weight: 600; }
+.lst-filters .seg { margin-top: 14px; }
+.lst-filters .pills { margin: 10px -16px 0; padding: 2px 16px 4px; }
+.lh .st-cards { display: none; }
+.lst-filters .pill { box-shadow: var(--shadow); }
+.lst-filters .seg > button { flex: 1 1 auto; min-width: 44px; padding: 0 8px; }
+
+/* List head: count line left, hint right (desktop) */
+.lst-bar { order: 8; }
+.lst-hint { display: none; }
+.lay-st .lst-bar .sec-h.count-line { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 20px 16px 7px; }
+
+/* Size band rows (tbody.bd > tr.band) */
+table.plist tr.band th { text-align: left; font-weight: 400; font-size: 13px; text-transform: none; letter-spacing: 0; white-space: normal; background: var(--band-bg); color: var(--text2); }
+table.plist tr.band th > * { vertical-align: middle; }
+table.plist .bn { margin-left: 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text2); }
+table.plist .bnote { font-size: 13px; color: var(--text2); }
+table.plist tbody[hidden] { display: none; }
+.lay-st { --band-bg: #f8f5ee; --tel-bg: #f6e3dd; --tel-fg: #8a3220; }
+@media (prefers-color-scheme: dark) { .lay-st { --band-bg: #2c2722; --tel-bg: #4a2e24; --tel-fg: #f6c2b0; } }
+
+/* Phone pill and Save button */
+table.plist .c-phone a.tel { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--tel-bg); color: var(--tel-fg); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.plist .c-phone a.tel::before { content: ""; width: 14px; height: 14px; flex: none; background: currentColor; -webkit-mask: var(--ico-tel) center / contain no-repeat; mask: var(--ico-tel) center / contain no-repeat; }
+table.plist .c-phone a.tel:hover { background: color-mix(in srgb, var(--tel-bg) 85%, var(--tel-fg)); }
+table.plist .c-phone .muted { font-size: 14px; color: var(--text2); }
+.lay-st { --ico-tel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M5 4h3.6l1.8 4.6-2.4 1.7a11 11 0 0 0 5.7 5.7l1.7-2.4L20 15.4V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z'/%3E%3C/svg%3E");
+  --ico-bm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5h11v17l-5.5-4-5.5 4v-17Z'/%3E%3C/svg%3E");
+  --ico-bm-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5h11v17l-5.5-4-5.5 4v-17Z'/%3E%3C/svg%3E"); }
+table.plist .sv { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--field); color: var(--text2); cursor: pointer; }
+table.plist .sv::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--ico-bm) center / contain no-repeat; mask: var(--ico-bm) center / contain no-repeat; }
+table.plist .sv[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-press); }
+table.plist .sv[aria-pressed="true"]::before { -webkit-mask-image: var(--ico-bm-on); mask-image: var(--ico-bm-on); }
+table.plist .sv:hover { color: var(--text); }
+table.plist .sv:focus-visible, table.plist a.tel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 @media (max-width: 899.98px) {
-  /* card rows: name, EST number mono on the right; City · County County; chips; distance under the EST; chevron */
+  /* card rows: name, EST number mono on the right; City · County County; chips; then the phone pill and Save. The
+     name link covers the card; the pill and Save sit above it. */
   table.plist .co::after { content: " County"; }
-  table.plist tr::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border: solid var(--text3); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  table.plist tr[data-i] { padding: 12px 16px 12px; }
+  table.plist .c-phone { order: 6; flex: 1 1 calc(100% - 60px); min-width: 0; margin-top: 10px; display: flex; align-items: center; }
+  table.plist .c-work + .c-phone { display: flex; }
+  table.plist .c-save { order: 7; flex: 0 0 44px; width: 44px; min-height: 44px; margin-top: 10px; margin-left: auto; }
+  table.plist .c-phone a.tel, table.plist .sv { position: relative; z-index: 1; }
+  table.plist .c-phone a.tel { min-height: 44px; padding: 0 16px; font-size: 15px; }
+  table.plist tr.band { display: flex; padding: 0; }
+  table.plist tr.band th { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; width: 100%; padding: 9px 16px; }
+  table.plist tr.band th .bn { margin-left: 0; }
+  table.plist tr.band th .bnote { flex: 1 0 100%; }
+  table.plist tbody + tbody { border-top: 1px solid var(--sep); }
+  table.plist tr.band + tr::before { display: none; }
 }
 @media (max-width: 359.98px) {
   .st-cards { gap: 4px; }
@@ -102,13 +166,39 @@ table.plist td.c-work .chip-small, table.plist td.c-work .chip-large { white-spa
   .lst-tools .pills { margin: 0; padding: 0; overflow: visible; flex-wrap: wrap; gap: 8px; }
   .lst-tools .pill { min-height: 38px; padding: 0 14px; font-size: 14px; box-shadow: var(--shadow); }
   .lst-tools .seg > button { min-height: 34px; font-size: 14px; }
+  .lst-v3 .lst-tools { margin-top: 0; }
   .pp-sub .st-head h1 { font-size: 34px; }
   .lay-st .pp-list .sec-h.count-line { margin: 10px 4px 8px; text-align: right; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text2); }
   .lst-acts { margin-top: 0; }
   .lst-more .sec-h { margin-top: 22px; }
-  .lay-st table.plist th:nth-child(1) { width: auto; } .lay-st table.plist th:nth-child(2) { width: 20%; } .lay-st table.plist th:nth-child(3) { width: 104px; }
-  .lay-st table.plist th:nth-child(4) { width: 27%; } .lay-st table.plist th:nth-child(5) { width: 140px; }
-  .lay-st table.plist td.c-phone { white-space: nowrap; }
+  .lay-st table.plist th:nth-child(1) { width: auto; } .lay-st table.plist th:nth-child(2) { width: 19%; } .lay-st table.plist th:nth-child(3) { width: 24%; }
+  .lay-st table.plist th:nth-child(4) { width: 178px; } .lay-st table.plist th:nth-child(5) { width: 60px; }
+  .lay-st table.plist td.c-phone { white-space: nowrap; padding-right: 4px; }
+  .lay-st table.plist td.c-save { padding: 6px 12px 6px 4px; text-align: right; }
+  table.plist .sv { width: 40px; height: 40px; }
+  table.plist tr.band th { padding: 9px 16px; border-bottom: 1px solid var(--sep); }
+  table.plist tr.band th .bnote { float: right; margin-top: 2px; }
+  table.plist tbody + tbody tr.band th { border-top: 1px solid var(--sep); }
+  .lst-bar { display: flex; align-items: baseline; gap: 16px; margin: 18px 4px 8px; }
+  .lay-st .lst-bar .sec-h.count-line { margin: 0; text-align: left; }
+  .lst-hint { display: block; margin: 0 0 0 auto; font-size: 13px; color: var(--text2); }
+  /* hero: 300px painting, card from 190px, number cards beside it */
+  .lay-st .wrap:has(> .lh) { padding-top: 0; }
+  .lh { padding-top: 190px; }
+  .lh-img { height: 300px; }
+  .lh-in { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .lh-card { padding: 24px 28px 22px; }
+  .lh-chip { position: absolute; top: 22px; right: 24px; margin: 0; }
+  .lh .crumbs { padding-right: 260px; }
+  .lh h1 { font-size: 44px; }
+  .lh-lede { font-size: 17px; max-width: 60ch; }
+  .lst-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+  .lst-filters .seg { margin: 0; flex: none; }
+  .lst-filters .seg > button { padding: 0 14px; white-space: nowrap; flex: 0 0 auto; min-height: 36px; font-size: 14px; }
+  .lst-filters .pills { margin: 0; padding: 0; overflow: visible; flex-wrap: wrap; gap: 8px; }
+  .lst-filters .pill { min-height: 40px; padding: 0 14px; font-size: 14px; box-shadow: var(--shadow); }
+  .lh .st-cards { display: grid; margin-top: 14px; }
+  .pp-sub .st-tiles { margin-top: 22px; }
 }
 
 /* Title left with the cards right; list left, painting card and aside right. */
@@ -125,12 +215,23 @@ table.plist td.c-work .chip-small, table.plist td.c-work .chip-large { white-spa
   .st-art, .pp-sub .st-art { grid-column: 2; grid-row: 3; aspect-ratio: 4 / 3; margin: 22px 0 14px; }
   .lay-st .lst-aside { display: block; grid-column: 2; grid-row: 4; }
   .lay-st .lst-notice { margin: 0 0 14px; }
+  .lh-in { display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 1fr); column-gap: 24px; align-items: end; }
+  .lh .st-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 300px; width: 100%; margin: 0 0 0 auto; gap: 10px; }
+  .lh .st-card { min-height: 76px; }
+  .pp-sub .lst-aside { grid-row: 3; padding-top: 22px; }
+  .pp-sub .lst-aside .st-art { margin: 0 0 14px; aspect-ratio: 4 / 3; }
 }
+/* the aside's animal painting: desktop column only */
+@media (max-width: 1099.98px) { .lst-aside .st-art { display: none; } }
 
 @media print {
-  .st-tiles, .st-art, .lst-more, .lst-notice, .lst-tools .seg, .lst-tools .pills { display: none !important; }
+  .st-tiles, .st-art, .lst-more, .lst-notice, .lst-tools .seg, .lst-tools .pills, .lh-img, .lst-filters, .lh .st-cards, .lst-hint, .c-save, .c-sv, .lh-chip { display: none !important; }
+  .lh { margin: 0; padding: 0; } .lh-card { box-shadow: none; padding: 0; } .lh .crumbs { padding: 0; }
+  table.plist .c-phone a.tel { background: none; color: #000; padding: 0; min-height: 0; }
+  table.plist .c-phone a.tel::before { display: none; }
   .lay-st table.plist tr[hidden] { display: none !important; }
   .lay-st .pp-list, .lay-st .lst-main { display: block; }
   .lay-st .lst { display: block; }
   table.plist .c-chev { display: none !important; }
 }
+@media print and (min-width: 900px) { .lay-st table.plist td.c-phone { display: table-cell !important; } }

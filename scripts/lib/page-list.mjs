@@ -1,26 +1,54 @@
 // State page, state + animal lists and the special lists (custom, religious, halal, kosher, largest).
-// Layout v2 2026-12-23 (owner mockups "State + beef list · wide", "State · Alabama", "Beef processors · Alabama-2"):
-// a clean title block (h1 + summary left, four number cards right), the painting as a rounded image card (right
-// column on desktop), a row of list tiles (desktop), then the list as a table (cards on phones) and an aside:
-// booking notice, CSV export, print, recent changes (state page, only real rows), nearby states.
-// .pp-list is a flex column on phones (pieces placed with `order`) and a two-column grid from 1100px.
+// Layout v2 2026-12-23 (owner mockups "State + beef list · wide", "State · Alabama", "Beef processors · Alabama-2"),
+// list pages v3 2026-12-23 (owner mockup "Beef processors · Alabama · wide"): the state painting full width with a
+// white card over its lower edge (chip, crumbs, h1, intro, filters), four number cards beside it, the tile row, a
+// table grouped by FSIS size band (Facility + EST, City · County, Work, Phone pill, Save), and an aside: the animal
+// painting, booking notice, CSV export, print, nearby states with that list's own counts.
+// The state page itself keeps the v2 title block (stHead) and painting card; only the shared table changed there.
 // Page CSS: static/css/lay-state.css (only on these pages). Every row stays in the HTML; static/js/list.js only
-// hides, sorts, adds distance and exports CSV. Nothing invented.
+// hides, sorts, adds distance, Save buttons and exports CSV. Nothing invented.
 import { esc, fmtPhone } from './util.mjs';
 import { icon, chev } from './icons.mjs';
 import { SIZE_CHIP } from './page-facility.mjs';
 import { animalArt } from './art.mjs';
 
 const fmt = (n) => Number(n).toLocaleString('en-US');
+const plants = (n) => `${fmt(n)} ${n === 1 ? 'plant' : 'plants'}`;
 const PRINT_ICO = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
 
-// Title block: h1 + summary left, number cards right (desktop). cards = [[n, label], ...]. phoneCards: false hides
-// the cards on phones (lists: the phone mockup has the summary line only).
+// FSIS size bands, as the site states them (home "Plant sizes" note, methodology glossary).
+const BANDS = {
+  0: ['Very small', 'Fewer than 10 employees or under $2.5 million in yearly sales'],
+  1: ['Small', '10 to 499 employees'],
+  2: ['Large', '500 or more employees'],
+  9: ['Size not listed', 'FSIS lists no size for these plants'],
+};
+
+// Title block (state page): h1 + summary left, number cards right (desktop). cards = [[n, label], ...].
 export function stHead({ titleHtml, subHtml, cards, phoneCards = true }) {
   return `<header class="st-head">
 <div class="st-title"><h1>${titleHtml}</h1><p class="st-sub">${subHtml}</p></div>
-<div class="st-cards${phoneCards ? '' : ' st-cards-dt'}">${cards.map(([n, label]) => `<div class="st-card"><b>${fmt(n)}</b><span>${esc(label)}</span></div>`).join('')}</div>
+${statCards(cards, phoneCards)}
 </header>`;
+}
+const statCards = (cards, phoneCards = true) => `<div class="st-cards${phoneCards ? '' : ' st-cards-dt'}">${cards.map(([n, label]) => `<div class="st-card"><b>${fmt(n)}</b><span>${esc(label)}</span></div>`).join('')}</div>`;
+
+// List pages hero: the state painting (img, from art.mjs stateHero) full width, a white card over its lower edge
+// with a plain chip (no seal), the crumb trail, h1, intro and the filters; the number cards beside it (desktop).
+export function listHero({ img, chip, crumbsHtml, titleHtml, ledeHtml, toolsHtml, cards }) {
+  return `<section class="lh">
+${img}
+<div class="lh-in">
+<div class="lh-card">
+<p class="lh-chip">${chip}</p>
+${crumbsHtml}
+<h1>${titleHtml}</h1>
+<p class="lh-lede">${ledeHtml}</p>
+${toolsHtml}
+</div>
+${statCards(cards, false)}
+</div>
+</section>`;
 }
 
 // Desktop row of tiles: each animal, then Custom-exempt, Religious exempt., Largest by volume. cur = current slug.
@@ -36,7 +64,8 @@ export function tileRow({ base, animalPages, custom, religious, largest, cur = '
 }
 
 // One table row. animal = group slug (work for that animal), else any animal. extra(f) = more chips.
-function rowHtml(f, i, { animal, groupLabel, allGroups, extra }) {
+// sizeChip: the size chip goes in the Work cell when the list is not grouped by size band (largest).
+function rowHtml(f, i, { animal, groupLabel, allGroups, extra, sizeChip }) {
   const sl = animal ? f.animals.slaughter.includes(animal) : f.animals.slaughter.length > 0;
   const pr = animal ? f.animals.processing.includes(animal) : f.animals.processing.length > 0;
   const phone = fmtPhone(f.phone);
@@ -45,34 +74,43 @@ function rowHtml(f, i, { animal, groupLabel, allGroups, extra }) {
     f.exemptions.custom && 'data-custom="1"', (rel.includes('halal') || rel.includes('kosher')) && 'data-rel="1"',
     f.geo && `data-lat="${f.geo.lat}" data-lon="${f.geo.lon}"`].filter(Boolean).join(' ');
   const an = !animal && groupLabel ? allGroups(f).map(groupLabel).join(', ') : '';
+  const sz = sizeChip ? (f.size ? `<span class="chip sz ${SIZE_CHIP[f.size]}">${esc(f.size)}</span>` : '<span class="chip sz">Size not listed</span>') : '';
   return `<tr ${attrs}>
 <td class="c-fac"><a class="fac" href="${f.url}">${esc(f.company)}</a><span class="mono est">${esc(f.primary)}</span></td>
 <td class="c-city"><span class="ci">${esc(f.city ?? '')}</span>${f.county ? ` · <span class="co">${esc(f.county)}</span>` : ''}${an ? `<span class="c-an">${esc(an)}</span>` : ''}</td>
-<td class="c-tags">${f.size ? `<span class="chip ${SIZE_CHIP[f.size]}">${esc(f.size)}</span>` : '<span class="chip">Size not listed</span>'}</td>
-<td class="c-work">${sl ? '<span class="chip chip-slaughter">Slaughter</span>' : ''}${pr ? '<span class="chip chip-processing">Processing</span>' : ''}${f.exemptions.custom ? '<span class="chip chip-exempt">Custom-exempt</span>' : ''}${extra ? extra(f) : ''}</td>
-<td class="c-phone">${phone ? `<a href="tel:${phone.tel}">${esc(phone.display)}</a>` : '<span class="muted">Not listed</span>'}</td>
+<td class="c-work">${sz}${sl ? '<span class="chip chip-slaughter">Slaughter</span>' : ''}${pr ? '<span class="chip chip-processing">Processing</span>' : ''}${f.exemptions.custom ? '<span class="chip chip-exempt">Custom-exempt</span>' : ''}${extra ? extra(f) : ''}</td>
+<td class="c-phone">${phone ? `<a class="tel" href="tel:${phone.tel}">${esc(phone.display)}</a>` : '<span class="muted">No phone listed</span>'}</td>
+<td class="c-save"></td>
 </tr>`;
 }
 
-// Aside: booking notice (phones: above the list), export and print, optional extra groups, nearby states.
-function asideHtml({ nearby, extraHtml = '' }) {
+// Size band header row (one tbody per band). n = plants in the band; list.js keeps the count in step with filters.
+const bandHead = (rank, n) => {
+  const [label, note] = BANDS[rank] ?? BANDS[9];
+  const cls = SIZE_CHIP[label] ?? '';
+  return `<tr class="band"><th colspan="5" scope="rowgroup"><span class="chip ${cls}">${esc(label)}</span><span class="bn">${plants(n)}</span><span class="bnote">${esc(note)}</span></th></tr>`;
+};
+
+// Aside: animal painting (lists of one animal), booking notice (phones: above the list), export and print,
+// optional extra groups, nearby states. nearby = { label, items: [{ name, url, n }] }.
+function asideHtml({ nearby, extraHtml = '', art = '' }) {
+  const ns = nearby?.items ?? [];
   return `<div class="lst-aside">
+${art}
 <div class="notice lst-notice">${icon('info')}<p>USDA lists who is inspected, not who has openings or what they charge. <strong>Call to check availability and prices</strong>; many small plants book months out. <a href="/help/book-a-usda-processor/">Booking checklist</a></p></div>
 <div class="lst-more">
 <div class="group lst-acts no-print"><button type="button" class="row" id="export-csv" hidden>${icon('download')}<span class="row-main"><span class="row-title">Export this list as CSV</span></span></button><button type="button" class="row" id="print-list" hidden>${PRINT_ICO}<span class="row-main"><span class="row-title">Print-friendly list</span></span></button></div>
 ${extraHtml}
-${nearby.length ? `<h2 class="sec-h">Nearby states</h2>
-<div class="group">${nearby.map((s) => `<a class="row" href="/state/${s.slug}/"><span class="row-main"><span class="row-title">${esc(s.name)}</span></span><span class="row-val">${fmt(s.n)}</span>${chev()}</a>`).join('')}</div>
+${ns.length ? `<h2 class="sec-h">${esc(nearby.label)}</h2>
+<div class="group">${ns.map((s) => `<a class="row" href="${s.url}"><span class="row-main"><span class="row-title">${esc(s.name)}</span></span><span class="row-val">${fmt(s.n)}</span>${chev()}</a>`).join('')}</div>
 <p class="group-foot">Closest by the average location of their plants.</p>` : ''}
 </div>
 </div>`;
 }
 
-// The list block: heading, segmented control, pills, count, table, aside, notes.
-// Returns the list section and the aside as siblings (both direct children of .pp-list, placed by lay-state.css).
-// opt: { heading, caption, list, animal, ctx: { groupLabel, allGroups }, extra, nearby, asideExtra, intro, foot, hideHeadOnPhones, noCustomPill, noRelPill, order }
-export function listBlock(opt) {
-  const { heading, caption, list, animal = null, ctx = {}, extra, nearby = [], asideExtra = '', intro = '', foot = '', order = 'smallest first' } = opt;
+// Filters: segmented All / Slaughter / Processing only (only when both kinds exist) and pills (each only when it
+// changes the list). In the list head on the state page, in the hero card on list pages.
+export function listTools(list, { animal = null, noCustomPill, noRelPill, noSizePill } = {}) {
   const n = list.length;
   const vsmall = list.filter((f) => f.sizeRank === 0).length;
   const custom = list.filter((f) => f.exemptions.custom).length;
@@ -80,46 +118,77 @@ export function listBlock(opt) {
   const geo = list.some((f) => f.geo);
   const sCount = list.filter((f) => (animal ? f.animals.slaughter.includes(animal) : f.animals.slaughter.length)).length;
   const pill = (key, label, ic = '') => `<button type="button" class="pill" data-pill="${key}" aria-pressed="false">${ic}<span>${label}</span></button>`;
-  const rows = list.map((f, i) => rowHtml(f, i, { animal, groupLabel: ctx.groupLabel, allGroups: ctx.allGroups, extra })).join('\n');
-  return `<section class="lst" data-order="${esc(order)}" aria-labelledby="lst-h">
+  const seg = sCount && sCount < n ? `<div class="seg no-print" role="group" aria-label="Work"><button type="button" data-seg="" aria-pressed="true">All</button><button type="button" data-seg="s" aria-pressed="false">Slaughter</button><button type="button" data-seg="p" aria-pressed="false">Processing only</button></div>` : '';
+  const pills = [geo && pill('near', 'Use my location', icon('pin')), !noSizePill && vsmall && vsmall < n && pill('very-small', 'Very small only'),
+    !noCustomPill && custom && custom < n && pill('custom', 'Custom-exempt'), !noRelPill && rel && rel < n && pill('rel', 'Halal / kosher exemption')].filter(Boolean).join('');
+  return seg || pills ? `<div class="lst-filters">${seg}${pills ? `<div class="pills no-print">${pills}</div>` : ''}</div>` : '';
+}
+
+// The list block: heading, (tools), count, table, aside, notes.
+// Returns the list section and the aside as siblings (both direct children of .pp-list, placed by lay-state.css).
+// opt: { heading, caption, list, animal, ctx: { groupLabel, allGroups }, extra, nearby, asideExtra, art, intro, foot,
+//        hideHeadOnPhones, hideHead, toolsInHero, noCustomPill, noRelPill, order }
+export function listBlock(opt) {
+  const { heading, caption, list, animal = null, ctx = {}, extra, nearby, asideExtra = '', art = '', intro = '', foot = '', order = 'smallest first' } = opt;
+  const n = list.length;
+  // Grouped by FSIS size band when the list is in size order (every list but "largest").
+  const banded = list.every((f, i) => i === 0 || list[i - 1].sizeRank <= f.sizeRank);
+  const rc = { animal, groupLabel: ctx.groupLabel, allGroups: ctx.allGroups, extra, sizeChip: !banded };
+  let body;
+  if (banded) {
+    const groups = [];
+    list.forEach((f, i) => {
+      if (!groups.length || groups[groups.length - 1].rank !== f.sizeRank) groups.push({ rank: f.sizeRank, rows: [] });
+      groups[groups.length - 1].rows.push(rowHtml(f, i, rc));
+    });
+    body = groups.map((g) => `<tbody class="bd">\n${bandHead(g.rank, g.rows.length)}\n${g.rows.join('\n')}\n</tbody>`).join('\n');
+  } else body = `<tbody>\n${list.map((f, i) => rowHtml(f, i, rc)).join('\n')}\n</tbody>`;
+  const hcls = opt.hideHead ? ' sr-only' : opt.hideHeadOnPhones ? ' lst-h-dt' : '';
+  return `<section class="lst${opt.toolsInHero ? ' lst-v3' : ''}" data-order="${esc(order)}" aria-labelledby="lst-h">
 <div class="lst-main">
 ${intro}
 <div class="lst-tools">
-<h2 class="lst-h${opt.hideHeadOnPhones ? ' lst-h-dt' : ''}" id="lst-h">${heading}</h2>
-${sCount && sCount < n ? `<div class="seg no-print" role="group" aria-label="Work"><button type="button" data-seg="" aria-pressed="true">All</button><button type="button" data-seg="s" aria-pressed="false">Slaughter</button><button type="button" data-seg="p" aria-pressed="false">Processing only</button></div>` : ''}
-<div class="pills no-print">${geo ? pill('near', 'Use my location', icon('pin')) : ''}${vsmall && vsmall < n ? pill('very-small', 'Very small only') : ''}${!opt.noCustomPill && custom && custom < n ? pill('custom', 'Custom-exempt') : ''}${!opt.noRelPill && rel && rel < n ? pill('rel', 'Halal / kosher exemption') : ''}</div>
+<h2 class="lst-h${hcls}" id="lst-h">${heading}</h2>
+${opt.toolsInHero ? '' : listTools(list, opt)}
 </div>
-<p class="sec-h count-line" id="row-count" aria-live="polite">Showing ${fmt(n)} of ${fmt(n)} · ${esc(order)}</p>
+<div class="lst-bar"><p class="sec-h count-line" id="row-count" aria-live="polite">Showing ${fmt(n)} of ${fmt(n)} · ${esc(order)}</p><p class="lst-hint">Tap a name for the plant · phone calls from your device</p></div>
 <p id="nearme-status" class="group-foot no-print" aria-live="polite"></p>
-<div class="group list-wrap"><table class="plist">
+<div class="group list-wrap"><table class="plist${banded ? ' banded' : ''}">
 <caption class="sr-only">${esc(caption)}</caption>
-<thead><tr><th scope="col">Facility</th><th scope="col">City · County</th><th scope="col">Size</th><th scope="col">Work</th><th scope="col">Phone</th><th scope="col" class="c-dist" hidden>Distance</th></tr></thead>
-<tbody>
-${rows}
-</tbody></table></div>
+<thead><tr><th scope="col">Facility</th><th scope="col">City · County</th><th scope="col">Work</th><th scope="col">Phone</th><th scope="col" class="c-sv"><span class="sr-only">Save</span></th><th scope="col" class="c-dist" hidden>Distance</th></tr></thead>
+${body}
+</table></div>
 <div class="lst-foot">${foot}</div>
 </div>
 </section>
-${asideHtml({ nearby, extraHtml: asideExtra })}`;
+${asideHtml({ nearby, extraHtml: asideExtra, art })}`;
+}
+
+// Hero lede for a list of one animal: real counts, "the rest process only" only when true.
+function animalLede(n, nS, g, name) {
+  const work = nS === 0 ? 'none slaughter, all process only' : nS === n ? (n === 1 ? 'it slaughters' : 'all slaughter') : `${fmt(nS)} slaughter, the rest process only`;
+  return `${fmt(n)} USDA-inspected ${n === 1 ? 'plant handles' : 'plants handle'} ${esc(g.noun)} in ${esc(name)}: ${work}. Smallest plants are listed first; they're the most likely to take animals from local farms.`;
 }
 
 // State + animal list body (/state/<state>/<animal>/). tiles = tileRow(...) for this animal.
-export function animalListPage({ g, name, sorted, nS, tiles, nearby }) {
+export function animalListPage({ g, name, code, sorted, nS, tiles, nearby, heroImg, crumbsHtml }) {
   const n = sorted.length;
   const vsmall = sorted.filter((f) => f.sizeRank === 0).length;
   const custom = sorted.filter((f) => f.exemptions.custom).length;
-  return `<div class="pp pp-list pp-sub" data-animal="${esc(g.slug)}" data-state="${esc(name)}">
-${stHead({
-    titleHtml: `${esc(g.label)}<span class="h1-tail"> processors in ${esc(name)}</span>`,
-    subHtml: `${fmt(n)} inspected ${n === 1 ? 'plant' : 'plants'} in ${esc(name)} · ${fmt(nS)} slaughter`,
-    cards: [[vsmall, 'very small plants'], [nS, `slaughter ${g.noun}`], [n - nS, 'process only'], [custom, 'custom-exempt']], phoneCards: false,
+  return `${listHero({
+    img: heroImg, crumbsHtml,
+    chip: `${esc(name)} · ${fmt(n)} ${esc(g.label.toLowerCase())} ${n === 1 ? 'plant' : 'plants'}`,
+    titleHtml: `${esc(g.label)} processors in ${esc(name)}`,
+    ledeHtml: animalLede(n, nS, g, name),
+    toolsHtml: listTools(sorted, { animal: g.slug }),
+    cards: [[vsmall, 'very small plants'], [nS, `slaughter ${g.noun}`], [n - nS, 'process only'], [custom, 'custom-exempt']],
   })}
-${animalArt(g.slug)}
+<div class="pp pp-list pp-sub" data-animal="${esc(g.slug)}" data-state="${esc(name)}" data-st="${esc(code)}">
 ${tiles}
 ${listBlock({
-    heading: `${esc(g.label)} · ${fmt(n)} ${n === 1 ? 'plant' : 'plants'}`, caption: `${g.label} processors in ${name}`, list: sorted, animal: g.slug, nearby, hideHeadOnPhones: true,
-    foot: `<p class="group-foot">${fmt(n)} USDA-inspected ${n === 1 ? 'facility handles' : 'facilities handle'} ${esc(g.noun)} in ${esc(name)}: ${fmt(nS)} slaughter, the rest process only. Smallest plants are listed first; they're the most likely to take animals from local farms.</p>
-<p class="group-foot">Size bands and animal lists are from the FSIS MPI directory and supplement; animals are what FSIS recorded in the past 360 days. <span class="ph-only">Phone numbers are on each facility. </span>Distance is a straight line from your location, which stays on this device. Deer and wild game are mostly state-regulated and not in this data (<a href="/help/deer-and-wild-game/">more</a>).</p>`,
+    heading: `${esc(g.label)} · ${plants(n)}`, caption: `${g.label} processors in ${name}`, list: sorted, animal: g.slug, nearby, hideHead: true, toolsInHero: true,
+    art: animalArt(g.slug, true),
+    foot: `<p class="group-foot">Size bands and animal lists are from the FSIS MPI directory and supplement; animals are what FSIS recorded in the past 360 days. Distance is a straight line from your location, which stays on this device. Deer and wild game are mostly state-regulated and not in this data (<a href="/help/deer-and-wild-game/">more</a>).</p>`,
   })}
 </div>`;
 }

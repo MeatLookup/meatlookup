@@ -9,9 +9,9 @@ import { p, readJSON, writeJSON, writeFile, loadConfig, esc, sha1, fmtDate, fmtP
 import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-facility.mjs';
-import { animalListPage, listBlock, tileRow, stHead } from './lib/page-list.mjs';
+import { animalListPage, listBlock, tileRow, stHead, listHero, listTools } from './lib/page-list.mjs';
 import { methodologyBody } from './lib/page-method.mjs';
-import { thumbImg, animalTile, farmBanner, stateArt, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
+import { thumbImg, animalTile, farmBanner, stateArt, stateHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { recallsPages } from './lib/page-recalls.mjs';
@@ -370,12 +370,23 @@ for (const st of statesWithFacilities) {
   const g = facilities.filter((f) => f.state === st && f.geo && Number.isFinite(f.geo.lat) && Number.isFinite(f.geo.lon));
   if (g.length) stateCentre.set(st, { lat: g.reduce((s, f) => s + f.geo.lat, 0) / g.length, lon: g.reduce((s, f) => s + f.geo.lon, 0) / g.length });
 }
-const stateCount = new Map(statesWithFacilities.map((st) => [st, facilities.filter((f) => f.state === st).length]));
-const nearbyStates = (st) => {
+// Per state, the count of every list page it has (all plants '', each animal slug, custom, religious-exemption,
+// halal-exemption, kosher-exemption), so "Nearby states · beef plants" shows each neighbour's own beef count.
+const stateCount = new Map(statesWithFacilities.map((st) => {
+  const l = facilities.filter((f) => f.state === st);
+  const c = { '': l.length, custom: l.filter((f) => f.exemptions.custom).length, 'religious-exemption': l.filter((f) => f.exemptions.religious.length).length,
+    'halal-exemption': l.filter((f) => f.exemptions.religious.includes('halal')).length, 'kosher-exemption': l.filter((f) => f.exemptions.religious.includes('kosher')).length };
+  for (const g of GROUPS) c[g.slug] = l.filter((f) => allGroups(f).includes(g.slug)).length;
+  return [st, c];
+}));
+// Nearby states: the 5 closest (within 600 mi) that have this list, by the average location of their active plants
+// (real coordinates only). key '' = all plants (state page link), else that list's page and count.
+const nearbyStates = (st, key = '', label = 'Nearby states') => {
   const c = stateCentre.get(st);
-  if (!c) return [];
-  return [...stateCentre].filter(([s]) => s !== st).map(([s, o]) => ({ s, mi: miles(c, o) })).filter((x) => x.mi <= 600)
-    .sort((a, b) => a.mi - b.mi).slice(0, 4).map(({ s }) => ({ slug: stateSlug(s), name: STATES[s], n: stateCount.get(s) }));
+  if (!c) return { label, items: [] };
+  const items = [...stateCentre].filter(([s]) => s !== st && stateCount.get(s)?.[key]).map(([s, o]) => ({ s, mi: miles(c, o) })).filter((x) => x.mi <= 600)
+    .sort((a, b) => a.mi - b.mi).slice(0, 5).map(({ s }) => ({ name: STATES[s], url: `/state/${stateSlug(s)}/${key ? `${key}/` : ''}`, n: stateCount.get(s)[key] }));
+  return { label, items };
 };
 const listCtx = { groupLabel, allGroups };
 const stateIndexItems = [];
@@ -398,6 +409,7 @@ for (const st of statesWithFacilities) {
   const largest = list.filter((f) => f.volume.slaughter || f.volume.processing).sort((a, b) => Math.max(b.volume.slaughter ?? 0, b.volume.processing ?? 0) - Math.max(a.volume.slaughter ?? 0, a.volume.processing ?? 0) || a.company.localeCompare(b.company)).slice(0, 100);
   stateIndexItems.push({ st, name, slug, n: list.length });
   const nearby = nearbyStates(st);
+  const heroImg = stateHero(slug, name);
   const tiles = (cur) => tileRow({ base, animalPages, custom, religious, largest, cur });
   // Number cards for a sub-list: very small, slaughter, process only, custom-exempt (that list's own numbers).
   const subCards = (rows) => {
@@ -416,18 +428,20 @@ for (const st of statesWithFacilities) {
   sub: `${x.kind === 'new' ? 'New grant of inspection' : 'No longer active'} · ${x.f.city ?? ''} · ${fmtShort(x.date)}`,
 })).join('')}${rowHtml({ url: '/changes/', title: 'All new & closed' })}</div>
 <p class="group-foot">${plural(recentHere.length, 'change')} in the past 90 days, from FSIS grant dates and FSIS's inactive establishment list.</p>` : '';
-  const subPage = (url, { title, description, crumbName, cur, heroTitle, heroSub, list: rows, intro = '', heading, caption, extra, order, noCustomPill, noRelPill }) => page(url, {
-    title, description,
-    crumbs: [...crumbsBase, { name: crumbName, url }],
-    jsonld: [itemList(caption, rows)],
-    scripts: ['list.js'], head: LAY_HEAD, bodyClass: 'lay-st',
-    body: `<div class="pp pp-list pp-sub" data-animal="${esc(cur)}" data-state="${esc(name)}">
-${stHead({ titleHtml: esc(heroTitle), subHtml: heroSub, cards: subCards(rows), phoneCards: false })}
-${stateArt(slug, name)}
+  // Special lists (custom, religious, halal, kosher, largest): the v3 hero card, then tiles, list and aside.
+  const subPage = (url, { title, description, crumbName, cur, heroTitle, heroSub, chip, list: rows, intro = '', heading, caption, extra, order, noCustomPill, noRelPill, noSizePill, near }) => {
+    const crumbs = [...crumbsBase, { name: crumbName, url }];
+    page(url, {
+      title, description, crumbs,
+      jsonld: [itemList(caption, rows)],
+      scripts: ['list.js'], head: LAY_HEAD, bodyClass: 'lay-st',
+      body: `${listHero({ img: heroImg, chip, crumbsHtml: crumbTrail(crumbs), titleHtml: esc(heroTitle), ledeHtml: heroSub, toolsHtml: listTools(rows, { noCustomPill, noRelPill, noSizePill }), cards: subCards(rows) })}
+<div class="pp pp-list pp-sub" data-animal="${esc(cur)}" data-state="${esc(name)}" data-st="${esc(st)}">
 ${tiles(cur)}
-${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby, order, intro, noCustomPill, noRelPill, hideHeadOnPhones: true })}
+${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby: near ?? nearby, order, intro, hideHead: true, toolsInHero: true })}
 </div>`,
-  });
+    });
+  };
 
   page(base, {
     title: `USDA Meat & Poultry Facilities in ${name} (${list.length})`,
@@ -437,7 +451,7 @@ ${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby, order, 
     jsonld: [itemList(`USDA-inspected facilities in ${name}`, list)],
     scripts: ['list.js'], head: LAY_HEAD,
     bodyClass: 'state-page lay-st',
-    body: `<div class="pp pp-list pp-state" data-animal="all" data-state="${esc(name)}">
+    body: `<div class="pp pp-list pp-state" data-animal="all" data-state="${esc(name)}" data-st="${esc(st)}">
 ${stHead({ titleHtml: esc(name), subHtml: `${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}<span class="dt-in">. Pick an animal, then call the plant.</span>`, cards: [[counts.verySmall, 'very small plants'], [counts.meatSlaughter, 'slaughter livestock'], [counts.poultrySlaughter, 'slaughter poultry'], [counts.processOnly, 'process only']] })}
 ${stateArt(slug, name)}
 ${tiles('')}
@@ -477,7 +491,8 @@ ${listBlock({
       crumbs: [...crumbsBase, { name: g.label, url: `${base}${g.slug}/` }],
       jsonld: [itemList(`USDA ${g.label.toLowerCase()} processors in ${name}`, sorted)],
       scripts: ['list.js'], head: LAY_HEAD, bodyClass: 'lay-st',
-      body: animalListPage({ g, name, sorted, nS, tiles: tiles(g.slug), nearby }),
+      body: animalListPage({ g, name, code: st, sorted, nS, tiles: tiles(g.slug), heroImg, crumbsHtml: crumbTrail([...crumbsBase, { name: g.label, url: `${base}${g.slug}/` }]),
+        nearby: nearbyStates(st, g.slug, `Nearby states · ${g.label.toLowerCase()} plants`) }),
     });
   }
 
@@ -485,9 +500,11 @@ ${listBlock({
     title: `Custom-Exempt Processing in ${name} (${custom.length})`,
     description: `${custom.length} USDA-inspected facilities in ${name} that also hold a custom exemption: processing animals for the owner's own household use.`,
     crumbName: 'Custom exempt', cur: 'custom', list: custom, noCustomPill: true,
-    heroTitle: `Custom-exempt processing in ${name}`, heroSub: `${plural(custom.length, 'inspected plant')} with a custom exemption`,
+    chip: `${esc(name)} · ${plural(custom.length, 'custom-exempt plant')}`,
+    near: nearbyStates(st, 'custom', 'Nearby states · custom-exempt plants'),
+    heroTitle: `Custom-exempt processing in ${name}`,
+    heroSub: `${plural(custom.length, 'USDA-inspected facility', 'USDA-inspected facilities')} in ${esc(name)} also ${custom.length === 1 ? 'holds' : 'hold'} a custom exemption, so they may process an animal for its owner's own household use (packages marked "Not for Sale"). <a href="/help/inspected-vs-custom-exempt/">Inspected vs custom-exempt: which you need</a>. Custom-only plants with no USDA inspection aren't in USDA's directory, so they aren't listed here.`,
     heading: `Custom-exempt · ${plural(custom.length, 'plant')}`, caption: `Custom-exempt processing in ${name}`,
-    intro: `<p class="lst-intro">These USDA-inspected facilities also hold a custom exemption, so they may process an animal for its owner's own household use (packages marked "Not for Sale"). <a href="/help/inspected-vs-custom-exempt/">Inspected vs custom-exempt: which you need</a>. Custom-only plants with no USDA inspection aren't in USDA's directory, so they aren't listed here.</p>`,
   });
 
   const relChips = (f) => f.exemptions.religious.map((k) => `<span class="chip chip-small">${({ halal: 'Halal', kosher: 'Kosher', religious: 'Religious' })[k]} exemption</span>`).join('');
@@ -495,7 +512,9 @@ ${listBlock({
     title: `${label} in ${name} (${rows.length})`,
     description: `${rows.length} USDA-inspected facilities in ${name} with a ${label.toLowerCase()} on file. This is an exemption, not a certification.`,
     crumbName: label, cur: slugPart === 'religious-exemption' ? 'religious-exemption' : slugPart, list: rows, extra: relChips, noRelPill: slugPart !== 'religious-exemption',
-    heroTitle: `${label}s in ${name}`, heroSub: `${plural(rows.length, 'inspected plant')} with this exemption on file`,
+    chip: `${esc(name)} · ${plural(rows.length, 'plant')} with this exemption`,
+    near: nearbyStates(st, slugPart, `Nearby states · ${label.toLowerCase()}s`),
+    heroTitle: `${label}s in ${name}`, heroSub: `${plural(rows.length, 'USDA-inspected facility', 'USDA-inspected facilities')} in ${esc(name)} ${rows.length === 1 ? 'has' : 'have'} a ${esc(label.toLowerCase())} on file with FSIS. Smallest plants are listed first.`,
     heading: `${label}s · ${plural(rows.length, 'plant')}`, caption: `${label} in ${name}`,
     intro: `<p class="callout"><strong>Exemption, not certification.</strong> These facilities have a religious slaughter exemption on file with FSIS. That is not a halal or kosher certification. Ask the facility about certification.</p>`,
   });
@@ -508,9 +527,10 @@ ${listBlock({
     title: `Largest USDA Meat & Poultry Plants in ${name}`,
     description: `The largest USDA-inspected facilities in ${name} by FSIS volume band (1 to 5). Bands are categories, not exact amounts.`,
     crumbName: 'Largest', cur: 'largest', list: largest, extra: bandChips, order: 'largest band first',
-    heroTitle: `Largest plants in ${name}`, heroSub: 'Ranked by FSIS volume band',
+    chip: `${esc(name)} · ${plural(largest.length, "plant")} ranked by volume band`,
+    near: nearbyStates(st, '', 'Nearby states · all plants'),
+    heroTitle: `Largest plants in ${name}`, heroSub: 'Ranked by FSIS volume band: 5 is the largest category, 1 the smallest. Bands are categories, not exact amounts.',
     heading: `Largest by volume · ${plural(largest.length, 'plant')}`, caption: `Largest facilities in ${name}`,
-    intro: `<p class="lst-intro">Ranked by FSIS volume band: 5 is the largest category, 1 the smallest. Bands are categories, not exact amounts.</p>`,
   });
 }
 

@@ -83,12 +83,21 @@ export function stateArt(slug, name) {
   const pos = STATE_POS[slug] ? ` style="object-position:${STATE_POS[slug]}"` : '';
   return artFig(`<img src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="${ART_SIZES}" width="1280" height="426" alt="${esc(`Watercolor painting of farmland in ${name}`)}"${pos} fetchpriority="high" decoding="async">`);
 }
-// Same card from an animal painting (state + animal lists). null when the animal has none (rabbit).
-export function animalArt(slug) {
+// Same card from an animal painting (state + animal lists). '' when the animal has none (rabbit). lazy: below the
+// fold (list pages v3: the card sits in the aside, under the state painting hero).
+export function animalArt(slug, lazy = false) {
   const a = ANIMAL_ART[slug];
   if (!a) return '';
   const src = (w) => `${DIR}/${a.file}-${w}.webp`;
-  return artFig(`<img src="${src(960)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="${ART_SIZES}" width="1344" height="538" alt="${esc(a.alt)}" style="object-position:${a.pos}" fetchpriority="high" decoding="async">`);
+  return artFig(`<img src="${src(960)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="${lazy ? '280px' : ART_SIZES}" width="1344" height="538" alt="${esc(a.alt)}" style="object-position:${a.pos}" ${lazy ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">`);
+}
+// List pages v3 hero (page-list.mjs listHero, CSS .lh-img in lay-state.css): the state painting full width, the
+// page's first image. No state painting (North Dakota, territories): the home field painting, its own neutral alt.
+export function stateHero(slug, name) {
+  if (!hasStateArt(slug)) return fieldImg('lh-img', '100vw');
+  const src = (w) => `/img/states/${slug}-${w}.webp`;
+  const pos = STATE_POS[slug] ? ` style="object-position:${STATE_POS[slug]}"` : '';
+  return `<img class="lh-img" src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="100vw" width="1280" height="426" alt="${esc(`Watercolor painting of farmland in ${name}`)}"${pos} fetchpriority="high" decoding="async">`;
 }
 const fieldImg = (cls = '', sizes = HERO_SIZES) => {
   const src = (w) => `/img/hero-field-${w}.webp`;
