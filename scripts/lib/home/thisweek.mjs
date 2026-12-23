@@ -43,7 +43,7 @@ export function thisweekSection(d) {
   const grantCol = col('New plants, past 90 days', `<div class="group">${grants.slice(0, NEW).map((f) => rowHtml({ url: f.url, title: f.company, sub: `Granted ${fmtShort(f.grantDate)} · ${place(f)}`, dot: 'green' })).join('')}${rowHtml({ url: '/changes/#new-grants', title: grants.length ? 'All new plants' : 'No new grants in the past 90 days', val: grants.length || null })}</div>`);
   const goneCol = col('Gone inactive, past 90 days', `<div class="group">${gone.slice(0, GONE).map((f) => rowHtml({ url: f.url, title: f.company, sub: `Inactive ${fmtShort(f.inactiveDate)} · ${place(f)}`, dot: 'grey' })).join('')}${rowHtml({ url: '/changes/#inactive', title: gone.length ? 'All plants gone inactive' : 'None gone inactive in the past 90 days', val: gone.length || null })}</div>`);
 
-  return `<section class="hs hs-thisweek" id="thisweek"><h2 class="sec-h">This week</h2>
+  return `<section class="hs hs-thisweek" id="thisweek"><h2 class="sec-h">Recalls and plant changes</h2>
 <div class="tw-grid">${recallCol}<div class="tw-side">${grantCol}${goneCol}</div></div>
 <p class="group-foot">Recalls are the newest in FSIS's recall data; each opens the official notice. A recall notice that lists an EST number doesn't always mean that plant was at fault. New plants come from FSIS grant dates (${num(grants.length)} since ${fmtShort(RECENT_SINCE)}), inactive plants from FSIS's inactive establishment list (${num(gone.length)}).</p></section>`;
 }
