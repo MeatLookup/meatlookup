@@ -508,6 +508,12 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
 
 ---
 
+### Build watermark (owner request 2026-12-23: "see at a glance which build is live")
+- `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` returns `sideVer` and `phoneVer`, placed by `templates/layout.html` (bottom of `.side`, and just before `<main>`).
+- Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark is wrapped in `<!--stamp-->` so it never changes a page's sitemap `lastmod` hash.
+- Look (`ds.css`, before `.side-brand`): Georgia italic bold with a terracotta, plum, slate gradient text fill (stops mixed 28% toward `--text`, so they stay readable if the tokens change) and a faint watercolour halo. Desktop: 64px, sticky at the bottom of the sidebar (`.side` is a flex column; the mark fades the list behind it). Phones: 14px, top centre of the page (absolute, never pushes content, clear of the back link, `.pg-act` and facility buttons); on the home page 22px in the slim top bar, left of the info button.
+- Measured 2026-12-23 on the real pixels (text hidden vs shown, 75th percentile of text pixels, worst third of the gradient): big number 5.56:1 desktop, 6.57:1 phones; date line 4.71:1. CLS 0, no overflow and no text under the phone mark at 320, 390 and 1440 on /, /recalls/, /state/alabama/, /est/g1016/, /changes/, /saved/, /search/, /cell-cultured/, /help/, /about/methodology/. The site has no dark theme yet, so dark-scheme results equal light; recheck if one is added.
+
 ## Companies leaderboard, /company/ pages and Small vs big (2026-12-23, plan parts 6 and 6c)
 
 - `scripts/lib/companies.mjs`: `groupCompanies(facilities)` counts active plants by the company name on the USDA grant.
