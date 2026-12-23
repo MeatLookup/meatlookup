@@ -44,8 +44,9 @@ html:not(.bk-on) .bk-js { visibility: hidden; }
 .bk-list { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); }
 .bk-list li { position: relative; padding: 14px 16px 14px 56px; }
 .bk-list li + li { border-top: 1px solid var(--sep); }
-.bk-cb { position: absolute; left: 16px; top: 14px; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.bk-cb { position: absolute; z-index: 1; left: 16px; top: 14px; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .bk-list label { display: block; min-height: 24px; font-size: 17px; font-weight: 600; line-height: 24px; cursor: pointer; }
+/* Stretched hit area for the label row; the box sits above it (z-index 1) so a click on the box hits the input. */
 .bk-list label::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 52px; }
 .bk-list li p { margin-top: 3px; font-size: 14px; line-height: 1.5; color: var(--text2); }
 .bk-list li p a, .bk-foot a { position: relative; color: var(--accent); }
