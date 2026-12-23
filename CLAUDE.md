@@ -786,9 +786,10 @@ is full bleed whether or not a sidebar exists.
   directory rows are as before (real data: 3 newest recalls, new grants and no longer listed in the 90 days before
   the data date, active cell-cultured grants). The directory card is desktop only.
 - **Thank you, farmers** (`thanksSection()` in `scripts/lib/home/thanks.mjs`, `home-thanks.css`, owner request
-  2026-12-23): a wide `.group` card between the three column cards and Browse by state. The owner's Iowa farm painting
-  (`/img/states/iowa-800/1280.webp`, lazy, width/height set; on top on phones, the left half from 900px; text never on
-  the painting), "Thank you, farmers and ranchers", two sentences of thanks, one counted fact (active plants with FSIS
+  2026-12-23): a wide `.group` card between the three column cards and Browse by state. The owner's country-road farm
+  painting (`/img/home/thanks-farm-480/800/1280.webp`, 2:1, lazy, srcset, width/height 1280x640; on top on phones at
+  `aspect-ratio: 2 / 1`, the left half from 900px where the box is also about 2:1, 598x299 at 1440; `object-position:
+  50% 60%`; text never on the painting; the Iowa painting stays on the Iowa state page only), "Thank you, farmers and ranchers", two sentences of thanks, one counted fact (active plants with FSIS
   size "Very small" and at least one slaughter species: 799 on 2026-12-23) and a "Find a processor near you" pill to
   `/state/`. Measured on real pixels: light 5.99:1, dark 7.41:1 or better; CLS 0 and no overflow at 320, 390, 1440.
 - **Browse by state** (`stateMapSection()`): the shared `TILE_MAP` from `usmap.mjs` drawn as an HTML grid of links (12 x
@@ -885,6 +886,7 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `<name>-card-128.webp` (all ten) | the card crop at 128x96, q78, 2.6 to 3.6 KB | Animal row tiles (2026-12-23): `thumbImg()` draws a 48px square, 12px radius (`.row-ico.ath`, `object-fit: cover`), srcset 128w + the 320w card, `sizes="64px"`, lazy, `alt=""` (the row text names the animal); state "Find a processor by animal", home meatmap and facility "Animals" rows. Rabbit (no painting) gets `animalTile()`, the letter on a colour in the same 48px tile. The `-thumb.webp` files are no longer used |
 | `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and of every state page without its own painting (`farmBanner()`, eager, high priority) |
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
+| `home/thanks-farm-480/800/1280.webp` | owner's country-road farm watercolour (source `thanks-farm.png`, 1344x896): torn paper off the bottom (about 20 px), cropped 1344x672 (2:1, y 204 to 876) keeping the road, the truck, the cattle, the farmhouse, barns and silo; sides untouched; q80, 38 / 93 / 185 KB | Home "Thank you, farmers and ranchers" card (`thanksSection()` in `scripts/lib/home/thanks.mjs`, lazy, srcset, alt "Watercolor painting of a country road through farmland, with grazing cattle, a farmhouse and red barns") |
 | `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Full-bleed background of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, absolutely positioned behind the footer text under a 55% black overlay, `object-position: center bottom`, so nothing shifts when it loads; hidden in print |
 | `../hero-field-800/1200/1600.webp` (in `static/img/`) | the whole field watercolour (source `field.png`, 1680x720) at 800/1200/1600 wide, q76, 58 / 114 / 169 KB (every image stays under 200 KB) | Home hero (`heroArt()` in `scripts/lib/home/top.mjs`; `heroImg()` in art.mjs is no longer used) and the hero of state pages without a painting (`stateHero`) |
 
