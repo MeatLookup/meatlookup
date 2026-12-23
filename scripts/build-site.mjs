@@ -19,6 +19,7 @@ import { helpEstPage } from './lib/page-help-est.mjs';
 import { companyPages } from './lib/page-company.mjs';
 import { importsPages } from './lib/home/imports.mjs';
 import { cellPage } from './lib/page-cell.mjs';
+import { animalPages } from './lib/page-animal.mjs';
 
 const cfg = loadConfig();
 const SITE = cfg.siteUrl.replace(/\/$/, '');
@@ -528,6 +529,10 @@ page('/state/', {
 ${stateHubMap({ stateIndexItems, rowHtml })}
 ${stateHubList({ stateIndexItems, facilities, rowHtml })}`,
 });
+
+// ---------- plants by animal (scripts/lib/page-animal.mjs): /animal/ hub + one national page per home animal ----------
+const anHead = `\n<link rel="stylesheet" href="/css/lay-animal.css?v=${cssStamp('lay-animal.css')}"><noscript><style>.an-js{display:none!important}</style></noscript>`;
+for (const pg of animalPages({ facilities, GROUPS })) page(pg.url, { ...pg, head: anHead, bodyClass: 'lay-an', scripts: pg.url === '/animal/' ? [] : ['animal.js'] });
 
 // ---------- cell-cultured (design v2 tracker, scripts/lib/page-cell.mjs) ----------
 const cellPg = cellPage({ facilities, inactive, meta });
