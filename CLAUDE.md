@@ -713,7 +713,7 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
 | `scripts/lib/usmap.mjs` | `usMap({ label, cls, tile(code) })`: one inline-SVG tile map (equal squares, the owner's EBTNearby `TILE_MAP` layout plus PR, MP, AS). A tile with `href` is an `<a>` with `aria-label` and `<title>`; `fill2` colours the lower-right half (a tie). Callers always print the meaning as text too (legend, lists): colour is never the only cue. |
 | `scripts/lib/home/maputil.mjs` | `mapData(d)` (uses `d.facilities`, `d.GROUPS`, `d.meta` from page-home's ctx, else reads `data/out`), `row()`, `num`, `plural`, `fmtLong`, `hasI`. |
 | `scripts/lib/home/meatmap.mjs` | `meatmapSection(d)`: plants per state per animal (`animals.slaughter` + `animals.processing`, one count per plant per animal), each state coloured by its top animal, ties split, legend with state counts, fact rows "Most <animal> plants: <State>" for animals with 50+ plants nationwide, and a closed details list of every state's top animal. Labelled "Number of USDA plants, not pounds of meat". Pork is violet #6b4bb0 here (its rose is too close to beef on a map). |
-| `scripts/lib/home/labgrown.mjs` | `labgrownSection(d)` and `cellExplainerHtml()` (also on `/cell-cultured/`): neutral explainer checked on FDA's "Human Food Made with Cultured Animal Cells" page, plus the one line "Some states restrict the sale of lab-grown meat. Check your state's laws." Never name states. |
+| `scripts/lib/home/labgrown.mjs` | `labgrownSection(d)` and `cellExplainerHtml()` (home only since the 2026-12-23 v2 `/cell-cultured/` page): neutral explainer checked on FDA's "Human Food Made with Cultured Animal Cells" page, plus the one line "Some states restrict the sale of lab-grown meat. Check your state's laws." Never name states. |
 | `scripts/lib/home/imports.mjs` | `importsSection(d)` and `importsPages(d)` (`/imports/`, one call in build-site): plants with an I number, map shaded in three count bands cut from the data (terciles), list by state. Links FSIS's "FSIS Import Procedures for Meat, Poultry & Egg Products" page (URL from a web search, not fetched). |
 
 - **Cell-cultured data:** the supplement has four grant columns (`meat|poultry_harvest|further_process_cell_cultured`), each with its own `<column>_last_edit_date` ("most recent date the grant was edited or changed", FSIS demographic documentation). build-data now writes `f.cellGrants = [{ type, edited }]`; pages say "Cell-cultured grant last changed <date>", and only fall back to "Plant's USDA grant date" when that is blank. On 2026-12-23 all four columns are blank for every row (checked in the raw CSV, not a parsing bug), so the box says 0 and shows no map. Upside's plant (M47807) is listed as ordinary meat and poultry processing; Mission Barns and Believer Meats are in the inactive file, which has no cell-cultured fields.
@@ -972,8 +972,8 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
   5:2 strips (47 to 123 KB at 1344), made by `python3 -I scripts/scene-images.py <src-dir> static/img/scenes` from the
   owner's 1344x896 PNGs (kept in `~/Pictures/MeatLookup/scenes/`). `sceneBanner(name, eager)` in `art.mjs`, class
   `.art-banner.art-scene`. Used: home `label` section (butcher), `sizes` (processing), `finder` (farm), FAQ (family),
-  all lazy; help pages through a `"scene"` key in their front matter, eager: find-est-number (butcher),
-  book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). Port (container ship, cranes, container stacks, a refrigerated truck; source `port.png`, centre y 450, full width): top of `/imports/` (eager) and the home imports section (lazy); its containers and truck carry garbled painted lettering ("CCLUG", "PIG CU" and the like) that stays readable at desktop size, since cropping it out would lose the cranes; the owner decides. The script skips any name whose PNG is not in the source folder. `/search/` and `/saved/` have no banner (owner decision); `/recalls/`, `/changes/`, `/cell-cultured/` and `/help/` use the section heroes below (`/about/methodology/` uses the desk picture in its own v2 hero, see "Methodology page"). A `SCENES` entry may be a `(centre y, side px)` pair. They are
+  all lazy; help pages through a `"scene"` key in their front matter, eager: find-est-number (butcher, as the v2 hero, see "Help: Where is the EST number"),
+  book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). Port (container ship, cranes, container stacks, a refrigerated truck; source `port.png`, centre y 450, full width): top of `/imports/` (eager) and the home imports section (lazy); its containers and truck carry garbled painted lettering ("CCLUG", "PIG CU" and the like) that stays readable at desktop size, since cropping it out would lose the cranes; the owner decides. The script skips any name whose PNG is not in the source folder. `/search/` and `/saved/` have no banner (owner decision); `/recalls/`, `/changes/`, `/cell-cultured/`, `/help/` and `/about/methodology/` use the section heroes below. A `SCENES` entry may be a `(centre y, side px)` pair. They are
   illustrations: never caption one as a real place, plant or business (the chalkboard and poster text is made-up).
 
 **Per-state banners (2026-12-23).** The owner painted one watercolour per state (sources 1344x896 PNG, outside the
@@ -1060,3 +1060,60 @@ scene banners and the porch and desk scene files were removed.
   hidden) at 390 and 1440, light and dark, /recalls/ and /recalls/2025/: 5.19:1 or better. CLS 0, no overflow at
   320, 390, 1440. Sizes: /recalls/ 76 KB raw, /recalls/2019/ (largest year, 131 rows) 172 KB raw.
 
+---
+
+## Cell-cultured page (design v2, 2026-12-23)
+
+`scripts/lib/page-cell.mjs` (`cellPage({ facilities, inactive, meta })`, one call in build-site) and `static/css/cell.css`
+(page only, `body.cell-pg`). Owner mockup "Cell-cultured · wide". Layout: full-bleed section painting
+(`sections/cell-cultured-800/-1344`, 160px phones, 300px from 900px) with the white card (chip "N active cell-cultured
+grants this week" from `f.cellCultured`, TRACKER kicker, H1, intro, "How it's regulated" button to `#regulated`, last
+checked line); then "This week in the FSIS directory" (empty notice at 0, else rows with EST, city, grant types and date)
+and "Grants on record" beside "States that restrict sale" (two columns from 900px); four "How it's regulated" cards;
+three FAQ cards. Phones: one column. No email signup or "Notify me" (no email service); no RSS exists.
+- **Every fact is from an official page, checked 2026-12-23.** Grants on record (`COMPANIES`): FDA inventory of
+  completed consultations (hfpappexternal.fda.gov, updated 2026-02-19) for company, food and FDA date; status and
+  grant date looked up in this week's data by EST number (active directory, then the inactive file). UPSIDE = The
+  Upside Group Inc. M47807+P47807 (active, grant Mar 14, 2024, cell columns blank); Mission Barns M3498 and Believer
+  Meats (Future Meat Technologies) P2816 are inactive; GOOD Meat M1744+P1744 (Alameda, grant Jun 21, 2023) is from
+  FSIS's establishment page and is in neither of our files. Joinn Biologics P47328 (granted Jun 21, 2023, inactive
+  Mar 19, 2024) is left out: no official page ties it to cell-cultured product. The page says the directory does not
+  mark which grants covered cell-cultured products. The June 2023 UPSIDE grant date is not shown (only news sources).
+- **States (`LAWS`)**: only laws read on the legislature's or governor's own page: FL (Fla. Stat. 500.452, ch.
+  2024-137, Jul 1, 2024), AL (SB 23 enrolled, Oct 1, 2024), MS (HB 1006, Jul 1, 2025), TX (SB 261, Sep 1, 2025,
+  expires Sep 1, 2027), NE (LB 246, Sep 3, 2025 per the governor), MT (HB 401, Oct 1, 2025 per the governor), SD (SB 124
+  session law, Jul 1, 2026 to Jun 30, 2031). Indiana's 2025 moratorium (HEA 1425) is left out because iga.in.gov
+  would not open; add it after reading the enrolled act there. Recheck each legislative season (`CELL_CHECKED`).
+- **Regulation wording**: FDA and USDA formal agreement (Mar 7, 2019, fda.gov), FDA "Human Food Made with Cultured
+  Animal Cells", FSIS labeling ANPR (86 FR 49491, Sep 3, 2021) and the reginfo agenda for RIN 0583-AD89 (Fall 2025:
+  long-term, NPRM to be determined). So the page says labels need FSIS approval before use, and no naming rule exists
+  yet. Recheck the agenda; when FSIS publishes a proposed or final rule, update card 4 and the label FAQ.
+- fsis.usda.gov returns 403 to fetches; FSIS facts came from our own FSIS files or search-indexed FSIS pages.
+- Measured 2026-12-23: text contrast on real pixels 5.08:1 or better (light) and 6.47:1 (dark) at 390 and 1440; CLS 0
+  and no overflow at 320, 390, 1440. Page 19.7 KB HTML, cell.css about 8 KB.
+
+
+## Help: Where is the EST number (v2 2026-12-23, branch helpv2, owner mockup "est-number-wide")
+
+`/help/find-est-number/` is built by `scripts/lib/page-help-est.mjs` (`helpEstPage({ estIndex })`, called from the
+help loop in `build-site.mjs`); title and description stay in `templates/help/find-est-number.html`. CSS
+`static/css/lay-help-est.css` (`body.lay-he`, linked only here), JS `static/js/help-est.js` (in the `jsVersion` list).
+- **Hero:** butcher painting full width (eager), white card: chip "Look for EST. or P-" (the mockup's round stamp,
+  flattened: no round seal), crumbs Home > Help > Where is the EST number (BreadcrumbList JSON-LD: Help > Where is
+  the EST number), H1, intro, the real Look up form (`data-est-search`, results in `#he-results`), formats line.
+- **Where to look, tap a number:** a made-up label ("Example Farms", marked "Made-up label, example only") with a
+  dashed RECTANGLE "Inspection legend area / P-1234 / Example only, not the real mark" instead of the round USDA
+  legend. Never draw the mark. Markers 1 (legend), 2 (next to net weight), 3 (back of tray) are links to
+  `#he-tip-n` without JS (all three explanations listed); `help-est.js` turns them into buttons with
+  `aria-expanded`/`aria-controls` showing one explanation. An inline script adds `.he-js` to the list before paint and
+  the explanations share one grid cell, so the panel height never changes (CLS 0). Facts: 9 CFR 317.2(i) and
+  381.123 (number inside the legend, elsewhere outside with EST/P, or on a clip, tray or back of label with a
+  location statement next to the legend).
+- **Letters** (EST./M meat, P poultry, G egg products, I import inspection, V voluntary inspection, link to
+  `/help/est-prefixes/`), "What the number tells you", "No match?" (notice colours), **format tiles** with real
+  examples checked at build time by the same lookup as the browser (`resolve()`): EST. 1234 and P-1234 (Mountaire
+  Farms), 01105 G (American Egg Products), m20434 (Barry's Barbeque), 1633A (Abbyland Foods, Curtiss; 1633 is
+  Abbotsford). A tile whose example stops finding exactly one plant loses its link and "Finds" line (build warning).
+- **Sources line** links eCFR 9 CFR 312.2, 317.2, 381.96, 381.123, 590.413. Footer, version and dates are the layout's.
+- Measured 2026-12-23 (text made transparent, 10th percentile under each text box) at 390 and 1440, light and dark:
+  4.82:1 or better ("Back of tray"). CLS 0, no overflow, no console errors at 320, 390, 1440; markers 44x44.

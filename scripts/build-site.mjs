@@ -16,9 +16,10 @@ import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { recallsPages } from './lib/page-recalls.mjs';
 import { bookBody, BOOK_HEAD } from './lib/page-book.mjs';
+import { helpEstPage } from './lib/page-help-est.mjs';
 import { companyPages } from './lib/page-company.mjs';
 import { importsPages } from './lib/home/imports.mjs';
-import { cellExplainerHtml } from './lib/home/labgrown.mjs';
+import { cellPage } from './lib/page-cell.mjs';
 
 const cfg = loadConfig();
 const SITE = cfg.siteUrl.replace(/\/$/, '');
@@ -58,8 +59,9 @@ writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const facCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-facility.css'), 'utf8')).slice(0, 8);
 const rcCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-recalls.css'), 'utf8')).slice(0, 8);
+const heCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-help-est.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js', 'statehub.js', 'recalls.js', 'book.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js', 'statehub.js', 'recalls.js', 'help-est.js', 'book.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
 // Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
 // phone tab bar and a round play button with a progress ring in the desktop top bar. One <audio> (songScript) for
@@ -528,18 +530,17 @@ ${stateHubMap({ stateIndexItems, rowHtml })}
 ${stateHubList({ stateIndexItems, facilities, rowHtml })}`,
 });
 
-// ---------- cell-cultured ----------
-const cell = facilities.filter((f) => f.cellCultured).sort((a, b) => a.company.localeCompare(b.company));
+// ---------- cell-cultured (design v2 tracker, scripts/lib/page-cell.mjs) ----------
+const cellPg = cellPage({ facilities, inactive, meta });
+const cell = cellPg.cell;
 page('/cell-cultured/', {
-  title: `Cell-Cultured (Lab-Grown) Meat Facilities (${cell.length})`,
-  description: 'USDA-inspected facilities with a grant of inspection for cell-cultured (cultivated) meat or poultry products.',
+  title: cellPg.title,
+  description: cellPg.description,
   crumbs: [{ name: 'Cell-cultured', url: '/cell-cultured/' }],
   jsonld: cell.length ? [itemList('Cell-cultured facilities', cell)] : [],
-  scripts: cell.length ? ['filters.js'] : [],
-  body: `${sectionHero('cell-cultured', 'Cell-cultured meat and poultry facilities')}
-<p class="lede">Facilities with a USDA grant of inspection for cell-cultured (sometimes called lab-grown or cultivated) products.</p>
-${cellExplainerHtml()}
-${cell.length ? facilityTable(cell, { filters: false }) : '<p>No facilities with a cell-cultured grant appear in this week\'s FSIS data.</p>'}`,
+  bodyClass: 'cell-pg',
+  head: `\n<link rel="stylesheet" href="/css/cell.css?v=${cssStamp('cell.css')}">`,
+  body: cellPg.body,
 });
 
 // ---------- imports (scripts/lib/home/imports.mjs) ----------
@@ -588,6 +589,16 @@ const helpPages = helpSlugs.map((s) => ({ slug: s, ...fragment('help', s) }));
 for (const h of helpPages) {
   // Booking page (design v2): body from scripts/lib/page-book.mjs, CSS static/css/lay-book.css, JS static/js/book.js.
   if (h.slug === 'book-a-usda-processor') { page(`/help/${h.slug}/`, { title: h.title, description: h.description, crumbs: [{ name: 'Help', url: '/help/' }, { name: 'Book a processor', url: `/help/${h.slug}/` }], head: BOOK_HEAD(), bodyClass: 'lay-bk', scripts: ['book.js'], body: bookBody({ stateIndexItems, facilities, allGroups, groupBySlug }) }); continue; }
+  // "Where is the EST number" (design v2): own layout in scripts/lib/page-help-est.mjs; the template keeps title + description.
+  if (h.slug === 'find-est-number') {
+    page(`/help/${h.slug}/`, {
+      title: h.title, description: h.description,
+      crumbs: [{ name: 'Help', url: '/help/' }, { name: 'Where is the EST number', url: `/help/${h.slug}/` }],
+      head: `\n<link rel="stylesheet" href="/css/lay-help-est.css?v=${heCssVersion}">`, bodyClass: 'lay-he', scripts: ['help-est.js'],
+      body: helpEstPage({ estIndex }),
+    });
+    continue;
+  }
   page(`/help/${h.slug}/`, {
     title: h.title, description: h.description,
     crumbs: [{ name: 'Help', url: '/help/' }, { name: h.title.split(/[:?(]/)[0].trim(), url: `/help/${h.slug}/` }],
