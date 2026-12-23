@@ -437,6 +437,9 @@ page with `aria-current="page"` (`markHere`; `ds.css` shows the footer one as pl
 real dead end by adding `aria-current` in a body template: make the link go somewhere. Intentional exceptions go
 in `scripts/check-links-allow.json` (`type`, `page`, `href`, optional `text` regexes and a required `reason`);
 empty today. JS-built links and buttons are not seen by it; click-test those in a browser.
+Browser click test 2026-12-23 (21 pages incl. every help page, 390 and 1440, 1,068 distinct controls clicked, mail
+and Contact us controls skipped by owner rule): every control changed the URL, scroll or page, except the expected
+ones (skip link, aria-current tabs/tiles/logo, an already-pressed "All" filter, the phone share sheet).
 
 ## Data files and outputs
 
