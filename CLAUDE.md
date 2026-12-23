@@ -364,6 +364,34 @@ sidebar: these pages pass no `side` (the tile row and the phone rows replace the
 
 ---
 
+## Methodology page (design v2, 2026-12-23, owner mockup "Methodology · wide")
+
+`/about/methodology/` body is `methodologyBody({ meta, cfg })` in `scripts/lib/page-method.mjs` (it needs the data date
+and `meta.counts`); `templates/about/methodology.html` keeps only the front matter (title, description, `"dataset": true`).
+CSS `static/css/lay-method.css` (prefix `mt-`, tokens only), linked only there (`METHOD_HEAD`, own `?v=` hash), `body.lay-mt`.
+The Dataset JSON-LD (publisher Artivico Lab) stays in `build-site.mjs`; its description no longer says "weekly".
+
+- **Layout:** full-bleed desk painting (eager, 800/1344 srcset), white card overlapping it (kicker, plain chip "Checked
+  for new FSIS files every Tuesday", h1, lede, jump pills, "Data as of <date> · Independent site ... · Questions: contact
+  page"); three source cards with the fields really read (tags), format (CSV/JSON) and links from `site.config.json`;
+  five update steps; recall matching (two cases with the exact chip wording) beside Privacy for small farms; Limits
+  beside Words we use. One column on phones; 2-up cards from 640px; full grid from 900px.
+- **Every sentence is checked against the code**: change `build-data.mjs` (home-like rule, name-match rule, 2-decimal
+  coordinates), `page-facility.mjs` ("Not shown", "Street address withheld..." note, Directions query) or the update
+  flow, and change this page. Counts (hidden addresses, inactive, recalls, number/name matches) come from `meta.counts`.
+- **Mockup claims changed or dropped:** no "rebuilt every week / every Tuesday night" (no cron; a Tuesday 9 AM reminder,
+  the owner downloads in a browser, the site updates when files are committed); no FSIS update frequencies
+  (Weekly/Monthly/Daily: not stated in the FSIS documentation we have, and FSIS pages answer 403 so they could not be
+  checked); county, coordinates and size come from the Directory, not the Supplement; name matching runs only when a
+  notice prints an EST number we can't find (not "when a notice lists no number"); chip wording is "Possibly related
+  (company name match)" (no "recall"); the facility page says "Not shown" plus "Street address withheld: it may be a
+  home or farm. Call before you drive out." and Directions searches company + town; "Gone inactive" became "No longer
+  active" (FSIS inactive list; /changes/ shows the past 90 days); "FSIS says size does not correlate with volume" dropped
+  (not verified); "no database" and "never edited by hand" kept (true: static files; `suppress.json` only hides or removes).
+- **Measured 2026-12-23** (real pixels, text transparent, 10th percentile per text box, 390 and 1440): light 5.17 or
+  better (`.sec-h`), dark 6.41 or better; CLS 0 and no overflow at 320, 390, 1440. Page 19,598 bytes (5,892 gzip),
+  lay-method.css about 7 KB (1.9 KB gzip).
+
 ## Data files and outputs
 
 | Path | Committed? | What |
@@ -945,7 +973,7 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
   owner's 1344x896 PNGs (kept in `~/Pictures/MeatLookup/scenes/`). `sceneBanner(name, eager)` in `art.mjs`, class
   `.art-banner.art-scene`. Used: home `label` section (butcher), `sizes` (processing), `finder` (farm), FAQ (family),
   all lazy; help pages through a `"scene"` key in their front matter, eager: find-est-number (butcher),
-  book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). Port (container ship, cranes, container stacks, a refrigerated truck; source `port.png`, centre y 450, full width): top of `/imports/` (eager) and the home imports section (lazy); its containers and truck carry garbled painted lettering ("CCLUG", "PIG CU" and the like) that stays readable at desktop size, since cropping it out would lose the cranes; the owner decides. The script skips any name whose PNG is not in the source folder. `/search/` and `/saved/` have no banner (owner decision); `/recalls/`, `/changes/`, `/cell-cultured/`, `/help/` and `/about/methodology/` use the section heroes below. A `SCENES` entry may be a `(centre y, side px)` pair. They are
+  book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). Port (container ship, cranes, container stacks, a refrigerated truck; source `port.png`, centre y 450, full width): top of `/imports/` (eager) and the home imports section (lazy); its containers and truck carry garbled painted lettering ("CCLUG", "PIG CU" and the like) that stays readable at desktop size, since cropping it out would lose the cranes; the owner decides. The script skips any name whose PNG is not in the source folder. `/search/` and `/saved/` have no banner (owner decision); `/recalls/`, `/changes/`, `/cell-cultured/` and `/help/` use the section heroes below (`/about/methodology/` uses the desk picture in its own v2 hero, see "Methodology page"). A `SCENES` entry may be a `(centre y, side px)` pair. They are
   illustrations: never caption one as a real place, plant or business (the chalkboard and poster text is made-up).
 
 **Per-state banners (2026-12-23).** The owner painted one watercolour per state (sources 1344x896 PNG, outside the

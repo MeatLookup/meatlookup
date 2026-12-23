@@ -1,0 +1,107 @@
+/* Methodology page (/about/methodology/, design v2 2026-12-23). Body from scripts/lib/page-method.mjs. Prefix mt-. Tokens only. */
+.mt { padding-bottom: 8px; }
+.mt h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+.mt p { margin: 0; }
+
+/* Hero: full-bleed painting, white card overlapping its bottom edge */
+.mt-pic { height: 200px; margin: 0 calc(50% - 50vw); overflow: hidden; background: #b9c3c6; }
+.mt-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.mt-card { position: relative; margin: -48px 0 0; background: var(--card); border-radius: 16px; box-shadow: var(--shadow), 0 10px 30px rgba(20,20,30,.08); padding: 20px 18px 18px; }
+.mt-kick { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.mt-chip { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--field); color: var(--text); border: 1px solid var(--sep); }
+.mt-card h1 { margin: 10px 0 10px; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
+.mt-lede { font-size: 16px; line-height: 1.5; color: var(--text); }
+.mt-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 14px; }
+.mt-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--field); color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500; }
+.mt-jump a:hover { background: var(--press); }
+.mt-meta { font-size: 13px; line-height: 1.5; color: var(--text2); }
+.mt-meta a { color: var(--accent); }
+
+/* Sections */
+.mt-sec { margin-top: 32px; scroll-margin-top: 16px; }
+.mt-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.mt-h-note { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+.mt-box, .mt-src, .mt-steps, .mt-match { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); }
+.mt-foot { margin-top: 10px !important; font-size: 13px; line-height: 1.5; color: var(--text2); }
+.mt-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+
+/* Source cards */
+.mt-srcs { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.mt-src { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.mt-src-top { display: flex; justify-content: space-between; align-items: center; }
+.mt-kind { font-size: 12px; font-weight: 600; color: var(--text2); font-family: var(--mono); }
+.mt-src > p { font-size: 14px; line-height: 1.5; color: var(--text2); }
+.mt-tags { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mt-tags li { font-size: 12px; line-height: 1.2; padding: 4px 8px; border-radius: 6px; background: var(--field); color: var(--text); }
+.mt-src-link { margin-top: auto !important; padding-top: 4px; font-size: 14px; }
+.mt-src-link a { color: var(--accent); display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 900px) { .mt-src-link a { min-height: 32px; } }
+
+/* Update steps */
+.mt-steps { list-style: none; margin: 0; padding: 8px 16px; display: grid; }
+.mt-step { padding: 12px 0; border-top: 1px solid var(--sep); }
+.mt-step:first-child { border-top: 0; }
+.mt-step h3, .mt-match h3 { font-size: 16px; }
+.mt-step p, .mt-match > p:not(.mt-shows) { font-size: 14px; line-height: 1.5; color: var(--text2); margin-top: 4px; }
+
+/* Recall matching */
+.mt-matches { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.mt-match { padding: 16px; }
+.mt-match .chip { white-space: normal; }
+.mt-shows { margin-top: 12px !important; font-size: 12px; color: var(--text2); }
+.mt-match > p:last-child { margin-top: 4px; }
+
+/* Privacy */
+.mt-box { padding: 16px; }
+.mt-priv { display: flex; gap: 12px; align-items: flex-start; }
+.mt-priv p { font-size: 15px; line-height: 1.5; }
+.mt-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: var(--chip-exempt-bg); color: var(--chip-exempt-fg); }
+.mt-ico svg { width: 20px; height: 20px; }
+.mt-note { margin-top: 12px !important; padding: 12px; border-radius: 10px; background: var(--field); font-size: 14px; line-height: 1.5; color: var(--text); }
+.mt-ask { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 14px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; }
+.mt-ask:hover { text-decoration: underline; }
+
+/* Limits */
+.mt-limits { list-style: none; margin: 0; padding: 4px 16px; }
+.mt-limits li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--sep); }
+.mt-limits li:first-child { border-top: 0; }
+.mt-limits svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--chip-vsmall-fg); }
+.mt-limits h3 { font-size: 15px; }
+.mt-limits p { font-size: 14px; line-height: 1.5; color: var(--text2); margin-top: 2px; }
+
+/* Words we use */
+.mt-words { margin: 0; padding: 4px 16px; }
+.mt-words div { padding: 12px 0; border-top: 1px solid var(--sep); }
+.mt-words div:first-child { border-top: 0; }
+.mt-words dt { font-weight: 600; font-size: 15px; }
+.mt-words dd { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--text2); }
+
+@media (prefers-color-scheme: dark) {
+  .mt-card { box-shadow: var(--shadow); }
+  .mt-limits svg { color: var(--accent); }
+  .mt-ico { background: var(--field); color: var(--accent); }
+}
+
+@media (min-width: 640px) {
+  .mt-srcs, .mt-matches { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .mt-hero { margin-top: -24px; }
+  .mt-pic { height: 320px; }
+  .mt-card { margin: -170px 0 0 0; max-width: 700px; padding: 28px 28px 22px; }
+  .mt-chip { position: absolute; top: 24px; right: 24px; margin: 0; }
+  .mt-card h1 { font-size: 42px; margin-top: 12px; }
+  .mt-kick { padding-right: 290px; }
+  .mt-jump a { min-height: 38px; }
+  .mt-sec { margin-top: 40px; }
+  .mt-srcs { grid-template-columns: repeat(3, 1fr); }
+  .mt-steps { grid-template-columns: repeat(5, 1fr); gap: 16px; padding: 18px 20px; }
+  .mt-step { border-top: 0; padding: 0; position: relative; }
+  .mt-step::after { content: ""; position: absolute; top: 13px; left: 36px; right: 0; height: 2px; background: var(--sep); }
+  .mt-step:last-child::after { display: none; }
+  .mt-two { display: grid; grid-template-columns: 2fr 1fr; gap: 0 20px; align-items: start; }
+  .mt-two-b { grid-template-columns: 1fr 1fr; }
+  .mt-words div { display: flex; justify-content: space-between; gap: 16px; }
+  .mt-words dd { margin: 0; text-align: right; max-width: 62%; }
+}
+@media print { .mt-pic, .mt-jump, .mt-ask { display: none; } .mt-card { margin: 0; box-shadow: none; } .mt-chip { position: static; } }
