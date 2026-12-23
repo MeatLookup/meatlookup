@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 460" class="lbl-svg" role="img" aria-labelledby="lbl-svg-t">
+<title id="lbl-svg-t">Made-up example of a chicken package label from an invented brand, Sunny Acres Farm, with the invented establishment number P-1234</title>
+<rect x="1.5" y="1.5" width="597" height="457" rx="14" fill="#fbf7ec" stroke="#a39b8b" stroke-width="2"/>
+<path d="M1.5 15.5a14 14 0 0 1 14-14h569a14 14 0 0 1 14 14V72H1.5Z" fill="#3f6420"/>
+<text x="36" y="47" fill="#ffffff" font-family="-apple-system, system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="27" font-weight="700">Sunny Acres Farm</text>
+<g font-family="-apple-system, system-ui, 'Segoe UI', Roboto, Arial, sans-serif" fill="#1c1c1e">
+<text x="36" y="122" font-size="25" font-weight="700">Boneless skinless</text>
+<text x="36" y="153" font-size="25" font-weight="700">chicken breasts</text>
+<text x="36" y="200" font-size="20" fill="#3f6420">All natural*</text>
+<rect x="36" y="222" width="196" height="42" rx="7" fill="#dde8fa" stroke="#21508a" stroke-width="1.5"/>
+<text x="134" y="250" font-size="19" fill="#21508a" text-anchor="middle">Product of USA</text>
+<circle cx="455" cy="168" r="92" fill="#fbf7ec" stroke="#1c1c1e" stroke-width="3"/>
+<g font-size="17" fill="#3a3a3c" text-anchor="middle">
+<text x="455" y="128">Inspected for</text>
+<text x="455" y="152">wholesomeness</text>
+<text x="455" y="176">by U.S.D.A.</text>
+</g>
+<text x="455" y="216" font-size="29" font-weight="700" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">P-1234</text>
+<text x="455" y="281" font-size="14" fill="#5a5a5e" text-anchor="middle">Example only</text>
+<text x="36" y="320" font-size="19" fill="#3a3a3c">Use or freeze by</text>
+<text x="36" y="353" font-size="27" font-weight="700">Jan 05 2027</text>
+<text x="36" y="388" font-size="19" fill="#3a3a3c">Net wt 1.52 lb</text>
+<rect x="300" y="298" width="268" height="100" rx="7" fill="#ffffff" stroke="#1c1c1e" stroke-width="2"/>
+<text x="434" y="340" font-size="23" font-weight="700" text-anchor="middle">Safe handling</text>
+<text x="434" y="371" font-size="19" fill="#3a3a3c" text-anchor="middle">instructions</text>
+<text x="36" y="436" font-size="17" fill="#5a5a5e">*Minimally processed</text>
+<text x="434" y="436" font-size="17" fill="#3a3a3c" text-anchor="middle">Keep refrigerated</text>
+</g>
+</svg>

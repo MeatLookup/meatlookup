@@ -506,3 +506,28 @@ From README and the blueprint's section 14. Details and status in `TODO.md`.
 - "My facilities" saved on the phone.
 - RSS for new recalls.
 - Links from EBTNearby help pages and QuizBuffet food-safety tests.
+
+---
+
+## Home section: How to read a meat label (2026-12-23, plan v3 section 3/5)
+
+- Files: `scripts/lib/home/label.mjs` (`labelSection()`, ignores its data argument; facts and sources in
+  `LABEL_PARTS`), `static/img/meat-label-example.svg` (our own drawing, inlined into the page by the module),
+  `static/css/home-label.css`, `static/js/label.js` (the section carries its own `<script src="/js/label.js?v=...">`,
+  stamped with a hash of that file).
+- The drawing is a made-up package: invented brand "Sunny Acres Farm", invented number P-1234, an illustrative round
+  legend marked "Example only", and a visible caption saying so. It is the only place a legend-like circle may
+  appear; never reuse it as a logo or seal.
+- Six markers are `<a href="#lbl-N">` links over the drawing (44px hit area, positions from `LABEL_PARTS` x/y in the
+  600x460 viewBox). Without JS every explanation is shown and a marker jumps to it. With JS (`.lbl-js`) markers get
+  `role="button"` and `aria-expanded`, list titles become toggle buttons, one explanation is open at a time (1 at
+  load). "Got a package? Type your EST number." links `#lookup` and focuses the visible home search input
+  (`home-qd` on desktop, `home-q` on phones).
+- Facts checked 2026-12-23 (FSIS pages answer 403 to fetches, so only these were used): eCFR title 9 (up to date as
+  of 2026-12-21) sections 312.2, 381.123, 590.413 (egg "G"), 317.2(c)(1) and (l), 381.117, 381.125(b), 317.8(b)(32),
+  381.129, 412.3; Federal Register 89 FR 19470 (final rule on U.S.-origin claims, effective May 17, 2024, compliance
+  date January 1, 2026; no later delay found on federalregister.gov), the 2009 "natural" notice (E9-22036: "natural"
+  = no artificial ingredients, minimally processed, label explains it; a post-harvest claim, not about how the animal
+  was raised) and the 2019 food product dating notice (2019-06988: except infant formula, dating not federally
+  required; FSIS requires a pack date on poultry; "Sell By"/"Use By" describe quality). "EST." before meat numbers
+  is in the CFR's legend figure (an image), so the text says "usually". Recheck when FSIS changes labeling rules.
