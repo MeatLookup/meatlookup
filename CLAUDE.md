@@ -1,0 +1,390 @@
+# MeatLookup: guide for AI sessions
+
+Read this before changing anything. Every statement here was checked against the code on 2026-12-23. Where the
+owner's blueprint (`~/Downloads/MeatLookup Blueprint.pdf`) or `README.md` says something different, this file
+describes the code and says so. When you find a better way or a statement that is no longer true, fix this file in
+the same commit. Open work lives in `TODO.md`.
+
+---
+
+## What the site is
+
+MeatLookup.com is a static site (HTML, CSS, vanilla JS, JSON; no server, no database, no framework, no runtime
+dependencies, no AI) built from free public USDA FSIS data. Live at https://meatlookup.com, repo
+`MeatLookup/meatlookup`, branch `main`.
+
+Two audiences, two doors on the home page:
+
+| Door | Who | What they do |
+|---|---|---|
+| "Who made my meat?" | Shoppers | Type the EST number from a package (`EST. 1234`, `P-1234`, `01632 G`) and land on that facility's page: company, town, what it slaughters and processes, size, linked recalls. |
+| "Find a USDA processor" | Farmers and ranchers | Pick state and animal, get inspected plants that handle it, smallest first, with a phone number to call. |
+
+---
+
+## Hard rules (from the blueprint, enforced in copy and code)
+
+Break none of these. They protect visitors, small farms and the owner.
+
+- **Not affiliated with USDA or FSIS.** The header notice and the footer fine print say so on every page
+  (`templates/layout.html`). Never use the USDA mark of inspection, seals or logos. The label drawing
+  (`static/img/est-label.svg`) is our own drawing of a package, not the mark.
+- **Religious fields are exemptions, not certifications.** Write "halal (religious) slaughter exemption on file",
+  never "certified halal" or "certified kosher". Every religious list page carries the "Exemption, not
+  certification" callout; the facility page says "This is an exemption, not a certification."
+- **Recall wording.** A number match reads "Recall notice lists this EST number". A company name match reads
+  "Possibly related recall (company name match)" and is never shown as certain. `RECALL_NOTE` in
+  `build-site.mjs` adds that a listed number does not always mean that facility was at fault. Name matches are
+  skipped when a company name is shared by more than 3 plants. Recall entries stay short (title, date, class,
+  reason, states, FSIS number, link to the official notice); never copy the press release.
+- **Never call a facility unsafe**, in any page, title, description or structured data.
+- **Volume is a band, not an amount.** FSIS bands 1 to 5. Slaughter bands show the head ranges from FSIS's
+  documentation (`SLAUGHTER_BANDS` in `build-site.mjs`); processing shows the band number only, because this
+  week's data has too many plants in the top band for FSIS's pound ranges to hold (comment in the code).
+- **No booking or price data.** Use "Call to check availability and prices." (facility contact card, animal list
+  callout, booking help page, footer).
+- **Deer and wild game are not in this data** (mostly state-regulated). Said on every state page and every
+  state + animal page, with a link to `/help/deer-and-wild-game/`.
+- **Hide home-like addresses; honor `data/suppress.json`.** `looksLikeHome()` in `build-data.mjs`: a very small
+  plant whose company and DBA names have no business words (`BUSINESS_RE`) and whose street has no PO box, suite,
+  unit or industrial words shows city and county only, and its coordinates are rounded to 2 decimals (about 1 km).
+  `suppress.json` `hideAddress` forces that; `remove` drops the facility (active and inactive) entirely. Add a
+  dated entry in `notes` for each request. 282 addresses were hidden in the 2026-12-23 build.
+- **No personal info in analytics.** The Google tag never loads on `/search/` (its URL holds what people typed).
+  Search runs in the browser and sends nothing. "Near me" location never leaves the phone. The only custom event
+  carries an EST number and a fixed reason code (see "Analytics").
+- **"USDA data updated [date]" on every page.** It is in the layout footer, wrapped in `<!--stamp-->` comments so
+  the sitemap hash ignores it. Exception: the tiny alias-number redirect pages (`/est/<alias>/`, noindex, meta
+  refresh) are written without the layout and do not carry it.
+- **Test fixtures can never deploy.** See "Test data" below. Never add more fake facilities.
+- **FSIS blocks scripts; never route around it.** See next section.
+
+---
+
+## Where the data comes from (FSIS answers 403 to scripts)
+
+FSIS returns 403 Access Denied to automated downloads, from GitHub Actions and from a home connection, even with an
+honest User-Agent (tested 2026-12-23). Browsers work. **Never route around the block**: no proxies, rented IPs,
+fake browser User-Agents, headless browsers or scraping services. The approved path is the owner downloading the
+files in his own browser. `fsis-access-test.yml` (manual run) re-tests access from a runner; ask FSIS
+(fsis.webmaster@usda.gov) about allowed automated downloads before changing this.
+
+### The weekly flow, exactly
+
+1. **Tuesday 9:00 AM**, launchd job `com.meatlookup.update` runs `scripts/local-update.sh --schedule`.
+   It first tries `node scripts/fetch.mjs` (normal polite download). Today that gets 403, so it looks for browser
+   files in `~/meatlookup/inbox/`, then `~/Downloads`. With none, it shows a macOS notification and opens the FSIS
+   directory page and the inbox folder, then exits 0.
+2. **The owner downloads in his browser** and saves into `~/meatlookup/inbox/` (macOS keeps background jobs out
+   of `~/Downloads`, so the inbox is the reliable place):
+   - `MPI_Directory_by_Establishment_Number.csv` (or `_by_Establishment_Name.csv`, same rows)
+   - `Dataset_Establishment_Demographic_Data.csv`
+   - optional `MPI_Inactive_Directory_by_Establishment_Number.csv` (plants inactive in the past 3 years)
+   - optional `recalls.json` (open https://www.fsis.usda.gov/fsis/api/recall/v/1 in the browser, save the page)
+3. **launchd job `com.meatlookup.watch`** (WatchPaths on `inbox/`, 15 s throttle) runs
+   `local-update.sh --watch` as soon as both main CSVs are there. It does `git pull --ff-only`, copies the files
+   to `data/manual/*.new`, runs `build-data.mjs --raw <tmp copy>` and `check.mjs` on a scratch copy, and only if
+   both pass replaces `data/manual/mpi.csv`, `supplement.csv`, `inactive.csv` (kept until a newer one comes) and
+   `recalls.json` (removed when no new recall file came, so the build reuses its saved copy and labels it out of
+   date). It commits `data/manual` as "FSIS data YYYY-MM-DD (browser files)", pushes, clears the inbox and
+   notifies. Identical files: nothing is committed. Failed checks: nothing is pushed.
+4. **The push starts `.github/workflows/build.yml`** (trigger: push to `main` touching `data/manual/**`, or manual
+   `workflow_dispatch`; there is no cron). Steps: `npm ci`, `npm test`, `DATA_DATE` = git commit date of
+   `data/manual` (warns when over 14 days old), `build-data.mjs --raw data/manual`, `check.mjs`, `build-site.mjs`
+   (with `INDEXNOW_KEY`), a grep that refuses to deploy if `dist/` contains `(TEST)` or `TEST DATA`, GitHub Pages
+   deploy, then **after a successful deploy** the bot commits `data/state` as "build state YYYY-MM-DD" and pushes,
+   then `indexnow.mjs` pings the changed URLs.
+5. The state commit touches only `data/state/`, so it does not retrigger the build.
+
+Log: `~/Library/Logs/meatlookup-update.log`. Manual runs: `bash scripts/local-update.sh` (Terminal can also read
+`~/Downloads`); `DRY_RUN=1 bash scripts/local-update.sh` does everything but commit and push. Install or remove
+the jobs with `bash scripts/launchd/install.sh [--remove]` (both are installed on the owner's Mac as of
+2026-12-23).
+
+"USDA data updated" shows the commit date of `data/manual`, that is the day the owner's files were committed, not
+a date FSIS publishes.
+
+---
+
+## Repo layout
+
+```
+.github/workflows/build.yml          build + deploy on push to data/manual/** (or by hand)
+.github/workflows/fsis-access-test.yml  manual: prints FSIS HTTP status codes from a runner
+scripts/
+  fetch.mjs        download FSIS files into data/raw/ (blocked today, kept for when FSIS allows it)
+  build-data.mjs   parse, join, group EST numbers, match recalls -> data/out/
+  check.mjs        safety checks, exit 1 = stop
+  build-site.mjs   render dist/, sitemap, robots, _headers; save data/state/ on real full builds
+  indexnow.mjs     ping IndexNow with changed URLs
+  make-fixtures.mjs  write the 12 fake "(TEST)" facilities into data/fixtures/
+  test-est.mjs     EST rule tests (npm test)
+  serve.mjs        local preview of dist/
+  local-update.sh  the weekly Mac updater
+  launchd/         install.sh + two plist templates (update, watch)
+  lib/est.mjs      EST rules, shared with the browser
+  lib/csv.mjs      RFC 4180 CSV reader, header normalizer, UTF-8 / Windows-1252 reading
+  lib/states.mjs   state and territory codes, names, slugs
+  lib/util.mjs     paths, JSON, escaping, dates, phone format, slugify, truthy, file count
+templates/
+  layout.html      the one page shell (head, header notice, footer stamp, scripts)
+  help/*.html      help page bodies, JSON front matter in a leading <!--{...}--> comment
+  about/*.html     about page bodies, same format ({{contactEmail}} etc. filled from site.config.json)
+static/            copied to dist/ as is: css/site.css, img/, js/filters.js, nearme.js, report.js
+                   (static/js/search-main.js is NOT copied; it becomes dist/js/search.js)
+data/              see "Data files"
+docs/              FSIS documentation PDFs (3) + README
+inbox/             gitignored drop folder for the browser downloads
+dist/              gitignored build output
+```
+
+Page bodies (home, facility, state, animal, lists, recalls, changes, search, 404) are template literals inside
+`scripts/build-site.mjs`, not separate template files (the blueprint planned one template per page type).
+
+---
+
+## Pipeline scripts and flags
+
+| Script | What it does | Flags and env |
+|---|---|---|
+| `fetch.mjs` | Reads the FSIS directory page, picks the two CSV links by their label text (`pickCsvLinks`), not by file name. Directory CSV falls back to the MPI API (`mpiApi`, converted to CSV). Exit 1 if the directory or supplement is missing or not a CSV. Recall failure is not fatal. One request at a time, 1.5 s apart, retries with backoff, no retry on 403/404. Saves `data/raw/manifest.json` and, on success, `data/state/sources.json`. | `--local <dir>` copy hand-downloaded `mpi.csv`, `supplement.csv`, `recalls.json`; `--docs` also save the documentation PDFs into `docs/`; env `MPI_CSV_URL`, `SUPPLEMENT_CSV_URL` override links |
+| `build-data.mjs` | Finds input files (by name `mpi.csv`/`supplement.csv`/`inactive.csv`, else any CSV sorted out by its header row, newest wins). Detects columns by name patterns (`FIELDS`). Groups EST numbers into facilities by establishment ID then by number. Joins the supplement by ID, then by number. Classifies supplement columns into species, custom, religious, cell-cultured, product types. Hides home-like addresses, applies `suppress.json`. Adds inactive establishments (numbers an active plant holds stay with the active plant). Matches recalls. Writes `data/out/*`. | `--state GA` trial for one state (state not saved); `--raw <dir>` input folder (default `data/raw`; the Action uses `data/manual`, fixtures use `data/fixtures`); env `DATA_DATE` |
+| `check.mjs` | Fails on: test data (unless `--allow-test`), missing required directory columns (est, company, city, state), no species columns, 0 facilities, under 1,000 facilities on a full build, facility count more than 5% or supplement rows more than 10% from last week, under 50% supplement join, a facility without a known state, duplicate URLs or numbers (active and inactive), a facility with no company, projected files over `maxFiles`. Warns on join under 85%, stale or empty recalls. | `--allow-test` (only `npm run fixtures` uses it) |
+| `build-site.mjs` | Deletes and renders `dist/`, builds `dist/js/search.js` and `dist/data/est-index.json`, writes `sitemap.xml` (honest lastmod), `robots.txt`, `_headers`, the IndexNow key file when `INDEXNOW_KEY` is set, `data/out/changed-urls.json`. Fails if `dist/` has more files than `maxFiles`. On a real full build (not fixture, not trial) saves `data/state/`. | env `INDEXNOW_KEY` |
+| `indexnow.mjs` | POSTs `data/out/changed-urls.json` to api.indexnow.org in chunks of 10,000. Skips without a key, on fixture or trial builds, or with no changes. Never fails the build. | env `INDEXNOW_KEY` |
+| `make-fixtures.mjs` | Writes the 12 fake facilities, 5 fake recalls and the `FIXTURE` marker into `data/fixtures/`. | none |
+| `test-est.mjs` | 16 `normalizeEst` cases, list parsing, recall text extraction. | none |
+| `serve.mjs` | Static preview of `dist/` like GitHub Pages (folder `index.html`, root `404.html`, `Cache-Control: no-store`). | optional port argument, default 8788 |
+
+npm scripts (`package.json`): `test`, `serve`, `fixtures`, `build:local` (build-data, check, build-site on
+`data/raw/`), `trial:local` (Georgia only, build-data + check), `build` and `trial:ga` (both start with
+`fetch.mjs`, so they fail today on the 403), `fetch`, `build:data`, `check`, `build:site`.
+
+---
+
+## EST number rules
+
+All in `scripts/lib/est.mjs`. Everything between `// BROWSER-START` and `// BROWSER-END` (`normalizeEst`,
+`estKey`, `EST_PREFIX_ORDER`) is copied by `build-site.mjs` into the top of `dist/js/search.js`, so the build and
+the browser search always agree. Keep that part dependency-free and old-browser friendly (`var`, no arrow
+functions), and run `npm test` after any change.
+
+- Prefixes: M meat, P poultry, G egg products, I import, V voluntary. Order `M, P, G, I, V`.
+- `normalizeEst` uppercases, strips `ESTABLISHMENT`, `EST.`, `NUMBER`, `NO.`, `#`, spaces, dots, hyphens,
+  underscores, colons and en/em dashes; moves a trailing prefix to the front (`01632 G` becomes `G1632`); strips
+  leading zeros; keeps up to two suffix letters (`1234A` is a different plant). Returns
+  `{prefix, number, suffix}` or `null`. `M1234-P1234` is `null` on purpose (a list, not one number).
+- `parseEstList` splits directory values on `+ , ; / & |`, double spaces and "and"; a bare directory number
+  becomes M.
+- Keys are prefix + number + suffix (`M1234`, `P1234A`); URLs are lowercase `/est/m1234/`.
+- Search (`static/js/search-main.js`): a prefixed input looks up that prefix only; a bare number tries M, P, G, I,
+  V; one facility jumps straight to its page, several give a "Check the letter on your package" list, no exact
+  match gives a "Did you mean" list of the same number with other letters or suffixes (up to 12). Input that is
+  not a number searches company, city and state text (3+ letters, up to 25 hits). Inactive plants are in the index
+  and marked "no longer active".
+- Recall text extraction (`extractEstsFromText`) only counts numbers right after "EST.", "EST. No.",
+  "establishment number(s)", or prefixed hyphen forms like `P-1234`; build-data keeps only numbers that exist in
+  the directory. This is a different regex from the blueprint's `EST_RE`, with the same intent.
+
+---
+
+## Pages and URLs (as built)
+
+| Page | URL | Notes |
+|---|---|---|
+| Home | `/` | Two doors, label drawing, 5 recent recalls, states list. WebSite + SearchAction JSON-LD. |
+| Facility | `/est/<primary>/` | Primary = first number by M, P, G, I, V order. LocalBusiness JSON-LD (no street when hidden). Report a problem box. |
+| Alias number | `/est/<alias>/` | Tiny page: canonical to the primary, `noindex, follow`, meta refresh. Not in the sitemap. |
+| Inactive facility | `/est/<number>/` | Plants inactive in the past 3 years, "No longer active" callout, warning that numbers can be reused. |
+| States index | `/state/` | |
+| State | `/state/<state-slug>/` | Counts, links to sub-pages, full filterable table, ItemList. |
+| State + animal | `/state/<state>/<animal>/` | Animals from `aliases.json` groups: beef, pork, lamb, goat, bison, chicken, turkey, duck, rabbit. Smallest first. |
+| Custom exempt | `/state/<state>/custom/` | |
+| Religious exemptions | `/state/<state>/religious-exemption/`, `halal-exemption/`, `kosher-exemption/` | Each only when that state has some. The blueprint had only halal/kosher pages. |
+| Largest | `/state/<state>/largest/` | Top 100 by volume band. |
+| Cell-cultured | `/cell-cultured/` | |
+| Recalls | `/recalls/`, `/recalls/<year>/` | Year pages exist only for years present in the recall data. With no recalls loaded (2026-12-23 build: 0) there are none. |
+| New and closed | `/changes/` | Inactive in the past 90 days, plus weekly directory diffs from the past 35 days. |
+| Help | `/help/`, `/help/<slug>/` | find-est-number, est-prefixes, product-of-usa, book-a-usda-processor, inspected-vs-custom-exempt, deer-and-wild-game. Order in `helpOrder`. |
+| About | `/about/contact/`, `disclaimer/`, `methodology/`, `privacy/` | Methodology carries the Dataset JSON-LD (`"dataset": true` front matter). |
+| Search | `/search/?q=` | noindex, no Google tag. |
+| 404 | `/404.html` | noindex. |
+
+State slugs come from `lib/states.mjs` (50 states, DC, PR, GU, VI, AS, MP). Every page gets BreadcrumbList
+JSON-LD. Titles end in " | MeatLookup". A fixture build makes every page noindex and `robots.txt` disallows all.
+
+---
+
+## Data files and outputs
+
+| Path | Committed? | What |
+|---|---|---|
+| `data/manual/mpi.csv`, `supplement.csv`, `inactive.csv`, `recalls.json` (when present) | Yes | The real FSIS files the deploy is built from. Only real FSIS files go here. No `recalls.json` today. |
+| `data/manual/README.md` | Yes | Weekly steps. |
+| `data/state/last-week.json` | Yes (bot) | Counts and facility keys for the next week's checks and diff. |
+| `data/state/history.json` | Yes (bot) | Weekly added/removed lists, last 400 days. |
+| `data/state/pages.json` | Yes (bot) | Per-URL content hash and lastmod for the honest sitemap and IndexNow. |
+| `data/state/recalls.json` | Yes (bot), not present yet | Recall cache, written only when a fresh recall file was parsed. |
+| `data/state/sources.json` | Only if `fetch.mjs` ever succeeds | Last working CSV links. |
+| `data/aliases.json` | Yes | Species column stems to plain English and animal groups, `groupPatterns` fallback, activity names, size notes. |
+| `data/suppress.json` | Yes | `hideAddress`, `remove`, `notes`. Empty today. |
+| `data/fixtures/` | Yes | 12 fake "(TEST)" facilities, `FIXTURE` marker. Never deployable. |
+| `data/raw/` | No (gitignored) | `fetch.mjs` output or hand-placed FSIS CSVs for `build:local`. |
+| `data/out/` | No (gitignored) | `facilities.json`, `inactive.json`, `recalls.json`, `est-index.json`, `changes.json`, `meta.json`, `changed-urls.json`. |
+| `dist/` | No (gitignored) | The site. 15,643 files, 111 MB, 8,863 sitemap URLs on 2026-12-23. |
+
+**Careful with local full builds:** `build:local` (or any full real build) rewrites the tracked `data/state/`
+files. Do not commit them by hand; the bot owns them. Run `git checkout -- data/state` afterwards, or the next
+`git pull --ff-only` in the updater can fail. To build exactly what the Action builds, use
+`node scripts/build-data.mjs --raw data/manual && node scripts/check.mjs && node scripts/build-site.mjs`.
+
+---
+
+## Test data
+
+`data/fixtures/` holds 12 made-up facilities, each named "... (TEST)". `npm run fixtures` builds from that folder
+directly (never `data/raw/`), passes `check.mjs` only with `--allow-test`, adds a red "TEST DATA" banner, makes
+every page noindex and disallows all in `robots.txt`. `check.mjs` fails any build with a "(TEST)" record or a
+fixture marker; `build.yml` greps `dist/` for `(TEST)` and `TEST DATA` before deploying. `indexnow.mjs` skips
+fixture builds and `build-site.mjs` saves no state for them. Never add more fake facilities, never point the
+Action at fixtures.
+
+---
+
+## Config and secrets
+
+- `site.config.json`: `siteName`, `siteUrl`, `contactEmail` (contact@meatlookup.com), `fsis` URLs (directory
+  page, recall API, recalls page, MPI search, MPI API), `userAgent` (honest, with contact), `maxFiles` (19000),
+  `googleTagId` (`GTM-TJJ66G25` today; blank turns analytics off).
+- GitHub secret `INDEXNOW_KEY` (optional): the only secret the workflows read. **Set it only with
+  `gh secret set INDEXNOW_KEY -R MeatLookup/meatlookup` typed by the owner in his own terminal.** Never put it in
+  the repo, a commit message, a file, a command an agent runs, or a chat log. Check whether it exists with
+  `gh secret list -R MeatLookup/meatlookup` (gh is at `/opt/homebrew/bin/gh`). On 2026-12-23 the list was empty,
+  so no IndexNow pings and no key file are produced yet.
+- No other keys: deploy uses the workflow's own `GITHUB_TOKEN` and Pages OIDC.
+
+---
+
+## Hosting and DNS (as observed 2026-12-23)
+
+- **GitHub Pages**, built by Actions (`build_type: workflow`), custom domain `meatlookup.com`. The blueprint's
+  Cloudflare Pages + wrangler deploy was replaced (commit `cd911df`). `_headers` is still written but GitHub Pages
+  ignores it; `maxFiles` stays as a size guard (GitHub Pages has no 20,000-file limit, but a 1 GB site limit).
+- **DNS is at Cloudflare.** README says the records are "DNS only" (GitHub's four A records and `www` CNAME
+  `meatlookup.github.io`), but on 2026-12-23 `meatlookup.com` and `www.meatlookup.com` resolved to Cloudflare proxy
+  IPs `172.67.132.57` and `104.21.4.155`, and responses carry `server: cloudflare` plus GitHub's
+  `x-github-request-id`. So the records are proxied (orange cloud) today. `http://meatlookup.com/` answers 301 to https.
+  The GitHub Pages API reports `https_enforced: false`.
+- Do not change DNS or Pages settings from an agent session; note it in `TODO.md` for the owner.
+
+---
+
+## Run, test and preview locally
+
+```sh
+npm test                 # EST rules
+npm run fixtures         # fake data only, safe local preview (never deployable)
+npm run trial:local      # Georgia only from data/raw/, prints counts
+npm run build:local      # all states from data/raw/ (then: git checkout -- data/state)
+npm run serve            # http://localhost:8788/
+```
+
+- **One preview server only.** `serve.mjs` listens on port **8788** (argument overrides it). Before starting one,
+  check `lsof -iTCP:8788 -sTCP:LISTEN`; on 2026-12-23 one was already running. Restart that one rather than
+  opening a second port. It sends `no-store`, so a refresh shows the latest `dist/`.
+- Show sample records: `node -e "console.log(JSON.stringify(require('./data/out/facilities.json').slice(0,5),null,2))"`.
+- Node 22 or later (`engines`).
+
+---
+
+## Checks before pushing
+
+Run all of these on a real build (not fixtures) and read the output:
+
+1. `npm test`
+2. A real build: `npm run build:local` (or the `--raw data/manual` command above), which includes `check.mjs`.
+   Read the build-data counts and the check warnings.
+3. `node scripts/check.mjs` again if you changed data files by hand.
+4. No test data: `grep -rlF "(TEST)" dist/ ; grep -rlF "TEST DATA" dist/` must print nothing.
+5. Dash grep on visitor output: `grep -rlE "$(printf '\342\200\224|\342\200\223')" dist/ | head`
+   (em dash U+2014, en dash U+2013 as UTF-8 bytes; works in zsh and macOS bash 3.2) must print nothing for
+   anything we wrote.
+   **It fails today** (see TODO.md): the en dash placeholder in table cells (`build-site.mjs`, `nearme.js`), "bands 1
+   (en dash) 5" in `templates/about/methodology.html`, and FSIS's own data ("Kailua (en dash) Kona"). Fix our copy; data from
+   FSIS is shown as FSIS wrote it unless a cleanup rule is added on purpose.
+6. `git checkout -- data/state` after a local full build, then `git status` and `git diff --cached` before
+   committing: commit only your own files, never `.DS_Store`, never `dist/` or `data/out/`.
+7. Commits that do not touch `data/manual/` do not deploy anything; the site updates on the next data push or a
+   manual `workflow_dispatch` (`gh workflow run build -R MeatLookup/meatlookup`). The owner's commits add
+   `[skip ci]` to such messages.
+
+---
+
+## Style rules (owner's rules across his sites)
+
+- **No em or en dashes in visitor copy** (pages, titles, descriptions, JSON-LD, templates, JS strings). Use a
+  comma, period, colon or parentheses; a plain hyphen for ranges ("1-5"). Not met today, see above.
+- **No emojis** in code, copy or commits. Not met today: the near-me button starts with a pushpin emoji (U+1F4CD), "Sort by distance from me"
+  (`facilityTable` in `build-site.mjs`), on about 600 pages. The `◆` brand mark is a plain shape, not an emoji.
+- **Plain, craigslist-simple UI.** No decoration for its own sake. Everything that matters is plain HTML text; JS
+  only adds search, near-me, filters and the report buttons. Keep rows in the HTML (filters hide, never remove).
+- **Short files, one job per file** where practical. `build-data.mjs` (516 lines) and `build-site.mjs` (600
+  lines) are the exceptions today; split them rather than grow them.
+- **Never show the contact email as visible text**: use a `mailto:` link labeled "Contact us". Not met today:
+  `templates/about/contact.html` prints `{{contactEmail}}` as the link text. The email also sits in the
+  `userAgent` string in `site.config.json`, which is not visitor copy.
+- Plain, honest wording; speak to the reader; no health claims.
+
+---
+
+## Analytics
+
+The Google tag (`googleTagId` in `site.config.json`, today GTM container `GTM-TJJ66G25`) is injected as the first
+thing in `<head>` on real builds only (not fixtures or trials), on every page except `/search/`. For a `GTM-` ID it
+loads `gtm.js`; for a `G-` ID it loads `gtag.js` and calls `config`. Both define `dataLayer` and `gtag()` and call
+`gtag('set', {allow_google_signals: false, allow_ad_personalization_signals: false})`. With a GTM container,
+whether those settings and the event below reach GA4 depends on how the container is set up (a Google tag and a
+GA4 event tag or trigger in GTM); that setup is not in this repo and was not verified. No GTM `<noscript>` iframe.
+No consent banner. The 404 page loads the tag too.
+
+| Event | Sent from | Params |
+|---|---|---|
+| `report_problem` | `static/js/report.js`, a tap on a reason in "Report a problem" on a facility page (once; buttons then disable) | `est` (the facility's primary EST number), `reason` (`closed`, `no_outside_animals`, `wrong_info`) |
+
+That is the only custom event (grep `gtag(` and `dataLayer` in `static/` and `scripts/` after adding one, and add
+its row here). Page views come from the tag itself. Never send search text, location, names or emails. The
+blueprint listed two reasons; the code adds `wrong_info`.
+
+---
+
+## Where the code differs from the blueprint
+
+- GitHub Pages instead of Cloudflare Pages; no wrangler, no `CF_*` secrets.
+- No weekly cron: the build runs on pushes to `data/manual/**` (from the Mac updater) or by hand, because FSIS
+  blocks runners. Data arrives through the owner's browser, not `fetch.mjs`.
+- State commit and IndexNow run after the deploy (blueprint: IndexNow before, state commit before deploy).
+- Directory fallback is the MPI API, not the old `fsis.usda.gov/shared/xml/` CSV.
+- `data/raw/` is gitignored; the committed copy is `data/manual/`. `data/state/` holds more than `last-week.json`.
+- No per-page-type template files; `404.html` and `robots.txt` are generated, not in `static/`.
+- Recall extraction regexes differ from the blueprint's `EST_RE` (stricter: context words or hyphen form only).
+- Search also matches company names; bare numbers try M, P, G, I, V (blueprint: M, then P, then all).
+- Extra pages: `religious-exemption/`, inactive establishment pages, `/search/`, `/about/*`.
+- Report a problem has a third reason (`wrong_info`).
+- Slaughter volume bands show FSIS's head ranges; processing shows the band only.
+
+---
+
+## Later (not built)
+
+From README and the blueprint's section 14. Details and status in `TODO.md`.
+
+- Ingredient pages ("What's in my meat?") from the Safe and Suitable Ingredients API (FSIS Directive 7120.1,
+  Table 2, `https://www.fsis.usda.gov/fsis/api/fsis_directive7120_1/table/2`, GET only): one page per ingredient,
+  its use, allowed products and limits, link to the directive; wording "USDA permits this for [use] up to
+  [amount]", never "safe" or "bad for you"; show the pull date. Planned for month two. Note: FSIS may block this
+  API from scripts too; the access-test workflow checks it.
+- ProcessorFinder.com 301 to the farmer pages.
+- Spanish help pages.
+- "My facilities" saved on the phone.
+- RSS for new recalls.
+- Links from EBTNearby help pages and QuizBuffet food-safety tests.
