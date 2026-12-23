@@ -12,12 +12,13 @@
     "build:data": "node scripts/build-data.mjs",
     "check": "node scripts/check.mjs",
     "build:site": "node scripts/build-site.mjs",
-    "build": "node scripts/fetch.mjs && node scripts/build-data.mjs && node scripts/check.mjs && node scripts/build-site.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "build": "node scripts/fetch.mjs && node scripts/build-data.mjs && node scripts/check.mjs && node scripts/build-site.mjs && node scripts/check-links.mjs",
     "trial:ga": "node scripts/fetch.mjs && node scripts/build-data.mjs --state GA && node scripts/check.mjs",
     "fixtures": "node scripts/make-fixtures.mjs && node scripts/build-data.mjs --raw data/fixtures && node scripts/check.mjs --allow-test && node scripts/build-site.mjs",
     "test": "node scripts/test-est.mjs",
     "serve": "node scripts/serve.mjs",
-    "build:local": "node scripts/build-data.mjs && node scripts/check.mjs && node scripts/build-site.mjs",
+    "build:local": "node scripts/build-data.mjs && node scripts/check.mjs && node scripts/build-site.mjs && node scripts/check-links.mjs",
     "trial:local": "node scripts/build-data.mjs --state GA && node scripts/check.mjs"
   }
 }
