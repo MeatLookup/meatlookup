@@ -34,7 +34,8 @@
 .mt-tags { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .mt-tags li { font-size: 12px; line-height: 1.2; padding: 4px 8px; border-radius: 6px; background: var(--field); color: var(--text); }
 .mt-src-link { margin-top: auto !important; padding-top: 4px; font-size: 14px; }
-.mt-src-link a { color: var(--accent); display: inline-block; padding: 6px 0; }
+.mt-src-link a { color: var(--accent); display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 900px) { .mt-src-link a { min-height: 32px; } }
 
 /* Update steps */
 .mt-steps { list-style: none; margin: 0; padding: 8px 16px; display: grid; }
