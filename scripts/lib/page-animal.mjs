@@ -1,10 +1,10 @@
 // /animal/ and /animal/<slug>/ ("Plants by animal", 2026-12-23). The home "Plants by animal" cards link here.
-// One national page per animal group the home section shows (beef, pork, chicken, turkey, lamb, goat, duck, bison):
+// One national page per animal group the home section shows (beef, pork, chicken, turkey, lamb, goat, duck, bison, rabbit):
 // hero with the owner's painting and a white card, national counts, then every state and territory with at least
 // one such plant, linked to /state/<state>/<animal>/. Same definitions as the state + animal list pages: a plant
 // counts when its slaughter or processing groups (FSIS species, past 360 days) include the animal; "slaughter" =
 // slaughters it; "processing only" = processes it and does not slaughter it. Active plants only.
-// Eggs and catfish are FSIS species, not animal groups: no state lists, so no page (hub cards as on the home page).
+// Eggs and catfish cards were removed 2026-12-23 (owner); the hub shows the same cards as the home section.
 // CSS: static/css/lay-animal.css (body.lay-an, prefix an-), sort buttons: static/js/animal.js.
 import { esc } from './util.mjs';
 import { STATES, stateSlug } from './states.mjs';
@@ -14,11 +14,8 @@ import { chev } from './icons.mjs';
 const num = (n) => Number(n).toLocaleString('en-US');
 const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
 // Home section order and names (scripts/lib/home/animals.mjs); only these get a page.
-export const ANIMAL_PAGES = ['beef', 'pork', 'chicken', 'turkey', 'lamb', 'goat', 'duck', 'bison'];
-const HUB_ORDER = ['beef', 'pork', 'chicken', 'turkey', 'eggs', 'lamb', 'goat', 'duck', 'bison', 'catfish'];
-const NAME = { lamb: 'Lamb', duck: 'Duck & goose', eggs: 'Eggs', catfish: 'Catfish' };
-const SPECIES = { eggs: /^egg products$/i, catfish: /siluriform/i };
-const HUB_LINK = { eggs: '/help/est-prefixes/' };
+export const ANIMAL_PAGES = ['beef', 'pork', 'chicken', 'turkey', 'lamb', 'goat', 'duck', 'bison', 'rabbit'];
+const NAME = { lamb: 'Lamb', duck: 'Duck & goose' };
 // H1 wording per animal ("Chicken processors by state").
 const H1 = { lamb: 'Lamb and sheep', duck: 'Duck and goose' };
 
@@ -32,16 +29,14 @@ function heroImg(file, alt, pos) {
 export function animalPages({ facilities, GROUPS }) {
   const groupBySlug = Object.fromEntries(GROUPS.map((g) => [g.slug, g]));
   const has = (f, k) => f.animals.slaughter.includes(k) || f.animals.processing.includes(k);
-  const countOf = (k) => (SPECIES[k]
-    ? facilities.filter((f) => [...f.slaughter, ...f.processing].some((s) => SPECIES[k].test(s.label))).length
-    : facilities.filter((f) => has(f, k)).length);
+  const countOf = (k) => facilities.filter((f) => has(f, k)).length;
   const pages = [];
   const hubCrumb = { name: 'Plants by animal', url: '/animal/' };
 
   for (const k of ANIMAL_PAGES) {
     const g = groupBySlug[k];
     const art = ANIMAL_ART[k];
-    if (!g || !art) continue;
+    if (!g) continue;
     const all = facilities.filter((f) => has(f, k));
     if (!all.length) continue;
     const nS = all.filter((f) => f.animals.slaughter.includes(k)).length;
@@ -57,8 +52,9 @@ export function animalPages({ facilities, GROUPS }) {
     const title = `${H1[k] ?? g.label} processors by state`;
     const url = `/animal/${k}/`;
     const lname = g.label.toLowerCase();
-    const hero = `<section class="an-hero">
-${heroImg(`/img/animals/${art.file}`, art.alt, art.pos)}
+    // No painting (rabbit if its files are missing): the white card alone, no picture behind it (.an-noimg).
+    const hero = `<section class="an-hero${art ? '' : ' an-noimg'}">
+${art ? heroImg(`/img/animals/${art.file}`, art.alt, art.pos) : ''}
 <div class="an-card">
 ${crumbsHtml([hubCrumb, { name: NAME[k] ?? g.label, url }])}
 <p class="an-total">FSIS · ${plural(all.length, 'plant')}</p>
@@ -108,11 +104,9 @@ ${rows.map(tr).join('\n')}
   }
 
   // ----- hub /animal/ -----
-  const cards = HUB_ORDER.map((k) => {
-    const g = groupBySlug[k];
-    const url = ANIMAL_PAGES.includes(k) && pages.some((p) => p.url === `/animal/${k}/`) ? `/animal/${k}/` : (HUB_LINK[k] ?? null);
-    const inner = `${cardImg(k)}<span class="an-cname">${esc(NAME[k] ?? g?.label ?? k)}</span><span class="an-cn">${plural(countOf(k), 'plant')}</span>`;
-    return `<li>${url ? `<a class="an-acard" href="${url}">${inner}</a>` : `<div class="an-acard">${inner}</div>`}</li>`;
+  const cards = ANIMAL_PAGES.filter((k) => pages.some((p) => p.url === `/animal/${k}/`)).map((k) => {
+    const inner = `${cardImg(k)}<span class="an-cname">${esc(NAME[k] ?? groupBySlug[k].label)}</span><span class="an-cn">${plural(countOf(k), 'plant')}</span>`;
+    return `<li><a class="an-acard" href="/animal/${k}/">${inner}</a></li>`;
   }).join('');
   const hubHero = `<section class="an-hero an-hero-hub">
 ${heroImg('/img/scenes/farm', 'Watercolor painting of a red barn and silo with cows grazing at sunset', '50% 55%')}
@@ -125,10 +119,10 @@ ${crumbsHtml([hubCrumb])}
   pages.push({
     url: '/animal/',
     title: 'USDA Meat & Poultry Processors by Animal',
-    description: 'USDA-inspected plants that slaughter or process beef, pork, chicken, turkey, lamb, goat, duck and goose, and bison, counted by state.',
+    description: 'USDA-inspected plants that slaughter or process beef, pork, chicken, turkey, lamb, goat, duck and goose, bison and rabbit, counted by state.',
     crumbs: [hubCrumb],
     body: `<div class="an">${hubHero}<section class="an-hub" aria-labelledby="an-hub-h"><h2 class="an-h2" id="an-hub-h">Animals</h2><ul class="an-cards">${cards}</ul>
-<p class="an-foot">A plant counts once for each animal it slaughtered or processed in the past 360 days. Eggs: plants FSIS lists for egg products; they open the help page on EST letters (egg plants carry G numbers). Catfish: plants FSIS lists for catfish (Siluriformes); there is no catfish page yet.</p></section>
+<p class="an-foot">A plant counts once for each animal it slaughtered or processed in the past 360 days.</p></section>
 <section class="an-more" aria-label="More ways to find a plant"><a class="an-link" href="/#finder"><span>Find plants near you</span>${chev()}</a><a class="an-link" href="/state/"><span>All processors by state</span>${chev()}</a></section></div>`,
   });
   return pages;

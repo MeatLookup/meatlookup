@@ -76,6 +76,7 @@ a.sh-card:hover .sh-t, a.sh-card:focus-visible .sh-t { color: var(--accent); }
 .ha-name { padding: 8px 10px 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
 .ha-n { padding: 1px 10px 10px; font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; }
 a.ha-card:hover .ha-name, a.ha-card:focus-visible .ha-name { color: var(--accent); }
+.ha-card .card-blank { display: block; aspect-ratio: 4 / 3; background: var(--field); }
 
 @media (max-width: 359px) { .hv h1 { font-size: 27px; } .hv-go { padding: 0 12px; } .hw-label { width: 76px; } }
 
@@ -103,3 +104,5 @@ a.ha-card:hover .ha-name, a.ha-card:focus-visible .ha-name { color: var(--accent
   .sh-card { padding: 10px 10px 16px; }
   .ha-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 2px 0 4px; overflow: visible; }
 }
+/* Nine animal cards (2026-12-23): one row of nine from 1100px; 900 to 1099 keep five across. */
+@media (min-width: 1100px) { .ha-row { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 10px; } .ha-name { padding: 8px 8px 0; font-size: 14px; } .ha-n { padding: 1px 8px 10px; font-size: 12px; } }

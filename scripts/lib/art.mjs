@@ -17,6 +17,14 @@ export const ANIMAL_ART = {
   turkey: { file: 'turkeys', alt: 'Watercolour of three turkeys in a field', pos: '50% 45%' },
   duck: { file: 'geese', alt: 'Watercolour of three white geese in a pond', pos: '50% 55%' },
 };
+// Rabbit (owner's painting, 2026-12-23) joins ANIMAL_ART only when all six files are in static/img/animals/
+// (made by scripts/animal-images.py from the owner's rabbit.png, see CLAUDE.md "Animal paintings"); if any is
+// missing, every rabbit card, hero, banner and row is drawn without a picture and the build warns once.
+const ANIMAL_FILES = new URL('../../static/img/animals/', import.meta.url);
+const RABBIT_FILES = ['480', '960', '1344', 'card', 'card-128', 'thumb'].map((s) => `rabbits-${s}.webp`);
+export const RABBIT_ART = RABBIT_FILES.every((f) => fs.existsSync(new URL(f, ANIMAL_FILES)));
+if (RABBIT_ART) ANIMAL_ART.rabbit = { file: 'rabbits', alt: 'Watercolour of three rabbits in clover under a blue sky', pos: '50% 35%' };
+else console.warn(`WARN rabbit painting missing (static/img/animals/${RABBIT_FILES.join(', ')}): rabbit cards and hero drawn without a picture`);
 // Thumbnails only (no banner): non-group species rows on facility pages.
 const THUMB_ONLY = { eggs: 'hen-eggs', catfish: 'catfish' };
 
@@ -30,7 +38,7 @@ export function thumbImg(key, cls = 'row-ico ath') {
   return f ? `<img class="${cls}" src="${DIR}/${f}-card-128.webp" srcset="${DIR}/${f}-card-128.webp 128w, ${DIR}/${f}-card.webp 320w" sizes="64px" width="48" height="48" alt="" loading="lazy" decoding="async">` : null;
 }
 
-// Same tile for an animal with no painting (rabbit): its first letter on a colour.
+// Same tile for an animal with no painting: its first letter on a colour.
 export const animalTile = (color, letter) => `<span class="row-ico ath ath-l" style="background:${color}" aria-hidden="true">${esc(letter)}</span>`;
 
 // Facility species rows: the group slug, or the two non-group species that have a painting.
@@ -83,7 +91,7 @@ export function stateArt(slug, name) {
   const pos = STATE_POS[slug] ? ` style="object-position:${STATE_POS[slug]}"` : '';
   return artFig(`<img src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="${ART_SIZES}" width="1280" height="426" alt="${esc(`Watercolor painting of farmland in ${name}`)}"${pos} fetchpriority="high" decoding="async">`);
 }
-// Same card from an animal painting (state + animal lists). '' when the animal has none (rabbit). lazy: below the
+// Same card from an animal painting (state + animal lists). '' when the animal has none. lazy: below the
 // fold (list pages v3: the card sits in the aside, under the state painting hero).
 export function animalArt(slug, lazy = false) {
   const a = ANIMAL_ART[slug];
@@ -136,10 +144,12 @@ const CARD_ALT = {
   'hen-eggs': 'Watercolor painting of a hen beside a basket of eggs', sheep: 'Watercolor painting of sheep grazing in a field',
   goats: 'Watercolor painting of three white goats in a field', geese: 'Watercolor painting of white geese in a pond',
   bison: 'Watercolor painting of bison grazing on a prairie', catfish: 'Watercolor painting of catfish swimming underwater',
+  rabbits: 'Watercolor painting of three rabbits in clover under a blue sky',
 };
+// No painting (rabbit if its files are missing): a plain blank box of the same 4:3 size, so the card row stays even.
 export function cardImg(key) {
   const f = thumbFile(key);
-  return f ? `<img src="${DIR}/${f}-card.webp" width="320" height="240" alt="${esc(CARD_ALT[f])}" loading="lazy" decoding="async">` : '';
+  return f ? `<img src="${DIR}/${f}-card.webp" width="320" height="240" alt="${esc(CARD_ALT[f])}" loading="lazy" decoding="async">` : '<span class="card-blank" aria-hidden="true"></span>';
 }
 
 // /saved/ empty state: the calm pasture, decorative.
