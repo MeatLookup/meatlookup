@@ -1,6 +1,7 @@
 // Render the static site into dist/ (blueprint §6, §7, §10).
 // Run only after check.mjs passes. On a full real build this also saves data/state/
 // (last-week counts + IDs, change history, page hashes for honest sitemap lastmod, recall cache).
+import { stateTable } from './lib/state-table.mjs';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -510,8 +511,9 @@ page('/state/', {
   title: 'USDA Meat & Poultry Processors by State',
   description: 'Find USDA-inspected meat, poultry and egg product facilities in every U.S. state and territory.',
   crumbs: [{ name: 'States', url: '/state/' }],
+  head: `\n<link rel="stylesheet" href="/css/state-hub.css?v=${sha1(fs.readFileSync(p('static', 'css', 'state-hub.css'), 'utf8')).slice(0, 8)}">`,
   body: `${farmBanner()}<div class="pg-head"><h1>Processors by state</h1><p class="pg-sub">USDA-inspected meat, poultry and egg product facilities in ${stateIndexItems.length} states and territories.</p></div>
-<div class="group">${stateIndexItems.map((s) => rowHtml({ url: `/state/${s.slug}/`, title: s.name, val: s.n })).join('')}</div>`,
+${stateTable(facilities, stateIndexItems)}`,
 });
 
 // ---------- cell-cultured ----------
