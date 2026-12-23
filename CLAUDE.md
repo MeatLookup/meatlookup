@@ -207,6 +207,7 @@ functions), and run `npm test` after any change.
 | Custom exempt | `/state/<state>/custom/` | |
 | Religious exemptions | `/state/<state>/religious-exemption/`, `halal-exemption/`, `kosher-exemption/` | Each only when that state has some. The blueprint had only halal/kosher pages. |
 | Largest | `/state/<state>/largest/` | Top 100 by volume band. |
+| Plants by animal | `/animal/`, `/animal/<animal>/` | Hub plus one national page per home animal (beef, pork, chicken, turkey, lamb, goat, duck, bison). See "Plants by animal pages". |
 | Cell-cultured | `/cell-cultured/` | |
 | Recalls | `/recalls/`, `/recalls/<year>/` | Year pages exist only for years present in the recall data (2026-12-23 build: 1,250 notices, 2014 to 2026). v2 look: see "Recalls page v2". |
 | New and closed | `/changes/` | Inactive in the past 90 days, plus weekly directory diffs from the past 35 days. |
@@ -391,6 +392,29 @@ The Dataset JSON-LD (publisher Artivico Lab) stays in `build-site.mjs`; its desc
 - **Measured 2026-12-23** (real pixels, text transparent, 10th percentile per text box, 390 and 1440): light 5.17 or
   better (`.sec-h`), dark 6.41 or better; CLS 0 and no overflow at 320, 390, 1440. Page 19,598 bytes (5,892 gzip),
   lay-method.css about 7 KB (1.9 KB gzip).
+
+## Plants by animal pages (2026-12-23, branch animalpages)
+
+Owner bug: "i click on plants by animal and it takes me nowhere" (the home cards linked back to the home finder).
+`scripts/lib/page-animal.mjs` (`animalPages({ facilities, GROUPS })`, hooked in `build-site.mjs` after the states hub),
+CSS `static/css/lay-animal.css` (prefix `an-`, body `lay-an`, tokens only), sort buttons `static/js/animal.js`.
+
+- **`/animal/<slug>/`** for the home section's group animals only (`ANIMAL_PAGES`: beef, pork, chicken, turkey, lamb,
+  goat, duck, bison; rabbit has state lists but no home card, so no page). Hero like `/recalls/`: the animal's banner
+  painting (`<file>-480/960/1344.webp`, eager) with a white card: visible trail Home > Plants by animal > <Animal>
+  (`.crumbs.an-crumbs`, so `page()` draws no second trail; BreadcrumbList from `crumbs`, no Home step), H1
+  "<Animal> processors by state", lede and four number tiles. Definitions match the state + animal lists: active
+  plants whose slaughter or processing groups include the animal (FSIS species, past 360 days); slaughter = slaughters
+  it; processing only = the rest. Then a table of every state and territory with at least one such plant (exactly
+  the set that has a `/state/<state>/<animal>/` page), A to Z, "Most plants" sorts by count (JS; without JS the buttons
+  are hidden by a `<noscript>` style). Phones: stacked rows (name, "N slaughter · N processing only", count), whole
+  row is the link (56px); a real table from 640px. Links to the home finder (`/?animal=<slug>#finder`), `/state/`
+  and `/animal/`. ItemList JSON-LD of the state pages.
+- **`/animal/`** hub: farm scene hero, ten cards like the home section (eggs link `/help/est-prefixes/`, catfish no
+  link: FSIS species, not animal groups, no state lists, so no page), note saying so.
+- 2026-12-23 data: beef 3,073 plants, pork 3,050, chicken 2,109 (279 slaughter, 52 states and territories), lamb
+  1,172, goat 703, turkey 518, bison 123, duck 99. Measured on real pixels (text transparent, 10th percentile, fixed
+  bars and the PricePrint tab hidden) at 320, 390, 1440: light 5.26 or better, dark 6.37 or better; CLS 0; no overflow.
 
 ## Data files and outputs
 
@@ -858,7 +882,8 @@ is full bleed whether or not a sidebar exists.
 - **Animal cards** (`animals.mjs`, `.ha-*`): beef, pork, chicken, turkey, eggs, lamb, goat, duck & goose, bison,
   catfish; each the 320x240 `<file>-card.webp` (lazy, width/height set), name and plant count. Groups count like the
   meatmap rows (slaughter or process the group: 3,073 / 3,050 / 2,109 / 518 / 1,172 / 703 / 99 / 123 on 2026-12-23)
-  and link to `/?animal=<slug>#finder`. Eggs = plants whose species list has "Egg products" (89, the facility page
+  and link to their national page `/animal/<slug>/` (see "Plants by animal pages"; before 2026-12-23 they linked to
+  `/?animal=<slug>#finder`, the same page, so a click looked like nothing happened). Eggs = plants whose species list has "Egg products" (89, the facility page
   rows), linked to `/help/est-prefixes/` (G numbers); catfish = species "Catfish (Siluriformes)" (98), no page, so no
   link (owner deciding on a catfish section). Phones: a sideways-scrolling row of 140px cards; from 900px two rows
   of five.
