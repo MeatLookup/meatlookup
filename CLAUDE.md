@@ -617,6 +617,17 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
   5.89 / 6.98, tab bar idle 5.23 / 6.94. CLS under 0.01 and no overflow at 320, 390, 1024, 1440 on /, /state/alabama/,
   /state/alabama/beef/, /est/m20434/, /recalls/, /changes/, /help/, /saved/, /search/, /imports/.
 
+- **Go to top / bottom** (owner 2026-12-23): `static/js/scrollbtn.js` (1,012 bytes, deferred, one `<script>` line in
+  `layout.html`, in the `jsVersion` hash list) adds `.sbw` with two 44px round `<button class="sb">`s (aria-label "Go
+  to top" / "Go to bottom", inline SVG arrows, `--card` with `--sep` border and `--shadow`, `--accent` arrow). Top shows
+  after 0.9 screen of scroll, bottom while more than 0.9 screen is left (rAF-throttled passive scroll listener), so
+  short pages show neither. Fade only (opacity + visibility, transition only with no-preference; smooth scroll too).
+  Top focuses `#main`, bottom the footer (`tabindex=-1`, `preventScroll`, no outline). Phones: 12px above the tab bar
+  and safe area; from 900px 24px from the bottom, right edge in the margin outside `--frame-w` when there is one.
+  `.no-print`. CSS is the "Go to top / bottom" block in ds.css. Measured 2026-12-23 (/, /state/alabama/beef/,
+  /state/texas/, /est/m20434/, /recalls/ at 320, 390, 1440, light and dark): no overflow, CLS unchanged, never over the
+  tab bar, arrow on its card 6.05:1 light / 7.09:1 dark on the real pixels.
+
 ### Build watermark (owner request 2026-12-23: "see at a glance which build is live")
 - `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` draws `.tb-ver` inside the desktop top bar and returns `phoneVer` (placed just before `<main>`).
 - Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark's content is wrapped in `<!--stamp-->` (inside its div) so it never changes a page's sitemap `lastmod` hash.
