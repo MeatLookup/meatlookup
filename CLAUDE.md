@@ -212,8 +212,8 @@ functions), and run `npm test` after any change.
 | Saved | `/saved/` | noindex, not in the sitemap. Lists facilities saved on this device (`localStorage.ml_saved`, `static/js/saved.js`). |
 | 404 | `/404.html` | noindex. |
 
-State slugs come from `lib/states.mjs` (50 states, DC, PR, GU, VI, AS, MP). Every page gets BreadcrumbList
-JSON-LD. Titles end in " | MeatLookup". A fixture build makes every page noindex and `robots.txt` disallows all.
+State slugs come from `lib/states.mjs` (50 states, DC, PR, GU, VI, AS, MP). Every page whose trail has two or
+more steps gets BreadcrumbList JSON-LD matching the visible trail (no "Home" step, see Components). Titles end in " | MeatLookup". A fixture build makes every page noindex and `robots.txt` disallows all.
 
 ---
 
@@ -401,7 +401,13 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
 **Components (class names are shared by every template).**
 - `.pg-nav` page header row: `.crumbs` (desktop trail) + `.pg-back` (phone back link to the parent crumb) +
   optional `.pg-act` (right link, `page({ action: {name, url} })`). `page()` draws it from `crumbs`; a body that
-  contains `class="pg-nav"` or `class="crumbs"` draws its own and the layout skips it. Title block `.pg-head` with
+  contains `class="pg-nav"` or `class="crumbs"` draws its own and the layout skips it (the facility page passes
+  `crumbTrail(facilityCrumbs(f))` so both match). Trail rules (owner, 2026-12-23): it is the first line of the
+  main column (the "Independent site" line sits above it only on the home page; the footer carries it elsewhere);
+  no "Home" step, it starts at the section ("States > Alabama > Beef", "Recalls > 2024"); a facility ends in the
+  plant name, never the EST number or an animal; a one-step trail (Recalls, Help, States) shows no trail and no
+  BreadcrumbList, phones still get "< Home". 13px, `--text2` current item, accent links, `--text3` chevron; 44px
+  targets only on phones (the trail is desktop only). Title block `.pg-head` with
   `h1` and `.pg-sub`.
 - `.sec-h` uppercase section header (use an `h2`), `.group-foot` small grey text under a group.
 - `.group` white rounded list; `.row` (an `a` or `button`) with `.row-ico` (30px coloured square) or `.dot`

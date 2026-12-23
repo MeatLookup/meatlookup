@@ -112,24 +112,37 @@ function sideSec(title, rows) {
   return `<section class="side-sec"><h2 class="side-h">${esc(title)}</h2>${rows.map((r) => `<a class="side-row${r.on ? ' on' : ''}" href="${r.url}"${r.on ? ' aria-current="page"' : ''}><span>${esc(r.name)}</span>${r.n != null ? `<span class="side-n">${Number(r.n).toLocaleString('en-US')}</span>` : ''}</a>`).join('')}</section>`;
 }
 
+// Facility trail: States > State > plant name (no animal: a plant is not one animal's).
+function facilityCrumbs(f) {
+  return f.stateSlug ? [{ name: 'States', url: '/state/' }, { name: f.stateName, url: `/state/${f.stateSlug}/` }, { name: f.company, url: f.url }] : [];
+}
+
+// Visible crumb trail; the last step is the current page.
+function crumbTrail(trail) {
+  return `<nav class="crumbs" aria-label="Breadcrumb"><ol>${trail.map((c, i) => `<li>${i === trail.length - 1 ? `<span aria-current="page">${esc(c.name)}</span>` : `<a href="${c.url}">${esc(c.name)}</a>`}</li>`).join('')}</ol></nav>`;
+}
+
 function page(url, { title, description, body, crumbs = [], jsonld = [], scripts = [], noindex = false, canonical, bodyClass = '', inSitemap = true, side = '', action = null }) {
   const fullTitle = /\| MeatLookup$/.test(title) ? title : `${title} | MeatLookup`;
-  const trail = [{ name: 'Home', url: '/' }, ...crumbs];
-  // Page header nav: crumb trail on desktop, back link to the parent on phones. Skipped when the body draws its own.
-  const parent = trail.length > 1 ? trail[trail.length - 2] : null;
+  // Crumb trail starts at the section (no "Home": the sidebar logo and Look up are home). Shown, and sent as
+  // BreadcrumbList JSON-LD, only when it has two or more steps; phones get a back link to the parent instead.
+  const trail = crumbs;
+  const showTrail = trail.length >= 2;
+  const parent = showTrail ? trail[trail.length - 2] : { name: 'Home', url: '/' };
   const ownNav = /class="(pg-nav|crumbs)\b/.test(body);
-  const breadcrumbs = url === '/' || ownNav ? '' : `<div class="pg-nav">
-<nav class="crumbs" aria-label="Breadcrumb"><ol>${trail.map((c, i) => `<li>${i === trail.length - 1 ? `<span aria-current="page">${esc(c.name)}</span>` : `<a href="${c.url}">${esc(c.name)}</a>`}</li>`).join('')}</ol></nav>
-${parent ? `<a class="pg-back" href="${parent.url}">${icon('back')}${esc(parent.name)}</a>` : ''}
+  const breadcrumbs = url === '/' || ownNav ? '' : `<div class="pg-nav${showTrail || action ? '' : ' pg-nav-ph'}">
+${showTrail ? crumbTrail(trail) : ''}
+<a class="pg-back" href="${parent.url}">${icon('back')}${esc(parent.name)}</a>
 ${action ? `<a class="pg-act" href="${action.url}">${esc(action.name)}</a>` : ''}
 </div>`;
-  const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.url })) };
+  const bc = showTrail ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.url })) } : null;
   const html = render(layout, {
     title: fullTitle,
     description: description?.slice(0, 300),
     canonical: SITE + (canonical ?? url),
     robots: noindex || meta.fixture ? '<meta name="robots" content="noindex">' : '',
-    jsonld: [bc, ...jsonld].map(ld).join('\n'),
+    jsonld: [bc, ...jsonld].filter(Boolean).map(ld).join('\n'),
+    topDisclaimer: url === '/' ? '<p class="disclaimer">Independent site. Not affiliated with USDA or FSIS.</p>' : '',
     analytics: url === '/search/' ? '' : analytics,
     fixtureBanner: meta.fixture ? '<div class="fixture-banner">TEST DATA: built from fake fixtures, not real USDA data. Do not deploy.</div>' : '',
     breadcrumbs,
@@ -250,7 +263,7 @@ const recallsSince = recalls.map((r) => r.date).filter(Boolean).sort()[0]?.slice
 const nearbyBy = nearbyMap(facilities, 3);
 function facilityPage(f) {
   const phone = fmtPhone(f.phone);
-  const { body, side } = facilityBody(f, { meta, aliases, recallById, recallItem, RECALL_NOTE, groupLabel, allGroups, cityLine, SLAUGHTER_BANDS, recallsSince, nearby: nearbyBy.get(f.key) ?? [] });
+  const { body, side } = facilityBody(f, { meta, aliases, recallById, recallItem, RECALL_NOTE, groupLabel, allGroups, cityLine, SLAUGHTER_BANDS, recallsSince, nearby: nearbyBy.get(f.key) ?? [], crumbsHtml: crumbTrail(facilityCrumbs(f)) });
   const title = `EST. ${f.primary}: ${f.company}, ${cityLine(f)}`;
   const desc = `${f.company} in ${cityLine(f)} holds USDA establishment number${f.numbers.length > 1 ? 's' : ''} ${f.numbers.join(', ')}. ${f.slaughter.length ? `Slaughters ${f.slaughter.map((s) => s.label.toLowerCase()).slice(0, 5).join(', ')}. ` : ''}${f.processing.length ? `Processes ${f.processing.map((s) => s.label.toLowerCase()).slice(0, 5).join(', ')}. ` : ''}Size, activities and recalls.`;
   const org = {
@@ -261,7 +274,7 @@ function facilityPage(f) {
   };
   page(f.url, {
     title, description: desc, body,
-    crumbs: f.stateSlug ? [{ name: 'States', url: '/state/' }, { name: f.stateName, url: `/state/${f.stateSlug}/` }, { name: `EST. ${f.primary}`, url: f.url }] : [{ name: `EST. ${f.primary}`, url: f.url }],
+    crumbs: facilityCrumbs(f),
     jsonld: [org], scripts: ['report.js', 'facility.js'], side,
   });
   // Alias numbers: tiny page pointing at the main one (canonical).
@@ -297,7 +310,7 @@ ${f.stateSlug ? `<p><a href="/state/${f.stateSlug}/">Active USDA facilities in $
     title: `EST. ${f.primary}: ${f.company}, ${cityLine(f)} (no longer active)`,
     description: `${f.company} in ${cityLine(f)} held USDA establishment number${f.numbers.length > 1 ? 's' : ''} ${f.numbers.join(', ')}. FSIS lists it as inactive${f.inactiveDate ? ` since ${fmtDate(f.inactiveDate)}` : ''}.`,
     body,
-    crumbs: f.stateSlug ? [{ name: 'States', url: '/state/' }, { name: f.stateName, url: `/state/${f.stateSlug}/` }, { name: `EST. ${f.primary}`, url: f.url }] : [{ name: `EST. ${f.primary}`, url: f.url }],
+    crumbs: facilityCrumbs(f),
   });
   for (const n of f.numbers.slice(1)) {
     const url = `/est/${n.toLowerCase()}/`;
