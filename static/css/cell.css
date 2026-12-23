@@ -95,3 +95,4 @@
   .cl-tag-fda { background: #1f2f48; color: #b6cdf2; }
   .cl-tag-usda { background: #4a2e24; color: #f5ad95; }
 }
+@media (max-width: 899.98px) { .cl-src a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; } .cl-src { line-height: 1.2; margin-top: 0; } .cl-name a { display: inline-block; padding: 10px 0; margin: -10px 0; } }
