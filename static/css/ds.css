@@ -177,12 +177,16 @@ body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
 
 /* ---------- Footer ---------- */
 .site-footer { color: var(--text2); font-size: 13px; line-height: 1.45; padding: 28px 0 22px; }
+/* Owner's sunset watercolour, decorative, above the footer text (never behind it). 5:2 on phones centred between
+   the sun and the barn, 4:1 from 600px; the box size comes from aspect-ratio, so nothing shifts when it loads. */
+.footer-art { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; object-position: 57% 50%; border-radius: var(--radius); margin: 0 0 18px; background: #c9b9a4; }
+@media (min-width: 600px) { .footer-art { aspect-ratio: 4 / 1; } }
 .site-footer p { margin: 0 0 8px; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 2px 0 8px; }
 .site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
 
 @media print {
-  .tabbar, .side, .pills, .seg, .skip, .site-footer nav, .no-print { display: none !important; }
+  .tabbar, .side, .pills, .seg, .skip, .site-footer nav, .footer-art, .no-print { display: none !important; }
   body { background: #fff; padding: 0 !important; }
   .group { border: 1px solid #ccc; }
   a { color: #000; text-decoration: none; }
