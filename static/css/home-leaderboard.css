@@ -1,0 +1,8 @@
+/* Home "Who owns the most plants" (scripts/lib/home/leaderboard.mjs). Tokens from ds.css only. */
+.hs-leaderboard .lb-label { font-size: 15px; color: var(--text2); margin: -2px 16px 8px; }
+.hs-leaderboard .lb-list { counter-reset: none; }
+.hs-leaderboard .lb-row { align-items: center; }
+.hs-leaderboard .lb-rank { flex: none; width: 24px; text-align: right; font-size: 15px; font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; }
+.hs-leaderboard .row-val { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.hs-leaderboard .lb-bar { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--bg); overflow: hidden; }
+.hs-leaderboard .lb-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
