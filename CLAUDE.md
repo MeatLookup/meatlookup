@@ -208,7 +208,7 @@ functions), and run `npm test` after any change.
 | Religious exemptions | `/state/<state>/religious-exemption/`, `halal-exemption/`, `kosher-exemption/` | Each only when that state has some. The blueprint had only halal/kosher pages. |
 | Largest | `/state/<state>/largest/` | Top 100 by volume band. |
 | Cell-cultured | `/cell-cultured/` | |
-| Recalls | `/recalls/`, `/recalls/<year>/` | Year pages exist only for years present in the recall data. With no recalls loaded (2026-12-23 build: 0) there are none. |
+| Recalls | `/recalls/`, `/recalls/<year>/` | Year pages exist only for years present in the recall data (2026-12-23 build: 1,250 notices, 2014 to 2026). v2 look: see "Recalls page v2". |
 | New and closed | `/changes/` | Inactive in the past 90 days, plus weekly directory diffs from the past 35 days. |
 | Help | `/help/`, `/help/<slug>/` | find-est-number, est-prefixes, product-of-usa, book-a-usda-processor, inspected-vs-custom-exempt, deer-and-wild-game. Order in `helpOrder`. |
 | About | `/about/contact/`, `disclaimer/`, `methodology/`, `privacy/` | Methodology carries the Dataset JSON-LD (`"dataset": true` front matter). |
@@ -969,3 +969,34 @@ scene banners and the porch and desk scene files were removed.
 - No og:image: the layout has no og:image slot today.
 - Dist growth on 2026-12-23: about 2.7 MB (images about 1.9 MB of disk blocks, the rest thumbnail tags in HTML).
 - Catfish has no animal group or page; its picture is used only on facility rows that FSIS lists as Siluriformes.
+
+## Recalls page v2 (2026-12-23, branch recallsv2, owner mockup "Recalls · wide")
+
+`scripts/lib/page-recalls.mjs` (`recallsPages`, called from build-site.mjs), CSS `static/css/lay-recalls.css`
+(`body.lay-rc`, loaded only on these pages), filter and search `static/js/recalls.js`. Real data only.
+- **Hero:** the kitchen painting (`/img/sections/recalls-*`, eager, width/height set) full width, a white card over its
+  lower edge: kicker Safety, h1 "Meat & poultry recalls", intro, search box, the EST note. The mockup's round
+  "FSIS 1,250 NOTICES" seal is a plain rounded chip (`.rc-total`) with the real total. No "Get alerts" button: the
+  site has no email service and no recall feed yet (RSS stays on the wish list); add a "Follow recalls (RSS)" link
+  in the side column if a feed is ever built, never a form that goes nowhere.
+- **Stats (five cards):** active notices = FSIS's own `field_active_notice` flag (`r.active`), labelled "marked
+  active by FSIS" (not "this week"); recalls in the newest data year (not public health alerts); public health alerts
+  that year; Class I that year; all notices since the earliest year. 2026-12-23: 8, 29, 22, 28, 1,250 since 2014.
+- **Latest list:** /recalls/ lists every notice of the newest year (51), or the 30 newest when that year has under
+  20. Row: dot and chip by class (Class I red, II orange, III gold, public health alert indigo), Active chip, the
+  FSIS reasons (up to 3, "Unreported Allergens" shown as "Undeclared allergens"), title (FSIS's, minus a leading
+  "FSIS Issues Public Health Alert for"), "date · states (codes when more than one) · FSIS number", and plant
+  chips from the existing matching: "Recall notice lists this EST number:" (number match) or "Possibly related
+  (company name match):". The title link covers the row (`::after`); plant chips sit above it. Filters All /
+  Active / Class I / Alerts and the search (words in title, company, FSIS number, states, reasons, EST numbers,
+  matched plant names and numbers; "EST", "No." ignored; leading zeros dropped) hide rows and update "Showing N of
+  M this year · newest first". Without JS the filters are hidden (`<noscript>` style in the head) and every row
+  shows; the search form then goes to `/search/?q=` (plant lookup).
+- **Side column** (under the list on phones): "What the labels mean" (FSIS classification definitions, Class I/II/III
+  and public health alert), "By year" chips (`#by-year`, current year highlighted on year pages), "Check a plant"
+  (`/#lookup`, `/state/`). The mockup's "Recalls matched to Barry's Barbeque" (an example) is left out.
+- **Year pages** use the same list, filters, search (in the list head) and side column, under a plain header.
+- Measured 2026-12-23 on the real pixels (text made transparent, 10th percentile under each text box; fixed overlays
+  hidden) at 390 and 1440, light and dark, /recalls/ and /recalls/2025/: 5.19:1 or better. CLS 0, no overflow at
+  320, 390, 1440. Sizes: /recalls/ 76 KB raw, /recalls/2019/ (largest year, 131 rows) 172 KB raw.
+

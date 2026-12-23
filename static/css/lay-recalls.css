@@ -140,5 +140,5 @@
   .rc-years { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .rc-t { font-size: 17px; }
 }
-@media (max-width: 359px) { .rc-hcard h1 { font-size: 28px; } .rc-f { padding: 0 9px; } }
+@media (max-width: 359px) { .rc-hero { padding-inline: 10px; } .rc-hcard { padding-inline: 12px; } .rc-hcard h1 { font-size: 28px; } .rc-search input { padding-left: 36px; } .rc-search .ico { left: 11px; } .rc-f { padding: 0 9px; } }
 @media print { .rc-hero-img, .rc-search, .rc-fs, .rc-side { display: none; } .rc-hero { padding: 0; margin: 0; } .rc-hcard { box-shadow: none; } }
