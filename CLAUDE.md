@@ -620,6 +620,20 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
   5.89 / 6.98, tab bar idle 5.23 / 6.94. CLS under 0.01 and no overflow at 320, 390, 1024, 1440 on /, /state/alabama/,
   /state/alabama/beef/, /est/m20434/, /recalls/, /changes/, /help/, /saved/, /search/, /imports/.
 
+- **Visitor trail** (owner 2026-12-23: "the breadcrumb shows Help, not how we navigated"): `static/js/trail.js` (about
+  1.7 KB, deferred, one `<script>` line in `layout.html`, in the `jsVersion` hash list) keeps the pages opened in this
+  tab in `sessionStorage.ml-trail` (`[{u: path, n: short name}]`, last 6). Name: the `.pg-nav` `data-tn` (the last
+  crumb name, written by `page()`), else the `.crumbs [aria-current]` text, else the `h1`, "Home" for `/`. A page
+  already in the trail cuts the trail after it (back, crumb tap, reload, hash or query change: never a duplicate); a
+  `navigate` with no same-origin referrer, or a new tab (`history.length` 1), starts a new trail; a referrer that is
+  in the trail cuts after it and appends. With 2+ entries every `a.pg-back` gets the previous page's name and href
+  (and uses `history.back()` when the referrer is that page, so scroll comes back), and every `nav.crumbs ol` is
+  redrawn as the trail ("Home > Alabama > Beef > plant", last item `aria-current="page"`; more than 5 shows the
+  first, "...", the last 3; class `.trail` keeps it on one line and clips names at 28ch). Re-runs on a bfcache
+  `pageshow`. The static HTML and the BreadcrumbList JSON-LD are unchanged (search engines, no JS, direct landings);
+  pages without a crumb trail get none. Measured 2026-12-23 (headless Chrome, 320, 390, 1440): no overflow, CLS the
+  same with and without the script, no console errors.
+
 - **Go to top / bottom** (owner 2026-12-23): `static/js/scrollbtn.js` (1,012 bytes, deferred, one `<script>` line in
   `layout.html`, in the `jsVersion` hash list) adds `.sbw` with two 44px round `<button class="sb">`s (aria-label "Go
   to top" / "Go to bottom", inline SVG arrows, `--card` with `--sep` border and `--shadow`, `--accent` arrow). Top shows

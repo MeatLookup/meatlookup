@@ -80,6 +80,9 @@ a { color: var(--accent); text-underline-offset: 2px; }
 .crumbs a { color: var(--accent); text-decoration: none; }
 .crumbs [aria-current] { color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
 .crumbs a:hover { text-decoration: underline; }
+.crumbs.trail ol { flex-wrap: nowrap; overflow: hidden; } /* trail.js: visitor trail, one line, long names clipped */
+.crumbs.trail li { flex: 0 1 auto; }
+.crumbs.trail a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28ch; }
 .pg-head h1, h1.pg-title { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 4px; }
 .pg-sub { color: var(--text2); font-size: 15px; margin: 0 0 14px; }
 
