@@ -41,7 +41,7 @@
     if (!t || !touch) return;
     e.preventDefault(); show(t);
     var r = pan.getBoundingClientRect();
-    if (r.top > innerHeight - 80 || r.bottom > innerHeight + r.height / 2) pan.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (r.bottom > innerHeight - 80 || r.top < 0) pan.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   grid.addEventListener('keydown', function (e) {
     var t = tile(e);

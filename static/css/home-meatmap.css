@@ -42,7 +42,8 @@ a.mm-t:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; z-in
 .hs-meatmap .mm-note { margin: 10px 2px 0; font-size: 13px; color: var(--text2); text-align: center; }
 
 /* Side panel: both views in one cell, so the panel keeps one height whichever shows. */
-.mm-panel { display: grid; min-width: 0; }
+.mm-panel { display: grid; min-width: 0; scroll-margin: 16px 0 calc(var(--tabbar-h) + 20px); }
+@media (min-width: 900px) { .mm-panel { scroll-margin-bottom: 20px; } }
 .mm-view { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; }
 .mm-view[hidden] { display: flex; visibility: hidden; }
 .mm-art { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 12px; background: var(--field); }

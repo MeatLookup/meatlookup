@@ -817,13 +817,35 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); an
 |---|---|
 | `scripts/lib/usmap.mjs` | `usMap({ label, cls, tile(code) })`: one inline-SVG tile map (equal squares, the owner's EBTNearby `TILE_MAP` layout plus PR, MP, AS). A tile with `href` is an `<a>` with `aria-label` and `<title>`; `fill2` colours the lower-right half (a tie). Callers always print the meaning as text too (legend, lists): colour is never the only cue. |
 | `scripts/lib/home/maputil.mjs` | `mapData(d)` (uses `d.facilities`, `d.GROUPS`, `d.meta` from page-home's ctx, else reads `data/out`), `row()`, `num`, `plural`, `fmtLong`, `hasI`. |
-| `scripts/lib/home/meatmap.mjs` | `meatmapSection(d)`: plants per state per animal (`animals.slaughter` + `animals.processing`, one count per plant per animal), each state coloured by its top animal, ties split, legend with state counts, fact rows "Most <animal> plants: <State>" for animals with 50+ plants nationwide, and a closed details list of every state's top animal. Labelled "Number of USDA plants, not pounds of meat". Pork is violet #6b4bb0 here (its rose is too close to beef on a map). |
+| `scripts/lib/home/meatmap.mjs` | `meatmapSection(d)`: plants per state per animal (`animals.slaughter` + `animals.processing`, one count per plant per animal), each state coloured by its top animal, ties split, fact rows "Most <animal> plants: <State>" for animals with 50+ plants nationwide, and a closed details list of every state's top animal. Labelled "Number of USDA plants, not pounds of meat". Map, legend, side panel and panel data are in `meatmap-parts.mjs` (redesign 2026-12-23, see below). |
 | `scripts/lib/home/labgrown.mjs` | `labgrownSection(d)` and `cellExplainerHtml()` (home only since the 2026-12-23 v2 `/cell-cultured/` page): neutral explainer checked on FDA's "Human Food Made with Cultured Animal Cells" page, plus the one line "Some states restrict the sale of lab-grown meat. Check your state's laws." Never name states. |
 | `scripts/lib/home/imports.mjs` | `importsSection(d)` and `importsPages(d)` (`/imports/`, one call in build-site): plants with an I number, map shaded in three count bands cut from the data (terciles), list by state. Links FSIS's "FSIS Import Procedures for Meat, Poultry & Egg Products" page (URL from a web search, not fetched). |
 
 - **Cell-cultured data:** the supplement has four grant columns (`meat|poultry_harvest|further_process_cell_cultured`), each with its own `<column>_last_edit_date` ("most recent date the grant was edited or changed", FSIS demographic documentation). build-data now writes `f.cellGrants = [{ type, edited }]`; pages say "Cell-cultured grant last changed <date>", and only fall back to "Plant's USDA grant date" when that is blank. On 2026-12-23 all four columns are blank for every row (checked in the raw CSV, not a parsing bug), so the box says 0 and shows no map. Upside's plant (M47807) is listed as ordinary meat and poultry processing; Mission Barns and Believer Meats are in the inactive file, which has no cell-cultured fields.
 - CSS: the map, legend and `/imports/` rules are in `pages.css` (every page); section-only rules in `static/css/home-meatmap.css`, `home-labgrown.css`, `home-imports.css` (home page only). Tile text contrast: white on every animal colour 5.81+, band inks 5.96+ (`#d9826b` with `#1c1c1e`), empty tiles `#636366` on `#e9e9ee` 4.95.
-- Phone tap size: map tiles are about 28px wide at 390px (12 columns); every state link is also in the lists under the map (fact rows, top states rows, the details list, `/imports/` state pills).
+- **Meat map redesign (owner spec, 2026-12-23):** `meatmap-parts.mjs` draws an HTML grid (`ol.mm-grid`, same
+  `TILE_MAP` positions, 12 columns of `minmax(0,1fr)`, `aspect-ratio: 1`) instead of the SVG; each tile is a link
+  `a.mm-t` to `/state/<slug>/` with `aria-label` "<State>: top animal beef, N plants in all" (ties: "top animals beef
+  and pork (tie)"), the code and, once the map box is 500px wide (container query), an 18px round animal painting
+  (`<file>-card-128.webp`, lazy, `alt=""`; none on ties or no-animal tiles). Watercolour colours `MAP_COLORS` (this
+  map only; `ANIMAL_COLORS` in meatmap.mjs stays for the letter tiles of the fact rows): beef #a0522d, pork #b04a72,
+  chicken #856300, no animal #706b64 (the owner's #d9738a, #d4a017, #b8b0a4 darkened, same hue, until white passes);
+  a 135deg wash (12% white top-left to 18% black bottom-right) over the colour or the split tie, and a 1px edge
+  mixed 22% toward black. Legend: pill chips with the 40px painting (32px when the map box is under 500px), name and
+  count. Side panel (`#mm-panel`): default view = the home field painting, "Beef, pork or chicken?" and up to three
+  facts from `mapFacts()` (places each top animal leads; "mostly/all <region>" only when more than half are in one US
+  Census region, DC counted in the South, territories in none; names listed when 6 or fewer); state view filled by
+  `static/js/meatmap.js` from the JSON in `#mm-data` (name, slug, plants, painting yes/no, top 3 animals; 4.1 KB, 1.5 KB
+  gzipped): the state painting `-800` (or the field painting for North Dakota and territories), plants, three bars
+  (count over the state's plants), "See all <State> plants". Both views share one grid cell (the state view has three
+  placeholder bar rows), so the panel never changes height. Mouse: hover shows, click opens the state page; touch: a tap
+  shows the panel and scrolls it into view above the tab bar, its button opens the page; keyboard: focus shows, Enter or
+  Space moves focus to the button. No JS: links as before, default panel. Two columns (3fr map, 2fr panel) from 1000px,
+  stacked below. Card `#fffdf8` with a warm shadow (dark: `--card`, `--shadow`); heading 28px, 32px from 900px.
+  Measured on real pixels (text transparent, 10th percentile): 4.62:1 or better at 390 and 1440, light and dark
+  (pork tiles 4.62, chicken 4.68; panel and chips higher). Tiles 51.6px at 1440, 25px at 390, 19px at 320 (smaller
+  than 44px on phones, as before; every state is also in the lists under the map). CLS 0, no overflow at 320 to 1920.
+- Phone tap size: map tiles are about 25px wide at 390px (12 columns); every state link is also in the lists under the map (fact rows, top states rows, the details list, `/imports/` state pills).
 
 ---
 
