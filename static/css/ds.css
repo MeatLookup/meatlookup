@@ -162,6 +162,25 @@ body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
   .pg-act { min-height: 0; font-size: 15px; }
   .pg-head h1, h1.pg-title { font-size: 38px; }
 }
+/* Build watermark (.side-ver at the sidebar bottom, .ph-ver top right on phones): commit-count version in a
+   watercolour serif, aria-hidden, with an .sr-only "Version N, built <date>". Stops mix toward --text so they
+   stay readable if the tokens change. See CLAUDE.md "Build watermark". */
+.side-ver, .ph-ver { --ver-ink: linear-gradient(120deg, color-mix(in oklab, #c2573a 72%, var(--text)) 0%, color-mix(in oklab, #9b4a86 72%, var(--text)) 50%, color-mix(in oklab, #4a72a8 72%, var(--text)) 100%); }
+.ver-num { font-family: Georgia, "Times New Roman", "Iowan Old Style", serif; font-style: italic; font-weight: 700; line-height: 1; background: var(--ver-ink); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.side-ver { display: none; }
+@media (min-width: 900px) {
+  .side { display: flex; flex-direction: column; }
+  .side > * { flex-shrink: 0; }
+  .side-ver { display: block; position: sticky; bottom: -24px; margin: auto -12px -24px; padding: 30px 24px 22px; background: linear-gradient(to bottom, color-mix(in oklab, var(--side-bg) 0%, transparent), var(--side-bg) 26px); }
+  .side-ver::before { content: ""; position: absolute; inset: 16px 12px 6px; background: radial-gradient(closest-side at 28% 42%, color-mix(in oklab, #e9a58f 30%, transparent), transparent), radial-gradient(closest-side at 62% 58%, color-mix(in oklab, #b9a2d6 22%, transparent), transparent); pointer-events: none; }
+  .side-ver .ver-num { position: relative; display: block; font-size: 64px; letter-spacing: -0.02em; padding: 0 4px 6px 0; }
+  .side-ver .ver-date { position: relative; display: block; font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .ph-ver { display: none; }
+}
+.ph-ver { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 5; pointer-events: none; line-height: 1; }
+.ph-ver .ver-num { font-size: 14px; }
+.ph-ver .ver-date { display: none; }
+@media (max-width: 899.98px) { body.home .ph-ver { top: 0; height: 48px; display: flex; align-items: center; left: auto; right: 64px; transform: none; } body.home .ph-ver .ver-num { font-size: 22px; } }
 .side-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; margin-bottom: 8px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 18px; }
 .side-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .side-logo .ico { width: 17px; height: 17px; }

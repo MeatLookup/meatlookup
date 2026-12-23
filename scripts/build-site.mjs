@@ -2,6 +2,7 @@
 // Run only after check.mjs passes. On a full real build this also saves data/state/
 // (last-week counts + IDs, change history, page hashes for honest sitemap lastmod, recall cache).
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { p, readJSON, writeJSON, writeFile, loadConfig, esc, sha1, fmtDate, fmtPhone, todayISO, countFiles, fail } from './lib/util.mjs';
 import { STATES, stateSlug } from './lib/states.mjs';
@@ -102,13 +103,26 @@ function sectionOf(url) {
   if (url === '/' || url.startsWith('/search/')) return 'lookup';
   return '';
 }
+// Build version for the nav watermark: commit count (rises with every commit; CI checks out full history),
+// else the short hash. Wrapped in <!--stamp--> so it never bumps a page's sitemap lastmod.
+const BUILD = (() => {
+  const git = (a) => { try { return execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+  const n = git(['rev-list', '--count', 'HEAD']);
+  const v = n && n !== '1' ? `v${n}` : (git(['rev-parse', '--short', 'HEAD']) || 'dev');
+  const iso = todayISO();
+  const [y, m, d] = iso.split('-').map(Number);
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const short = `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${d}, ${y}`;
+  return { v, short, label: `Version ${v.replace(/^v/, '')}, built ${MON[m - 1]} ${d}, ${y}` };
+})();
+const verMark = (cls) => `<!--stamp--><div class="${cls}"><span class="ver-num" aria-hidden="true">${esc(BUILD.v)}</span><span class="ver-date" aria-hidden="true">Built ${esc(BUILD.short)}</span><span class="sr-only">${esc(BUILD.label)}</span></div><!--/stamp-->`;
 function navHtml(url) {
   const cur = sectionOf(url);
   const tabCur = cur === 'changes' || cur === 'cell' ? 'state' : cur;
   const tabbar = `<nav class="tabbar" aria-label="Main">${TABS.map((t) => `<a href="${t.url}"${t.key === tabCur ? ' aria-current="page"' : ''}>${icon(t.icon)}<span>${t.name}</span></a>`).join('')}</nav>`;
   const sideNav = `<a class="side-brand" href="/"><span class="side-logo">${icon('search')}</span>MeatLookup</a>
 <nav class="side-nav" aria-label="Sections">${SIDE_NAV.map((t) => `<a href="${t.url}"${t.key === cur ? ' class="on" aria-current="page"' : ''}>${icon(t.icon)}<span>${esc(t.name)}</span></a>`).join('')}</nav>`;
-  return { tabbar, sideNav };
+  return { tabbar, sideNav, sideVer: verMark('side-ver'), phoneVer: verMark('ph-ver') };
 }
 // Sidebar section for page bodies (desktop only): rows = [{ name, url, n?, on? }]. Pass the result as page({ side }).
 function sideSec(title, rows) {
