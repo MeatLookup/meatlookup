@@ -27,9 +27,15 @@
 .hs-art .art-banner { margin-bottom: 0; }
 
 @media (min-width: 900px) {
-  .hc3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; align-items: start; margin-top: 4px; }
+  .hc3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; margin-top: 4px; }
+  .hc3 > #finder { grid-column: 1 / -1; }
   .hc3 .finder-desk { margin-top: 12px; }
   .hc3 .seg > label { font-size: 13px; }
+}
+/* Three columns once each gets about 290px (1200px wide with the sidebar); below that the finder spans the row. */
+@media (min-width: 1200px) {
+  .hc3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hc3 > #finder { grid-column: auto; }
 }
 @media (min-width: 900px) and (max-width: 1099px) {
   .hb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

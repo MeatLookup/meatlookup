@@ -65,3 +65,4 @@ a.ha-card:hover .ha-name, a.ha-card:focus-visible .ha-name { color: var(--accent
   .ht-card .ht-label { width: 112px; height: 88px; }
   .ha-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 2px 0 4px; overflow: visible; }
 }
+@media (min-width: 900px) and (max-width: 1199px) { .hero h1 { font-size: 42px; } .ht-card .ht-label { display: none; } }

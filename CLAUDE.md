@@ -502,7 +502,8 @@ not in the sitemap) is filled by `static/js/saved.js` from `localStorage.ml_save
 written by the facility page bookmark; it stays on the device.
 
 **Left out on purpose (no real data or not allowed):** "Scan a label" (nothing reads a label), the microphone in the
-search field, "Or use your location" on the home finder (near-me works on list pages only), the round "U.S.
+search field, "Or use your location" on the home finder (near-me works on list pages only; the 2026-12-23 layout
+mockups ask for both again, still left out), the round "U.S.
 INSPECTED ... USDA" seal (imitates the mark of inspection; never draw it), example rows and counts from the mockups.
 Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); rabbit, which has none, keeps its letter square.
 
@@ -606,13 +607,44 @@ From README and the blueprint's section 14. Details and status in `TODO.md`.
 
 ## Home page layout (Homepage Upgrade v3, 2026-12-23)
 
-Owner plan "MeatLookup Homepage Upgrade v3", section 3. This supersedes the home sections listed under "Design
-system" above (national tiles, recalls card, new/closed card, animal list, special cases, label key, states grid were
-removed). `scripts/lib/page-home.mjs` draws, top to bottom: the hero (`#lookup`, see "Home hero" below), then
-`numbers`, `animals`, `meatmap`, `label`, `leaderboard`, `labgrown`, `sizes`,
-`imports`, `thisweek`, `statetable`, `finder` (smaller finder + "Where's the number?" card, `#finder` kept for
-`/?animal=<slug>#finder`), the FAQ (same text as the FAQPage JSON-LD) and the phone Browse rows. Desktop sidebar:
-"On this page" jump links (only sections present), Top states, About.
+Owner plan "MeatLookup Homepage Upgrade v3", section 3, then the owner's layout mockups "Home · wide", "Home ·
+wide-2" (desktop) and "Home" (phone), 2026-12-23, for the top of the page. This supersedes the home sections listed
+under "Design system" above. `scripts/lib/page-home.mjs` draws, top to bottom: the hero row (`#lookup`, see "Home
+hero" below), the three columns (`section.hc3`: finder `#finder`, recent recalls `#recent-recalls`, this week in the
+directory `#directory`; plus the phone Browse rows `#browse`), Browse by state (`#states`, desktop), the farm painting
+as a divider (`.hs-art`, `sceneBanner('farm')`), then `numbers`, `animals`, `meatmap`, `label`, `leaderboard`,
+`labgrown`, `sizes`, `imports`, `thisweek` (heading now "Recalls and plant changes", the detailed lists),
+`statetable`, and the FAQ (same text as the FAQPage JSON-LD). Desktop sidebar: "On this page" jump links (only
+sections present, the three new ones first), Top states, About.
+
+- **Top part (mockups, `home-top.css` + `home-hero.css`).** Every row and count is computed in `page-home.mjs` from
+  data/out, never the mockups' example rows. Finder: `.seg` Beef, Pork, Lamb, Goat, Chicken (the mockup's "Poultry"
+  is labelled Chicken because the route is `/state/<slug>/chicken/`, which does not include turkey or duck; the other
+  groups stay hidden radios for `/?animal=<slug>#finder`), state select starting on the first state (Alabama, as
+  drawn), accent "Find beef" (desktop) / "Find beef processors in Alabama" row (phones), three booking tips (desktop),
+  foot "USDA doesn't publish openings or prices. Full booking checklist" (`/help/book-a-usda-processor/`); the
+  markup keeps `#processor-finder`, `data-finder-*`, so `search-main.js` is unchanged. Recent recalls: the 3 newest,
+  dot by class (I red, II orange, alerts grey), title clamped to 2 lines with "FSIS Issues Public Health Alert for"
+  dropped (the class line says it), sub = class · reason · first EST in the notice · date. This week in the
+  directory (desktop only): new grants and no longer listed in the 90 days before the data date (same as
+  `/changes/`), top 3 states of the new grants (states with 2 or more), active cell-cultured grants ("None with an
+  active grant in this data" when 0, as on 2026-12-23), "New & closed, all states". Browse by state: every state
+  and territory with its active plant count, 6 across from 1100px, 4 from 900px. The three columns are 3 across
+  from 1200px; 900 to 1199px the finder spans the row and recalls/directory sit side by side. Phones: one column,
+  directory and state grid hidden; the Browse rows (owner's 48px thumbnails, "New & no longer listed" = grants +
+  inactive in 90 days) follow the recalls.
+- **Removed as straight duplicates (2026-12-23):** the old bottom `finder` block (smaller finder + "Where's the
+  number?" card with "Where's the EST number?" and "What the letters mean" rows; that help page stays linked from
+  the FAQ) and the old Browse rows at the bottom (moved up). The farm painting that headed the old finder is kept as
+  the divider.
+- **Left out of the mockups:** "Scan a label" and "Or use your location" (no such feature on the home page), the
+  round mark next to "EST. 1234" in the label drawing (the label section is the only place a legend-like circle may
+  appear), the phone mockup's top search bar and microphone (the hero carries the one search).
+- Measured 2026-12-23 (text made transparent, text line boxes from Range rects, worst pixel / 10th percentile):
+  every text in the hero, the three columns and the state grid 4.86:1 or better (light, 390/1024/1440; lowest the
+  `--label` section headers and `--text2` foot lines on the grain), dark 5.36:1 or better; CLS 0 at 320, 390, 768,
+  1440; no horizontal overflow at 320, 390, 1024, 1440; hero image eager, the rest lazy. Home page 117,782 bytes
+  (21,101 gzipped) before, 126,633 (22,719) after; home CSS 15,443 to about 19,100 bytes.
 
 - **Sections are modules** in `scripts/lib/home/<name>.mjs`, each `export function <name>Section(d)` returning one
   `<section class="hs hs-<name>" id="<name>">`; `d` is the ctx `build-site.mjs` passes to `homePage` (facilities,
@@ -623,22 +655,18 @@ removed). `scripts/lib/page-home.mjs` draws, top to bottom: the hero (`#lookup`,
   content stamp), through `page({ head })` and `{{{head}}}` in `layout.html` (on the pages.css line, so other pages'
   bytes and sitemap lastmod do not change). The layout's own rules are `home-layout.css`. Old home rules in
   `site.css` (`.home-tiles`, `.state-grid-all`, `.label-row`, `.home-stack`, ...) are unused now.
-- **Home hero** (owner's redesign 2026-12-23, `home-hero.css`): phones get a slim top bar (`.home-bar`: small logo,
-  info icon to `/about/methodology/`); desktop has no bar (the sidebar carries the logo; the old big "MeatLookup" title
-  row is gone). `section.hero#lookup` is full bleed (phones `margin-inline: calc(50% - 50vw)`; from 900px
-  `width: calc(100vw - var(--side-w))` with a matching negative left margin; `body.home { overflow-x: clip }` hides a
-  scrollbar-width overshoot), `min-height` 60vh phones / 70vh from 900px, background `heroImg()` (art.mjs:
-  `/img/hero-field-800|1200|1600.webp`, the owner's field watercolour (1600x686), eager,
-  `fetchpriority="high"`, `object-fit: cover`, `object-position` 22% 0 phones / 50% 0 desktop so the sky stays
-  behind the text and the barn shows below it). On top, centred: H1 "Who made your meat?", the subline, the one EST
-  search (`#home-q`, white rounded field with Look up inside, soft shadow; `label.js` focuses it) and "Independent
-  site. Not affiliated with USDA or FSIS." (the layout's top `.disclaimer` is hidden on home, the hero carries it).
-  Readability is a white radial glow (`.hero-in::before`, white 0.9 to clear, no dark overlay). Measured on rendered
-  pixels (text made transparent, worst pixel under each text line) 2026-12-23: H1 13.5 to 15.3, subline 15.2 to
-  15.3, independence line 5.15 (390x844) to 9.1; at 320, 390, 768, 1440. Recheck after changing the picture, the
-  glow or the text size. `<title>`, description and JSON-LD did not change with the hero. The numbers section
-  follows with `margin-top: -75px` so the tiles overlap the picture by about 40px, its header a white pill on the
-  picture; tiles have a soft shadow. CLS 0 at 320, 390, 768 and 1440 (cold load, PerformanceObserver).
+- **Home hero** (`home-hero.css`): phones get a slim top bar (`.home-bar`: small logo, info icon to
+  `/about/methodology/`); desktop has no bar (the sidebar carries the logo). `section.hero#lookup` is full bleed
+  (phones `margin-inline: calc(50% - 50vw)`; from 900px `width: calc(100vw - var(--side-w))` with a matching negative
+  left margin; `body.home { overflow-x: clip }`), background `heroImg()` (the owner's field watercolour, eager,
+  `fetchpriority="high"`, `object-fit: cover`, `object-position` 22% 0 phones / 50% 0 desktop). Inside `.ht-row`:
+  `.hero-in` (H1 "Who made my meat?", the intro line, the one EST search `#home-q` with Look up inside, and
+  `.ht-meta`, a near-opaque paper pill with "Works with any format: EST. 1234 · P-1234 · 01632 G · m17798 · 1234A"
+  and "Independent site. Not affiliated with USDA or FSIS."; the layout's top `.disclaimer` is hidden on home) and
+  `.ht-card` "Where's the number?" (the `.mini-label` package drawing with an "EST. 1234" tag, no round mark; text
+  and a "What the letters mean" link to `/help/est-prefixes/`). Desktop: text left, card right (grid 1.35fr / 1fr,
+  label hidden 900 to 1199px), 120px of field below; phones: the card under the search. A white radial glow sits
+  behind the text (no dark overlay); the hero keeps light tokens in dark mode (ds.css).
 - **Animal cards** (`animals.mjs`, `.ha-*`): beef, pork, chicken, turkey, eggs, lamb, goat, duck & goose, bison,
   catfish; each the 320x240 `<file>-card.webp` (lazy, width/height set), name and plant count. Groups count like the
   meatmap rows (slaughter or process the group: 3,073 / 3,050 / 2,109 / 518 / 1,172 / 703 / 99 / 123 on 2026-12-23)
