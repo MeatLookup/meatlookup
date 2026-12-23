@@ -8,7 +8,7 @@ import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody } from './lib/page-facility.mjs';
 import { animalListPage } from './lib/page-list.mjs';
-import { thumbImg, farmBanner, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
+import { thumbImg, farmBanner, stateBanner, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
 import { nearbyMap } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { companyPages } from './lib/page-company.mjs';
@@ -367,7 +367,7 @@ for (const st of statesWithFacilities) {
     jsonld: [itemList(`USDA-inspected facilities in ${name}`, list)],
     scripts: ['filters.js', 'nearme.js'],
     bodyClass: 'state-page',
-    body: `${farmBanner()}<div class="pg-head"><h1>${esc(name)}</h1><p class="pg-sub">${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}</p></div>
+    body: `${stateBanner(slug, name)}<div class="pg-head"><h1>${esc(name)}</h1><p class="pg-sub">${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}</p></div>
 <div class="tiles">
   <div class="tile"><b>${counts.verySmall}</b><span>very small plants</span></div>
   <div class="tile"><b>${counts.meatSlaughter}</b><span>slaughter livestock</span></div>

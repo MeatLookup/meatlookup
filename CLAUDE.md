@@ -662,7 +662,7 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `<name>-480/960/1344.webp` (cattle, pigs, sheep, goats, bison, chickens, turkeys, geese) | 5:2 strip cropped on the animals, q72; 1344 is 61 to 115 KB | Top banner of every state + animal list page (`animalBanner(slug)`, first in `.pp-list`; eager, `fetchpriority="high"`) |
 | `<name>-thumb.webp` (all ten, also hen-eggs and catfish) | 96x96 square, 2 to 3 KB, shown at 30px | State page "Find a processor by animal" rows (`animalIco`), home meatmap "Most plants by animal" rows, facility page "Animals" rows in place of the dot (egg products use hen-eggs, about 89 plants; "Catfish (Siluriformes)" uses catfish, about 98) |
 | `<name>-card.webp` (all ten) | 320x240 (4:3) crop on the animals, q76, 14 to 18 KB | Home animal cards (`cardImg()`, lazy, alt "Watercolor painting of ...") |
-| `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and every state page (`farmBanner()`, eager, high priority) |
+| `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and of every state page without its own painting (`farmBanner()`, eager, high priority) |
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
 | `../hero-field-1200/1680.webp` (in `static/img/`) | the whole 1680x720 field watercolour (source `field.png`), q80, 135 / 223 KB | Home hero (`heroImg()`) |
 
@@ -673,6 +673,20 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
   all lazy; help pages through a `"scene"` key in their front matter, eager: find-est-number (butcher),
   book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). They are
   illustrations: never caption one as a real place, plant or business (the chalkboard and poster text is made-up).
+
+**Per-state banners (2026-12-23).** The owner painted one watercolour per state (sources 1344x896 PNG, outside the
+repo; done so far: Alabama to Georgia alphabetically, 10 states; `alaska-cabin.png` is a spare Alaska view, unused).
+`python3 -I scripts/state-images.py <src-dir> static/img/states` trims 16 px of paper border on every side and cuts a
+3:1 strip around a centre y per state (the `STATES` map in the script), writing `<slug>-800.webp` and
+`<slug>-1280.webp` (q74, 36 to 118 KB; no 1600 since the sources are 1344 wide). The centre y keeps painted words and
+signatures (Arkansas, California, Delaware names; Colorado, Connecticut, Georgia signatures, all below y 820) out of
+every size; check each output by eye after changing one. `stateBanner(slug, name)` in `scripts/lib/art.mjs` uses the
+painting when both files exist at build time, else `farmBanner()`; the figure keeps the `art-farm` box (3:1 phones,
+4:1 from 900px, cover), width/height 1280x427, eager, high priority. Alt text is in `STATE_ALT` (scene only, no
+claims). `/state/` and the state animal pages are unchanged (farm land and animal banners). **Add a state:** put its
+PNG in the source folder, add `'<slug>': <centre y>` to `STATES`, run the script, look at both sizes, add a
+`STATE_ALT` line, rebuild.
+
 - Code: `scripts/lib/art.mjs` (`ANIMAL_ART` maps group slug to file, alt and desktop `object-position`; `thumbImg`,
   `speciesArtKey`, `animalBanner`, `farmBanner`, `heroImg`, `cardImg`, `pastureImg`, `ANIMAL_TEX`). CSS: the "Owner's paintings"
   and "Animal page textures" blocks at the end of `static/css/pages.css`. Boxes have a fixed `aspect-ratio` (animal
