@@ -572,7 +572,7 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
 page('/search/', {
   title: 'EST Number Lookup', description: 'Look up a USDA establishment (EST) number from a meat, poultry or egg product package.',
   crumbs: [{ name: 'Search', url: '/search/' }], noindex: true,
-  body: `${sceneBanner('desk', true)}<h1>EST number lookup</h1>
+  body: `<h1>EST number lookup</h1>
 <form id="search-page" class="big-search" action="/search/" method="get" data-est-search data-results="search-results"><label class="sr-only" for="q">EST number</label><input id="q" name="q" placeholder="EST. 1234, P-1234, G1632" autofocus><button>Look up</button></form>
 <div id="search-results" class="results" aria-live="polite"></div>
 <noscript><p>Search needs JavaScript. You can browse <a href="/state/">facilities by state</a> instead.</p></noscript>`,
@@ -595,7 +595,7 @@ page('/saved/', {
   title: 'Saved facilities', description: 'Facilities you saved on this device.', noindex: true, inSitemap: false,
   crumbs: [{ name: 'Saved', url: '/saved/' }],
   scripts: ['saved.js'],
-  body: `${sceneBanner('porch', true)}<div class="pg-head"><h1>Saved</h1><p class="pg-sub">Facilities you saved stay on this device. Nothing is sent anywhere.</p></div>
+  body: `<div class="pg-head"><h1>Saved</h1><p class="pg-sub">Facilities you saved stay on this device. Nothing is sent anywhere.</p></div>
 <div id="saved-list" class="group" hidden></div>
 <div id="saved-empty" class="group group-pad">${pastureImg()}<p class="saved-empty">No saved facilities yet. Tap the bookmark on a facility page to keep it here.</p></div>
 <noscript><p class="group-foot">Saving needs JavaScript.</p></noscript>`,
