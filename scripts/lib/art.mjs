@@ -22,11 +22,16 @@ const THUMB_ONLY = { eggs: 'hen-eggs', catfish: 'catfish' };
 
 const thumbFile = (key) => ANIMAL_ART[key]?.file ?? THUMB_ONLY[key] ?? null;
 
-// Small square picture for a row; null when there is no painting (callers keep their letter square or dot).
+// 48px rounded tile for an animal row (12px radius, .ath): the home card crop (4:3, covered to a square), 128x96 for
+// 1x/2x screens and the 320x240 card for 3x. Decorative: every row names the animal in its text. null when there
+// is no painting (callers draw animalTile instead).
 export function thumbImg(key, cls = 'row-ico ath') {
   const f = thumbFile(key);
-  return f ? `<img class="${cls}" src="${DIR}/${f}-thumb.webp" width="30" height="30" alt="" loading="lazy" decoding="async">` : null;
+  return f ? `<img class="${cls}" src="${DIR}/${f}-card-128.webp" srcset="${DIR}/${f}-card-128.webp 128w, ${DIR}/${f}-card.webp 320w" sizes="64px" width="48" height="48" alt="" loading="lazy" decoding="async">` : null;
 }
+
+// Same tile for an animal with no painting (rabbit): its first letter on a colour.
+export const animalTile = (color, letter) => `<span class="row-ico ath ath-l" style="background:${color}" aria-hidden="true">${esc(letter)}</span>`;
 
 // Facility species rows: the group slug, or the two non-group species that have a painting.
 export function speciesArtKey(group, label = '') {

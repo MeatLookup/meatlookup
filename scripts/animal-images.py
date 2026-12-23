@@ -2,6 +2,7 @@
 #   <name>-<w>.webp     animal banner, a 5:2 strip cropped on the animals, widths 480/960/1344
 #   <name>-thumb.webp   96x96 square crop on the animals (every painting)
 #   <name>-card.webp    320x240 (4:3) crop on the animals for the home animal cards (every painting)
+#   <name>-card-128.webp  the same crop at 128x96, the 1x/2x source of the 48px animal row tiles
 #   farmland-<w>.webp   4:1 landscape strip, widths 800/1600
 #   pasture-<w>.webp    2:1 strip of the portrait pasture (sky and grass), widths 480/800
 #   ../hero-field-<w>.webp  home hero, the whole 1680x720 field watercolour, widths 1200/1680 (no upscaling)
@@ -36,7 +37,9 @@ for name, (by, cx, cy, s) in ART.items():
     save(im.crop((x0, y0, x0 + s, y0 + s)), 96, os.path.join(OUT, f'{name}-thumb.webp'), 80)
     ch = s; cw = min(W, round(ch * 4 / 3)); ch = round(cw * 3 / 4)
     x0 = min(max(cx - cw // 2, 0), W - cw); y0 = min(max(cy - ch // 2, 0), H - ch)
-    save(im.crop((x0, y0, x0 + cw, y0 + ch)), 320, os.path.join(OUT, f'{name}-card.webp'), 76)
+    card = im.crop((x0, y0, x0 + cw, y0 + ch))
+    save(card, 320, os.path.join(OUT, f'{name}-card.webp'), 76)
+    save(card, 128, os.path.join(OUT, f'{name}-card-128.webp'), 78)
 farm = Image.open(os.path.join(SRC, 'farmland.png')).convert('RGB')
 st = strip(farm, 4, 560)
 for w in (800, 1600):

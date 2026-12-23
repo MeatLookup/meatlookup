@@ -8,7 +8,7 @@ import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody } from './lib/page-facility.mjs';
 import { animalListPage } from './lib/page-list.mjs';
-import { thumbImg, farmBanner, stateBanner, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
+import { thumbImg, animalTile, farmBanner, stateBanner, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
 import { nearbyMap } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { companyPages } from './lib/page-company.mjs';
@@ -212,7 +212,7 @@ function rowHtml({ url, title, sub = '', val = null, ico = '', dot = '', externa
 }
 // Animal row picture: the owner's painting (decorative, alt=""), else a coloured letter square (rabbit).
 const ANIMAL_COLORS = { beef: '#a63d26', pork: '#a8435a', lamb: '#5f5f66', goat: '#74502f', bison: '#5a4838', chicken: '#7d5c00', turkey: '#9a4a10', duck: '#28627b', rabbit: '#65558a' };
-const animalIco = (slug) => thumbImg(slug) ?? `<span class="row-ico" style="background:${ANIMAL_COLORS[slug] ?? '#5f5f66'}" aria-hidden="true">${esc((groupBySlug[slug]?.label ?? slug).charAt(0))}</span>`;
+const animalIco = (slug) => thumbImg(slug) ?? animalTile(ANIMAL_COLORS[slug] ?? '#5f5f66', (groupBySlug[slug]?.label ?? slug).charAt(0));
 const fmtShort = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 // "Recent" for new grants and closures: 90 days back from the data date.
 const RECENT_SINCE = new Date(new Date(`${meta.dataDate}T12:00:00Z`).getTime() - 90 * 864e5).toISOString().slice(0, 10);
