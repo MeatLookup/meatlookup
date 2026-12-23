@@ -59,7 +59,7 @@ function rowHtml(f, i, { animal, groupLabel, allGroups, extra }) {
 // Aside: booking notice (phones: above the list), export and print, optional extra groups, nearby states.
 function asideHtml({ nearby, extraHtml = '' }) {
   return `<div class="lst-aside">
-<div class="notice lst-notice">${icon('info')}<p>USDA lists who is inspected, not who has openings or what they charge. <strong>Call ahead</strong> to check availability and prices; many small plants book months out. <a href="/help/book-a-usda-processor/">Booking checklist</a></p></div>
+<div class="notice lst-notice">${icon('info')}<p>USDA lists who is inspected, not who has openings or what they charge. <strong>Call to check availability and prices</strong>; many small plants book months out. <a href="/help/book-a-usda-processor/">Booking checklist</a></p></div>
 <div class="lst-more">
 <div class="group lst-acts no-print"><button type="button" class="row" id="export-csv" hidden>${icon('download')}<span class="row-main"><span class="row-title">Export this list as CSV</span></span></button><button type="button" class="row" id="print-list" hidden>${PRINT_ICO}<span class="row-main"><span class="row-title">Print-friendly list</span></span></button></div>
 ${extraHtml}

@@ -199,7 +199,7 @@ functions), and run `npm test` after any change.
 | Alias number | `/est/<alias>/` | Tiny page: canonical to the primary, `noindex, follow`, meta refresh. Not in the sitemap. |
 | Inactive facility | `/est/<number>/` | Plants inactive in the past 3 years, "No longer active" callout, warning that numbers can be reused. |
 | States index | `/state/` | |
-| State | `/state/<state-slug>/` | Counts, links to sub-pages, full filterable table, ItemList. |
+| State | `/state/<state-slug>/` | Counts, links to sub-pages, full filterable list (see "State and list page layout"), ItemList. |
 | State + animal | `/state/<state>/<animal>/` | Animals from `aliases.json` groups: beef, pork, lamb, goat, bison, chicken, turkey, duck, rabbit. Smallest first. |
 | Custom exempt | `/state/<state>/custom/` | |
 | Religious exemptions | `/state/<state>/religious-exemption/`, `halal-exemption/`, `kosher-exemption/` | Each only when that state has some. The blueprint had only halal/kosher pages. |
@@ -228,16 +228,16 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
 | File | Job |
 |---|---|
 | `scripts/lib/page-facility.mjs` | Facility body + sidebar (`facilityPage(f, ctx)` returns `{ body, side }`); exports `SIZE_CHIP`, `estSeal()` |
-| `scripts/lib/page-list.mjs` | State + animal list body (`animalListPage`) |
+| `scripts/lib/page-list.mjs` | State page list, state + animal list and special list blocks (see "State and list page layout") |
 | `scripts/lib/nearby.mjs` | Nearest 3 active plants by FSIS coordinates (build time, 1-degree grid, within 150 mi), for the facility sidebar |
 | `static/js/facility.js` | Share (share sheet, else copy link) and Save (`localStorage.ml_saved` = `[{k, n, c, u}]`, newest first, read by `/saved/`) |
-| `static/js/list.js` | All / Slaughter / Processing only, pills (Nearest first, Very small only, Custom-exempt, Religious exemption), "Showing N of M", distance column, Export CSV of the rows shown (made on the device) |
+| `static/js/list.js` | All / Slaughter / Processing only, pills (Use my location then Nearest first, Very small only, Custom-exempt, Halal / kosher exemption), "Showing N of M", distance column, Export CSV of the rows shown (made on the device), Print |
 
 - **List page** (`/state/<state>/<animal>/`): one `<table class="plist">`, a real table from 900px and card rows on
   phones (the name link's `::after` covers the row). Rows stay in the HTML; filters only hide. "Processing only" means
   processes this animal and does not slaughter it. Pills appear only when they would change the list. Distance shows
-  only after "Nearest first" and a location; the location never leaves the device. Desktop sidebar: "<State> · by
-  animal" (counts, current one `.on`) and "Special cases". Five tiles are this animal's numbers, not the state's.
+  only after "Use my location" and a location; the location never leaves the device. Desktop sidebar: "<State> · by
+  animal" (counts, current one `.on`) and "Special cases". The four number cards are this animal's numbers, not the state's.
   The notice keeps the hard-rule sentence "Call to check availability and prices". No Map button: the site has no map.
 - **Facility page** (`/est/<primary>/`): round badge with "EST." and the number only. **Never add "U.S. INSPECTED",
   "USDA" or any department wording to it**: that would imitate the USDA mark of inspection (hard rule); the owner's
@@ -251,6 +251,51 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
   "No recalls matched". Never a stronger word.
 
 ---
+
+## State and list page layout (2026-12-23, branch lay-state)
+
+Owner mockups "State + beef list · wide" (desktop), "State · Alabama" and "Beef processors · Alabama" (phones).
+Applies to the state page (`/state/<slug>/`), every state + animal list and the special lists (custom,
+religious-exemption, halal-exemption, kosher-exemption, largest). Code: the state loop in `scripts/build-site.mjs`,
+`scripts/lib/page-list.mjs` (`animalHero`, `heroCards`, `tileRow`, `listBlock`, `animalListPage`),
+`static/js/list.js`, and `static/css/lay-state.css`, linked only on these pages (`page({ head: LAY_HEAD })`, its own
+`?v=` hash; `body.lay-st`). Shared ds.css, site.css and pages.css were not edited; lay-state.css overrides a few
+pages.css `table.plist` rules (column widths, the hidden phone count line) under `.lay-st`.
+
+- **Hero (paintings kept):** state page and special lists use `stateHero` (state painting, title on it); animal lists
+  use `animalHero` (the animal painting in the same `.ph.ph-state` box, H1 "Beef" big plus "processors in Alabama"
+  smaller, so the H1 still says the whole thing). Four number cards (`.ph-tiles`): overlap the hero bottom on phones
+  and up to 1199px; from 1200px they sit on the painting's lower right and the hero text keeps clear of them
+  (`padding-right`). State page cards are the state's; list cards are that list's own (very small, slaughter, process
+  only, custom-exempt). The animal page textures (`body.tex-<slug>`) stay.
+- **Tile row** (`nav.st-tiles`, desktop only): each animal (count, label, the 26px painting thumbnail), then
+  Custom-exempt, Religious exempt., Largest by volume (count = plants on that list, up to 100). The current list is
+  filled with `--accent` / `--on-accent`. Phones keep the state page rows with 48px painting thumbnails, special cases
+  and recent changes (`.state-grid.mob-only`).
+- **List block** (`listBlock`): heading "Beef · 28 plants" (visually hidden on phones for lists whose hero already says
+  it), segmented All / Slaughter / Processing only (only when both kinds exist), pills "Use my location" (becomes
+  "Nearest first" after the browser gives a position; only when some row has coordinates), "Very small only",
+  "Custom-exempt", "Halal / kosher exemption" (rows whose religious exemption is halal or kosher; each pill only
+  when it changes the list). Table columns: Facility + EST (mono), City · County (plus the animals on lists that are
+  not one animal's), Size chip, Work chips (Slaughter, Processing, Custom-exempt, plus "<Halal|Kosher|Religious>
+  exemption" on religious lists and "Slaughter band n of 5" on largest), Phone (`tel:`), and a Distance cell that
+  list.js adds only after a location. Phones: cards (name, EST right, City · County County, chips, CSS chevron; the
+  name link covers the card). Rows carry only `data-i`, `data-size` (v|o), `data-work` (s, p), `data-custom`,
+  `data-rel`, `data-lat/lon`; the CSV is read from the cells.
+- **Aside** (right column from 1200px; on phones the notice sits above the list and the rest after it): the yellow
+  notice ("USDA lists who is inspected, not who has openings or what they charge. Call to check availability
+  and prices; many small plants book months out." + Booking checklist link; the hard-rule sentence wins over the
+  mockup's "Call ahead"), "Export this list as CSV" (rows shown,
+  made on the device) and "Print-friendly list" (`window.print()`; print CSS prints only the rows shown, no tools,
+  tiles or aside), recent changes (state page, desktop), "Nearby states": the 4 states (within 600 mi) whose plants'
+  average coordinates are closest, with their real plant counts.
+- **Left out:** the map (the repo has no map component with plant coordinates; `usmap.mjs` is a state tile map), the
+  mockup's example rows, phone numbers, "Distance from Fort Payne" and "Twin Oaks" changes (placeholders).
+- **Measured 2026-12-23** (headless Chrome, text made transparent, 5th percentile of the pixels under each text box):
+  light 4.71 or better (phone back link on the beef texture), dark 4.93 or better; hero text 5.80 or better. CLS 0
+  (Texas 1440: 0.002), no horizontal overflow at 320, 390, 1440. Sizes raw / gzip, before -> after: Alabama beef
+  44,800 / 7,265 -> 37,796 / 6,981; Alabama 72,854 / 12,674 -> 97,214 / 14,136; Texas 247,871 / 36,994 -> 327,343 /
+  39,956; California (largest) 338,092 / 48,167 -> 441,539 / 51,747 (state pages now carry the card list markup).
 
 ## New plants, recall links, ZIP fix (2026-12-23, branch home-fixes)
 
@@ -496,7 +541,7 @@ all states (top 6 plus All on phones, a 4-column grid on desktop), a visible FAQ
 JSON-LD (keep them identical), and Browse rows on phones. Desktop sidebar: Top states and About. State (`/state/<slug>/`): back "States", "Change" to `/state/`, tiles, animals with coloured letter
 squares (`ANIMAL_COLORS`), special cases (custom, religious, halal, kosher, largest), recent changes in the state
 (new grants and plants gone inactive in the 90 days before the data date, `RECENT_SINCE`), then every facility in
-`facilityTable`. States index (`/state/`) is one grouped list. `/changes/` lists new grants of inspection
+the `listBlock` table (see "State and list page layout"). States index (`/state/`) is one grouped list. `/changes/` lists new grants of inspection
 (`#new-grants`) and plants gone inactive (`#inactive`) in those 90 days, then the weekly diffs. `/saved/` (noindex,
 not in the sitemap) is filled by `static/js/saved.js` from `localStorage.ml_saved` = `[{k, n, c, u}]` newest first,
 written by the facility page bookmark; it stays on the device.
