@@ -11,6 +11,7 @@
 # out of Downloads):
 #     MPI_Directory_by_Establishment_Number.csv (or _by_Establishment_Name.csv)
 #     Dataset_Establishment_Demographic_Data.csv
+#     MPI_Inactive_Directory_by_Establishment_Number.csv (optional: plants closed in the past 3 years)
 #     recalls.json (optional: open the recall API link in a browser, save the page as recalls.json)
 #
 # Then: build-data + all safety checks locally (nothing is pushed if a check fails), commit data/manual/,
@@ -64,13 +65,18 @@ else
   dir_csv=$(newest "$src" "MPI_Directory_by_Establishment_*.csv")
   sup_csv=$(newest "$src" "Dataset_Establishment_Demographic_Data*.csv")
   rec_json=$(newest "$src" "recalls*.json")
-  if [ -f "$MANUAL/supplement.csv" ] && cmp -s "$sup_csv" "$MANUAL/supplement.csv" && cmp -s "$dir_csv" "$MANUAL/mpi.csv"; then
+  ina_csv=$(newest "$src" "MPI_Inactive_Directory*.csv")
+  new_extra=""   # a new inactive list or recall file is worth an update even if the two main CSVs are unchanged
+  [ -n "$ina_csv" ] && ! cmp -s "$ina_csv" "$MANUAL/inactive.csv" && new_extra=1
+  [ -n "$rec_json" ] && ! cmp -s "$rec_json" "$MANUAL/recalls.json" && new_extra=1
+  if [ -z "$new_extra" ] && [ -f "$MANUAL/supplement.csv" ] && cmp -s "$sup_csv" "$MANUAL/supplement.csv" && cmp -s "$dir_csv" "$MANUAL/mpi.csv"; then
     [ "$src" = "$INBOX" ] && clear_inbox
     remind "Files in $src are the same as the last ones pushed."
   fi
   log "Using $(basename "$dir_csv") + $(basename "$sup_csv")${rec_json:+ + $(basename "$rec_json")} from $src"
   cp "$dir_csv" "$MANUAL/mpi.csv.new" && cp "$sup_csv" "$MANUAL/supplement.csv.new"
   [ -n "$rec_json" ] && cp "$rec_json" "$MANUAL/recalls.json.new"
+  [ -n "$ina_csv" ] && cp "$ina_csv" "$MANUAL/inactive.csv.new"
   source_used="browser files"
 fi
 
@@ -78,6 +84,7 @@ fi
 TMP=$(mktemp -d)
 cp "$MANUAL/mpi.csv.new" "$TMP/mpi.csv" && cp "$MANUAL/supplement.csv.new" "$TMP/supplement.csv"
 [ -f "$MANUAL/recalls.json.new" ] && cp "$MANUAL/recalls.json.new" "$TMP/recalls.json"
+[ -f "$MANUAL/inactive.csv.new" ] && cp "$MANUAL/inactive.csv.new" "$TMP/inactive.csv"
 if ! { node scripts/build-data.mjs --raw "$TMP" && node scripts/check.mjs; }; then
   log "Safety checks FAILED. Nothing pushed; the site keeps last week's data."
   rm -f "$MANUAL"/*.new; rm -rf "$TMP"
@@ -87,9 +94,10 @@ fi
 rm -rf "$TMP"
 
 # Replace last week's files (only the newest set is kept; git history has the old ones).
-rm -f "$MANUAL"/*.csv
+rm -f "$MANUAL/mpi.csv" "$MANUAL/supplement.csv"   # inactive.csv stays until a newer one arrives
 mv "$MANUAL/mpi.csv.new" "$MANUAL/mpi.csv"
 mv "$MANUAL/supplement.csv.new" "$MANUAL/supplement.csv"
+[ -f "$MANUAL/inactive.csv.new" ] && mv "$MANUAL/inactive.csv.new" "$MANUAL/inactive.csv"
 if [ -f "$MANUAL/recalls.json.new" ]; then
   mv "$MANUAL/recalls.json.new" "$MANUAL/recalls.json"
 else

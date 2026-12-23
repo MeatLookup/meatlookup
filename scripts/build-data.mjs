@@ -34,20 +34,24 @@ const lastWeek = readJSON(p('data', 'state', 'last-week.json'), null);
 // the supplement has species slaughter/processing columns, the directory doesn't.
 function findInputs() {
   if (!fs.existsSync(RAW_DIR)) fail(`${RAW_DIR} not found.`);
-  if (fs.existsSync(RAW('mpi.csv')) && fs.existsSync(RAW('supplement.csv'))) return { dirFile: RAW('mpi.csv'), supFile: RAW('supplement.csv') };
+  if (fs.existsSync(RAW('mpi.csv')) && fs.existsSync(RAW('supplement.csv'))) return { dirFile: RAW('mpi.csv'), supFile: RAW('supplement.csv'), inactiveFile: fs.existsSync(RAW('inactive.csv')) ? RAW('inactive.csv') : null };
   const csvs = fs.readdirSync(RAW_DIR).filter((n) => n.toLowerCase().endsWith('.csv')).map((n) => {
     const file = RAW(n);
     const headers = (parseCSV(readText(file).slice(0, 20000))[0] ?? []).map(normHeader);
     const isSup = headers.some((h) => /(^|_)slaughter(_|$)/.test(h) && !/volume|only|exempt/.test(h)) || headers.some((h) => /volume_category/.test(h));
-    const isDir = !isSup && headers.some((h) => FIELDS.est.includes(h)) && headers.includes('city');
-    return { n, file, isSup, isDir, mtime: fs.statSync(file).mtimeMs };
+    // The inactive directory has the same columns as the directory plus inactive_effective_date: never take it for the directory.
+    const isInactive = !isSup && headers.includes('inactive_effective_date');
+    const isDir = !isSup && !isInactive && headers.some((h) => FIELDS.est.includes(h)) && headers.includes('city');
+    return { n, file, isSup, isDir, isInactive, mtime: fs.statSync(file).mtimeMs };
   });
   const newest = (arr) => arr.sort((a, b) => b.mtime - a.mtime)[0];
   const d = newest(csvs.filter((c) => c.isDir)), s2 = newest(csvs.filter((c) => c.isSup));
-  if (!d || !s2) fail(`Need both FSIS CSVs in ${RAW_DIR}: the MPI Directory (by establishment number) and the Establishment Demographic Data.\n  Found: ${csvs.map((c) => `${c.n} (${c.isSup ? 'supplement' : c.isDir ? 'directory' : 'unrecognized'})`).join(', ') || 'no CSV files'}`);
+  if (!d || !s2) fail(`Need both FSIS CSVs in ${RAW_DIR}: the MPI Directory (by establishment number) and the Establishment Demographic Data.\n  Found: ${csvs.map((c) => `${c.n} (${c.isSup ? 'supplement' : c.isDir ? 'directory' : c.isInactive ? 'inactive directory' : 'unrecognized'})`).join(', ') || 'no CSV files'}`);
   for (const [kind, list] of [['directory', csvs.filter((c) => c.isDir)], ['supplement', csvs.filter((c) => c.isSup)]]) if (list.length > 1) console.warn(`⚠ several ${kind} CSVs in ${RAW_DIR}; using the newest: ${newest(list).n}`);
   console.log(`  using ${d.n} (directory) + ${s2.n} (supplement)`);
-  return { dirFile: d.file, supFile: s2.file };
+  const ina = newest(csvs.filter((c) => c.isInactive));
+  if (ina) console.log(`  using ${ina.n} (inactive directory)`);
+  return { dirFile: d.file, supFile: s2.file, inactiveFile: ina?.file ?? null };
 }
 
 // ---------- column detection ----------
@@ -79,7 +83,7 @@ function detect(headers) {
   return cols;
 }
 
-const { dirFile, supFile } = findInputs();
+const { dirFile, supFile, inactiveFile } = findInputs();
 const dir = readCSV(dirFile);
 const sup = readCSV(supFile);
 const D = detect(dir.headers);
@@ -298,14 +302,51 @@ for (const f of facilities) {
   out.push(fac);
 }
 
+// ---------- inactive establishments (optional file) ----------
+// FSIS lists plants that went inactive in the past 3 years. Numbers can be reused, so a number an active
+// plant holds always belongs to the active plant; an inactive record keeps only its unclaimed numbers.
+const inactive = [];
+let inactiveRows = 0;
+if (inactiveFile) {
+  const inc = readCSV(inactiveFile);
+  inactiveRows = inc.records.length;
+  const I = detect(inc.headers);
+  const dateCol = inc.headers.find((h) => h === 'inactive_effective_date');
+  const grantCol = inc.headers.find((h) => /grant_date/.test(h));
+  const activeNums = new Set(out.flatMap((f) => f.numbers));
+  const taken = new Set();
+  const rows = inc.records.map((r) => ({ r, date: isoDate(r[dateCol]) })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  for (const { r, date } of rows) {
+    const all = sortEstKeys(parseEstList(I.est ? r[I.est] : ''));
+    if (all.some((n) => removeSet.has(n))) continue;
+    const numbers = all.filter((n) => !activeNums.has(n) && !taken.has(n));
+    if (!numbers.length) continue;
+    numbers.forEach((n) => taken.add(n));
+    const st = stateCode(r[I.state]);
+    inactive.push({
+      key: numbers[0].toLowerCase(), url: `/est/${numbers[0].toLowerCase()}/`, primary: numbers[0], numbers, inactive: true,
+      reusedNumbers: all.filter((n) => activeNums.has(n)),
+      inactiveDate: date, grantDate: isoDate(grantCol ? r[grantCol] : ''),
+      company: titleIfShouting(String(r[I.company] ?? '').replace(/^\([^)]{1,60}\)\s*-\s*/, '')),
+      dbas: splitList(I.dbas ? r[I.dbas] : '').map(titleIfShouting),
+      city: titleIfShouting(r[I.city] ?? ''), state: st, stateName: st ? stateName(st) : null, stateSlug: st ? stateSlug(st) : null,
+      county: r[I.county] ? r[I.county].replace(/\s+county$/i, '') : null,
+      activities: [...new Set(splitList(I.activities ? r[I.activities] : '').map(plainActivity))],
+      ...sizeInfo(I.size ? r[I.size] : ''),
+      recalls: [],
+    });
+  }
+}
+
 // ---------- recalls ----------
 const numIndex = new Map();
+for (const f of inactive) for (const n of f.numbers) numIndex.set(n, f); // old recalls can name plants that have since closed
 for (const f of out) for (const n of f.numbers) numIndex.set(n, f);
 
 const STOP_WORDS = /\b(INC|INCORPORATED|LLC|L L C|CO|CORP|CORPORATION|COMPANY|LTD|LP|LLP|PLLC|THE|DBA|D B A|AND)\b/g;
 const normName = (s) => String(s ?? '').toUpperCase().replace(/&/g, ' AND ').replace(/[^A-Z0-9 ]+/g, ' ').replace(STOP_WORDS, ' ').replace(/\s+/g, ' ').trim();
 const nameIndex = new Map();
-for (const f of out) for (const n of [f.company, ...f.dbas]) {
+for (const f of [...out, ...inactive]) for (const n of [f.company, ...f.dbas]) {
   const k = normName(n);
   if (k.length < 4) continue;
   if (!nameIndex.has(k)) nameIndex.set(k, new Set());
@@ -379,7 +420,7 @@ if (recallsRaw) {
   console.warn(`⚠ No fresh recall feed. Reusing last week's ${recalls.length} recalls from data/state/recalls.json.`);
 }
 
-const facByKey = new Map(out.map((f) => [f.key, f]));
+const facByKey = new Map([...out, ...inactive].map((f) => [f.key, f]));
 for (const r of recalls) {
   for (const k of r.numberMatches) facByKey.get(k)?.recalls.push({ id: r.id, match: 'number' });
   for (const k of r.nameMatches) facByKey.get(k)?.recalls.push({ id: r.id, match: 'name' });
@@ -388,7 +429,8 @@ for (const r of recalls) {
 // ---------- trial filter ----------
 let final = out;
 if (TRIAL_STATE) final = out.filter((f) => f.state === TRIAL_STATE);
-const finalKeys = new Set(final.map((f) => f.key));
+const finalInactive = TRIAL_STATE ? inactive.filter((f) => f.state === TRIAL_STATE) : inactive;
+const finalKeys = new Set([...final, ...finalInactive].map((f) => f.key));
 const finalRecalls = TRIAL_STATE ? recalls.filter((r) => [...r.numberMatches, ...r.nameMatches].some((k) => finalKeys.has(k))) : recalls;
 
 // ---------- search index ----------
@@ -396,6 +438,10 @@ const estIndex = { n: {}, f: {} };
 for (const f of final) {
   for (const n of f.numbers) estIndex.n[n] = f.key;
   estIndex.f[f.key] = [f.company, f.city, f.state].join('|');
+}
+for (const f of finalInactive) {
+  for (const n of f.numbers) estIndex.n[n] = f.key;
+  estIndex.f[f.key] = [f.company, f.city, f.state, 'inactive'].join('|');
 }
 
 // ---------- weekly diff ----------
@@ -424,6 +470,8 @@ const meta = {
     removedBySuppress: removed,
     supplementJoined: TRIAL_STATE ? final.filter((f) => f.supplementJoined).length : joined,
     estNumbers: Object.keys(estIndex.n).length,
+    inactiveRows,
+    inactive: finalInactive.length,
     recalls: finalRecalls.length,
     recallsWithNumberMatch: finalRecalls.filter((r) => r.numberMatches.length).length,
     recallsWithNameMatchOnly: finalRecalls.filter((r) => !r.numberMatches.length && r.nameMatches.length).length,
@@ -441,6 +489,7 @@ const meta = {
 
 writeJSON(OUT('facilities.json'), final, false);
 writeJSON(OUT('recalls.json'), finalRecalls, false);
+writeJSON(OUT('inactive.json'), finalInactive, false);
 writeJSON(OUT('est-index.json'), estIndex, false);
 writeJSON(OUT('changes.json'), changes);
 writeJSON(OUT('meta.json'), meta);
@@ -453,6 +502,7 @@ console.log(`  supplement rows     ${c.supplementRows}`);
 console.log(`  facilities          ${c.facilities}${TRIAL_STATE ? ` of ${c.facilitiesAllStates} nationally` : ''}`);
 console.log(`  joined to suppl.    ${c.supplementJoined}`);
 console.log(`  EST numbers         ${c.estNumbers}`);
+console.log(`  inactive (3 yrs)    ${c.inactive}${inactiveFile ? ` of ${c.inactiveRows} rows (numbers now used by active plants stay with them)` : ' (no inactive file)'}`);
 console.log(`  street hidden       ${c.addressesHidden}`);
 console.log(`  with coordinates    ${c.withCoordinates}`);
 console.log(`  recalls             ${c.recalls}${recallsStale ? ' (STALE: reused)' : ''}; number-matched ${c.recallsWithNumberMatch}, name-only ${c.recallsWithNameMatchOnly}`);

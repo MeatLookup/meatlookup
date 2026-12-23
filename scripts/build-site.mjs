@@ -12,6 +12,7 @@ const DIST = p('dist');
 const meta = readJSON(p('data', 'out', 'meta.json'));
 const facilities = readJSON(p('data', 'out', 'facilities.json'));
 const recalls = readJSON(p('data', 'out', 'recalls.json'));
+const inactive = readJSON(p('data', 'out', 'inactive.json'), []);
 const estIndex = readJSON(p('data', 'out', 'est-index.json'));
 const changes = readJSON(p('data', 'out', 'changes.json'));
 const aliases = readJSON(p('data', 'aliases.json'));
@@ -94,7 +95,7 @@ function page(url, { title, description, body, crumbs = [], jsonld = [], scripts
 }
 
 // ---------- shared bits ----------
-const facByKey = new Map(facilities.map((f) => [f.key, f]));
+const facByKey = new Map([...facilities, ...inactive].map((f) => [f.key, f]));
 const recallById = new Map(recalls.map((r) => [r.id, r]));
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 const groupLabel = (slug) => groupBySlug[slug]?.label ?? slug;
@@ -117,7 +118,7 @@ function recallItem(r, { showFacilities = true } = {}) {
   const facLinks = (keys, label) => {
     const fs_ = keys.map((k) => facByKey.get(k)).filter(Boolean);
     if (!fs_.length) return '';
-    return `<div class="small">${label}: ${fs_.map((f) => `<a href="${f.url}">${esc(f.primary)} ${esc(f.company)}</a>`).join(', ')}</div>`;
+    return `<div class="small">${label}: ${fs_.map((f) => `<a href="${f.url}">${esc(f.primary)} ${esc(f.company)}</a>${f.inactive ? ' <span class="muted">(no longer active)</span>' : ''}`).join(', ')}</div>`;
   };
   return `<li>
   <div>${recallTags(r)} ${recallLink(r)}</div>
@@ -167,6 +168,11 @@ function itemList(name, list) {
   return { '@context': 'https://schema.org', '@type': 'ItemList', name, numberOfItems: list.length, itemListElement: list.slice(0, 100).map((f, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + f.url, name: f.company })) };
 }
 
+// Volume bands as defined in FSIS's MPI Supplement documentation.
+const SLAUGHTER_BANDS = { 1: 'fewer than 1,000 head', 2: '1,000 to 9,999 head', 3: '10,000 to 99,999 head', 4: '100,000 to 9,999,999 head', 5: '10 million head or more' };
+// FSIS also defines processing bands in pounds a month, but this week's data has far too many plants in the top band
+// for those ranges to hold, so processing is shown as a band number only.
+
 // ---------- facility pages ----------
 function facilityPage(f) {
   const phone = fmtPhone(f.phone);
@@ -203,11 +209,11 @@ ${f.dbas.length ? `<p>Also does business as: ${f.dbas.map(esc).join('; ')}</p>` 
       <dt>EST numbers</dt><dd>${f.numbers.map(esc).join(', ')}</dd>
       ${f.size ? `<dt>Size</dt><dd>${esc(f.size)}<span class="sub muted small"> (${esc(aliases.sizes[f.size.toLowerCase()]?.note ?? '')})</span></dd>` : ''}
       ${f.grantDate ? `<dt>Grant date</dt><dd>${fmtDate(f.grantDate)}</dd>` : ''}
-      ${f.volume.slaughter ? `<dt>Slaughter volume</dt><dd>Band ${f.volume.slaughter} of 5</dd>` : ''}
+      ${f.volume.slaughter ? `<dt>Slaughter volume</dt><dd>Band ${f.volume.slaughter} of 5 <span class="muted small">(${SLAUGHTER_BANDS[f.volume.slaughter]} in the past 360 days)</span></dd>` : ''}
       ${f.volume.processing ? `<dt>Processing volume</dt><dd>Band ${f.volume.processing} of 5</dd>` : ''}
       ${f.latestActive ? `<dt>Last active in FSIS data</dt><dd>${fmtDate(f.latestActive)}</dd>` : ''}
     </dl>
-    ${f.volume.slaughter || f.volume.processing ? '<p class="small muted">Volume bands run from 1 (smallest) to 5 (largest). They are categories, not exact amounts.</p>' : ''}
+    ${f.volume.slaughter || f.volume.processing ? '<p class="small muted">FSIS volume bands run from 1 (smallest) to 5 (largest). They are ranges, not exact amounts. Size is based on employees and sales, and doesn\'t track volume closely.</p>' : ''}
   </section>
 </div>
 
@@ -265,6 +271,39 @@ ${groupsHere.length && f.stateSlug ? `<h2>More ${esc(f.stateName)} processors</h
   }
 }
 for (const f of facilities) facilityPage(f);
+
+// ---------- inactive (closed in the past 3 years) ----------
+function inactivePage(f) {
+  const linked = f.recalls.map((x) => ({ ...x, r: recallById.get(x.id) })).filter((x) => x.r);
+  const body = `
+<p class="muted">Former USDA-inspected establishment</p>
+<h1>${esc(f.company)}</h1>
+<div class="est-badges">${f.numbers.map((n) => `<span class="est-badge">EST. ${esc(n)}</span>`).join('')}</div>
+<p class="callout"><strong>No longer active.</strong> FSIS lists this establishment as inactive${f.inactiveDate ? ` since ${fmtDate(f.inactiveDate)}` : ''}. A package with this number was made while the plant was still operating. FSIS can give a number to a different plant later, so check the date on your package.</p>
+<p class="lede">${esc(cityLine(f))}${f.county ? ` · ${esc(f.county)} County` : ''}</p>
+<dl class="kv">
+  <dt>EST numbers</dt><dd>${f.numbers.map(esc).join(', ')}</dd>
+  ${f.grantDate ? `<dt>First inspected</dt><dd>${fmtDate(f.grantDate)}</dd>` : ''}
+  ${f.inactiveDate ? `<dt>Inactive since</dt><dd>${fmtDate(f.inactiveDate)}</dd>` : ''}
+  ${f.size ? `<dt>Size</dt><dd>${esc(f.size)}</dd>` : ''}
+  ${f.activities.length ? `<dt>Activities when it closed</dt><dd>${f.activities.map(esc).join('; ')}</dd>` : ''}
+</dl>
+${f.reusedNumbers?.length ? `<p class="small muted">Its former number${f.reusedNumbers.length > 1 ? 's' : ''} ${f.reusedNumbers.map((n) => `<a href="/est/${n.toLowerCase()}/">${esc(n)}</a>`).join(', ')} now belong${f.reusedNumbers.length > 1 ? '' : 's'} to an active establishment.</p>` : ''}
+${linked.length ? `<h2>Recalls</h2><ul class="recall-list">${linked.map((x) => recallItem(x.r, { showFacilities: false })).join('')}</ul>${RECALL_NOTE}` : ''}
+${f.stateSlug ? `<p><a href="/state/${f.stateSlug}/">Active USDA facilities in ${esc(f.stateName)}</a> · <a href="/changes/">New and closed facilities</a></p>` : ''}`;
+  page(f.url, {
+    title: `EST. ${f.primary}: ${f.company}, ${cityLine(f)} (no longer active)`,
+    description: `${f.company} in ${cityLine(f)} held USDA establishment number${f.numbers.length > 1 ? 's' : ''} ${f.numbers.join(', ')}. FSIS lists it as inactive${f.inactiveDate ? ` since ${fmtDate(f.inactiveDate)}` : ''}.`,
+    body,
+    crumbs: f.stateSlug ? [{ name: 'States', url: '/state/' }, { name: f.stateName, url: `/state/${f.stateSlug}/` }, { name: `EST. ${f.primary}`, url: f.url }] : [{ name: `EST. ${f.primary}`, url: f.url }],
+  });
+  for (const n of f.numbers.slice(1)) {
+    const url = `/est/${n.toLowerCase()}/`;
+    writeFile(path.join(DIST, url, 'index.html'), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>EST. ${esc(n)}: ${esc(f.company)} | MeatLookup</title><link rel="canonical" href="${SITE}${f.url}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${f.url}"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><p>EST. ${esc(n)} belonged to <a href="${f.url}">${esc(f.company)} (EST. ${esc(f.primary)})</a>.</p></body></html>`);
+    pageCount++;
+  }
+}
+for (const f of inactive) inactivePage(f);
 
 // ---------- state pages ----------
 const stateIndexItems = [];
@@ -427,6 +466,11 @@ page('/changes/', {
   crumbs: [{ name: 'New & closed', url: '/changes/' }],
   body: `<h1>New and no-longer-listed facilities</h1>
 <p class="lede">Weekly differences in FSIS's directory over the past month. "No longer listed" can mean a plant closed, merged or changed numbers.</p>
+${(() => {
+  const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const closed = inactive.filter((f) => f.inactiveDate && f.inactiveDate >= since).sort((a, b) => b.inactiveDate.localeCompare(a.inactiveDate));
+  return closed.length ? `<h2>Gone inactive in the past 90 days (${closed.length})</h2><p class="small muted">From FSIS's inactive establishment list.</p><ul>${closed.map((f) => `<li><a href="${f.url}">${esc(f.company)}</a> <span class="muted">EST. ${esc(f.primary)} · ${esc(cityLine(f))} · inactive ${fmtDate(f.inactiveDate)}</span></li>`).join('')}</ul><h2>Weekly directory changes</h2>` : '';
+})()}
 ${recent.length ? recent.map((h) => `<h2>Week of ${fmtDate(h.date)}</h2>
 ${h.added.length ? `<h3>Added (${h.added.length})</h3><ul>${changeRows(h.added, true)}</ul>` : ''}
 ${h.removed.length ? `<h3>No longer listed (${h.removed.length})</h3><ul>${changeRows(h.removed, false)}</ul>` : ''}`).join('') : '<p>No changes recorded in the past month yet. This page fills in from the weekly updates.</p>'}`,

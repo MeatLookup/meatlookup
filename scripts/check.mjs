@@ -42,6 +42,10 @@ const seen = new Set(), dupes = [];
 for (const f of facilities) { if (seen.has(f.url)) dupes.push(f.url); seen.add(f.url); }
 const numSeen = new Map();
 for (const f of facilities) for (const n of f.numbers) { if (numSeen.has(n) && numSeen.get(n) !== f.key) dupes.push(`${n} on ${f.key} and ${numSeen.get(n)}`); numSeen.set(n, f.key); }
+for (const f of readJSON(p('data', 'out', 'inactive.json'), [])) {
+  if (seen.has(f.url)) dupes.push(`inactive ${f.url}`); seen.add(f.url);
+  for (const n of f.numbers) { if (numSeen.has(n)) dupes.push(`inactive ${n}`); numSeen.set(n, f.key); }
+}
 if (dupes.length) errors.push(`Duplicate URLs/numbers: ${dupes.slice(0, 10).join(', ')}`);
 for (const f of facilities) if (!f.company) { errors.push(`Facility ${f.primary} has no company name.`); break; }
 

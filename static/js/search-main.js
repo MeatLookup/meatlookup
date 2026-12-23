@@ -15,7 +15,7 @@
 
   function info(idx, key) {
     var parts = (idx.f[key] || '').split('|');
-    return { key: key, url: '/est/' + key + '/', company: parts[0], city: parts[1], state: parts[2] };
+    return { key: key, url: '/est/' + key + '/', company: parts[0], city: parts[1], state: parts[2], inactive: parts[3] === 'inactive' };
   }
 
   // Returns {go: url} or {list: [...]} or {none: message}
@@ -63,7 +63,7 @@
     if (res.none) { out.innerHTML = '<p class="msg">' + esc(res.none) + '</p>'; return; }
     var html = '<p>' + esc(res.title) + '</p><ul>';
     res.list.forEach(function (c) {
-      html += '<li><a href="' + c.fac.url + '"><strong>' + esc(c.est) + '</strong>: ' + esc(c.fac.company) + '</a> <span class="muted">' + esc(c.fac.city) + ', ' + esc(c.fac.state) + '</span></li>';
+      html += '<li><a href="' + c.fac.url + '"><strong>' + esc(c.est) + '</strong>: ' + esc(c.fac.company) + '</a> <span class="muted">' + esc(c.fac.city) + ', ' + esc(c.fac.state) + (c.fac.inactive ? ' · no longer active' : '') + '</span></li>';
     });
     out.innerHTML = html + '</ul>';
   }
