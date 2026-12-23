@@ -57,9 +57,18 @@ Break none of these. They protect visitors, small farms and the owner.
 - **"USDA data updated [date]" on every page.** It is in the layout footer, wrapped in `<!--stamp-->` comments so
   the sitemap hash ignores it. Exception: the tiny alias-number redirect pages (`/est/<alias>/`, noindex, meta
   refresh) are written without the layout and do not carry it.
-- **Credit line "Created and managed by Artivico Lab" (owner 2026-12-23).** Plain text, no link (no URL for it),
-  at the end of the footer fine print in `templates/layout.html` (`span.credit`, fine-print style), in the
+- **Credit line "Created and managed by Artivico Lab" (owner 2026-12-23).** Its own last line of the footer
+  (`p.ft-credit` in `templates/layout.html`, 14px semibold `--text` above a `--sep` rule, full width on desktop),
+  "Artivico Lab" linking to `https://artivicolab.com/?utm_source=meatlookup&utm_medium=referral&utm_campaign=footer`
+  (`rel="noopener"`, 44px target). Measured 2026-12-23 at 320, 390, 1440, light and dark: text 17.0:1 / 13.5:1,
+  link 6.05:1 / 7.09:1 on the solid footer card; above the phone tab bar when scrolled to the end. Also in the
   disclaimer's first item, and as `publisher` (Organization, name only) in the methodology Dataset JSON-LD.
+- **Never show the contact address, and never put it in the HTML, JSON-LD, sitemap or a JS string.** It is
+  assembled at click time in `static/js/mail.js` from reversed parts and opens the visitor's mail app
+  (subject "MeatLookup"; off the contact page the body carries the page URL). Any element with `data-mail` uses
+  it: the footer "Contact us" (falls back to `/about/contact/` without JS) and the contact page's "Email us"
+  button (a `<noscript>` line says email needs JavaScript). `build-data.mjs` strips emails FSIS types into the
+  street field (M2539B). Check: `grep -r "artivicolab@gmail" dist/ static/ scripts/ templates/` prints nothing.
 - **Test fixtures can never deploy.** See "Test data" below. Never add more fake facilities.
 - **FSIS blocks scripts; never route around it.** See next section.
 
@@ -134,7 +143,7 @@ scripts/
 templates/
   layout.html      the one page shell (head, header notice, footer stamp, scripts)
   help/*.html      help page bodies, JSON front matter in a leading <!--{...}--> comment
-  about/*.html     about page bodies, same format ({{contactEmail}} etc. filled from site.config.json)
+  about/*.html     about page bodies, same format ({{key}} filled from site.config.json)
 static/            copied to dist/ as is: css/ds.css (design system), css/site.css, img/, js/filters.js, nearme.js, report.js, saved.js
                    (static/js/search-main.js is NOT copied; it becomes dist/js/search.js)
 data/              see "Data files"
@@ -454,7 +463,7 @@ Action at fixtures.
 
 ## Config and secrets
 
-- `site.config.json`: `siteName`, `siteUrl`, `contactEmail` (contact@meatlookup.com), `fsis` URLs (directory
+- `site.config.json`: `siteName`, `siteUrl`, `fsis` URLs (directory
   page, recall API, recalls page, MPI search, MPI API), `userAgent` (honest, with contact), `maxFiles` (19000),
   `googleTagId` (`GTM-TJJ66G25` today; blank turns analytics off).
 - GitHub secret `INDEXNOW_KEY` (optional): the only secret the workflows read. **Set it only with
@@ -529,8 +538,8 @@ Run all of these on a real build (not fixtures) and read the output:
   only adds search, near-me, filters and the report buttons. Keep rows in the HTML (filters hide, never remove).
 - **Short files, one job per file** where practical. `build-data.mjs` (516 lines) and `build-site.mjs` (600
   lines) are the exceptions today; split them rather than grow them.
-- **Never show the contact email as visible text**: use a `mailto:` link labeled "Contact us" (`templates/about/contact.html`
-  does). The email also sits in the `userAgent` string in `site.config.json`, which is not visitor copy.
+- **Never show the contact email, not even in a `mailto:` href**: use a `data-mail` element (see `static/js/mail.js`).
+  The `userAgent` string in `site.config.json` carries contact@meatlookup.com for FSIS; it is not visitor copy.
 - Plain, honest wording; speak to the reader; no health claims.
 
 ---
