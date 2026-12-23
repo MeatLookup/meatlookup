@@ -316,7 +316,7 @@ sidebar: these pages pass no `side` (the tile row and the phone rows replace the
 - **Phone state page rows** (`.state-grid`): animal rows keep the 48px painting thumbnails (12px radius), counts
   note, Special cases, "Recent changes in <State>" only when the state has real changes in the past 90 days (the
   whole section, desktop aside included, is left out otherwise), "All new & closed" inside it.
-- **List block** (`listBlock`): optional `intro` (special lists), then heading "Beef · 28 plants" (hidden on phones
+- **List block** (`listBlock`; the table and list-page head were redone by "List pages v3" below): optional `intro` (special lists), then heading "Beef · 28 plants" (hidden on phones
   for lists), segmented All / Slaughter / Processing only (only when both kinds exist), pills "Use my location"
   (becomes "Nearest first"), "Very small only", "Custom-exempt", "Halal / kosher exemption" (each only when it
   changes the list; 38px on desktop, 44px on phones). Table columns: Facility + EST (mono), City · County (plus the
