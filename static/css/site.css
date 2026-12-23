@@ -170,3 +170,12 @@ table.list a[href^="tel:"] { white-space: nowrap; }
   .home-stack > .home-sec:first-child > .sec-h { margin-top: 26px; }
 }
 @media (min-width: 900px) and (max-width: 1199px) { .state-grid-all { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* v2 frame (no sidebar): painted page banners (.ph, pages.css) line their title up with the 1180px content column,
+   and a page that opens with one sits right under the top bar (no grey strip). */
+@media (min-width: 900px) {
+  .wrap .ph-text { padding-inline: max(32px, calc((100% - var(--frame-w)) / 2 + 32px)); }
+  body:not(.home) .wrap:has(> .ph:first-child, > .pg-nav-ph:first-child + .ph) { padding-top: 0; }
+  body:not(.home) .wrap:has(> .ph:first-child, > .pg-nav-ph:first-child + .ph) > .ph { margin-top: 0; }
+}
+@media (min-width: 900px) { #saved-empty .art-saved { aspect-ratio: 3 / 1; } }  /* wider column since v2: keep the empty state short */

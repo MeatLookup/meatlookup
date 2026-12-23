@@ -484,7 +484,7 @@ Run all of these on a real build (not fixtures) and read the output:
 
 iOS Settings look: light grey page, white rounded grouped lists with hairline separators and chevrons, small
 uppercase grey section headers, big bold page titles, a rust accent. Phones get a bottom tab bar; desktop (900px
-and wider) gets a fixed left sidebar instead. Plain HTML first: every list is links in the page, JS only adds search,
+and wider) gets a sticky top bar instead (v2 frame, see "Site frame v2" below; the left sidebar is gone). Plain HTML first: every list is links in the page, JS only adds search,
 filters, near-me, the finder labels and the Saved list.
 
 **Files.** `static/css/ds.css` = tokens and shared components (the contract; never page rules). `static/css/site.css`
@@ -546,36 +546,10 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
 - `.btn` (accent), `.btn.secondary`, `.btn.soft`; `.sfield` search field.
 - `.tabbar` (phones, `navHtml()` in `build-site.mjs`): Look up `/`, Processors `/state/` (also facility, changes and
   cell-cultured pages), Recalls `/recalls/`, Saved `/saved/`, then the theme song's Song tab (a button, see Theme song).
-- `.side` (desktop sidebar, `layout.html`): `.side-brand`, `.side-nav` (Look up a number, Processors by state,
-  Recalls, New & closed, Cell-cultured, Saved; `.on` = current), then the page's own sections from the
-  `{{{side}}}` slot: `page({ side })`, built with `sideSec(title, [{ name, url, n, on }])` (`.side-sec`,
-  `.side-h`, `.side-row`, `.side-n`, `.side-row.on`). Each state page passes `stateSide(cur)` (by animal, special
-  cases).
+- `.topbar` (desktop, `navHtml()` / `layout.html`): see "Site frame v2". `page({ side })` and `sideSec()` still exist
+  (callers pass them) but `layout.html` no longer draws them.
 - `.mob-only` / `.desk-only` (site.css) show a block only under / from 900px.
-- Footer (`.site-footer`, right after `</main>` so it spans the whole content column, right of the sidebar from
-  900px): the owner's sunset as a full-bleed background (lazy `<img class="footer-art">`, absolutely positioned,
-  `object-fit: cover`, `object-position: center bottom`, srcset 800/1600, `alt=""`) under a `rgba(0,0,0,.55)`
-  overlay (`.45` measured 3.36:1 under the links, so it was raised), and on it, in `.footer-in`: the
-  `<!--stamp-->` "USDA data updated" line, links (2 columns under 600px; Contact goes to
-  `/about/contact/`, labeled "Contact us"), the independence fine print and the analytics note, all white, links
-  underlined. Contrast on the real pixels (text made transparent, lightest pixel under each text box) 4.74:1 or
-  better at 390, 768 and 1440 (2026-12-23); re-measure after changing the image or the overlay.
-- Theme song (owner 2026-12-23: "add our theme song to the sticky footer"): the owner's "The Farmer's Call"
-  (whistle version, `static/audio/the-farmers-call.mp3`, 57 s, 1.1 MB), always in view: phones get a fifth "Song" tab
-  in `.tabbar` (`.tab-song`, a `<button>` styled like the tab links: `--tab-fg` idle, `--accent` while playing, a
-  28px progress line at its top edge), desktop gets a `.side-song` row (44px round `--accent` button with
-  `--on-accent` icon, title, "Our theme song", 130px progress line) at the top of the sticky `.side-ver` sidebar foot,
-  above the version number (outside its `<!--stamp-->`). The page-bottom footer button was dropped (redundant once
-  the sticky one exists). `build-site.mjs` draws both buttons, one `<audio class="song-audio" preload="none">` and
-  `static/js/song.js` (deferred, about 1,000 bytes unminified) only when the mp3 exists. song.js: every `.song-btn`
-  toggles the one audio; `aria-pressed` and `aria-label` ("Play The Farmer's Call, the MeatLookup theme song" /
-  "Pause The Farmer's Call") on all of them follow its play/pause events, every `.song-bar span` follows
-  timeupdate (no transition with reduced motion); never autoplays; pauses on `pagehide` and when the tab is hidden.
-  Hidden in print. Tabs stay 62px wide at 320 (76px at 390), 50px tall. Measured 2026-12-23 on the real pixels
-  (control hidden, worst pixel under it), light / dark: tab icon and label idle 4.82 / 6.87:1, playing 5.58 /
-  7.28:1; sidebar title 12.9 / 10.7:1, subtitle (`--text2` mixed 25% toward `--text`, plain `--text2` was 4.41:1 on
-  the watermark halo) 5.91 / 6.13:1, button icon 7.53 / 9.42:1. CLS 0 and no overflow at 320, 390, 1440 on /,
-  /state/, /recalls/.
+- Footer and theme song: see "Site frame v2".
 - The top line of every page is `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
 
 **Pages drawn by this system.** Home (`/`): body, sidebar and JSON-LD in `scripts/lib/page-home.mjs` (one call
@@ -602,11 +576,53 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
 
 ---
 
+### Site frame v2 (2026-12-23, owner mockups "Home · wide", "Facility · wide", "State + beef list · wide"; branch v2-frame)
+- **No sidebar.** Desktop (900px and up) has a sticky top bar (`.topbar`, drawn by `navHtml()` in `build-site.mjs`,
+  placed by `{{{topbar}}}` in `templates/layout.html`): logo "MeatLookup" (`.tb-brand`, `.side-logo` square), section
+  links `TOP_NAV` (Look up `/`, Processors by state `/state/` (also `/est/`), Recalls, New & closed, Cell-cultured,
+  Methodology `/about/methodology/`; `sectionOf()` marks the current one `aria-current`, a grey `--field` pill), and on
+  the right: `.tb-find`, a "Look up another number" field (same `/search/` GET form with `data-est-search` as the home
+  lookup, results in the `#tb-results` dropdown, shown only while the field has focus or the pointer; not drawn on `/`
+  and `/search/`, which open with their own big search box), the song button `.tb-song` and the build watermark
+  `.tb-ver`. One row from 1260px (content 1180px; the row fills it with 0px to spare in Chrome on macOS, so `.tb-nav`
+  scrolls sideways rather than clip if a wider system font overfills it); from 900 to 1259 the links take a second
+  row under the logo (bar 105px). `html { scroll-padding-top }` keeps anchors clear of it. `--side-w` is now 0 from
+  900px (page CSS still uses it in full-bleed `calc()`s); `--frame-w` 1244px (1180 content + 2 x 32 padding) is the
+  `.wrap`, top bar and footer width. Saved has no top bar link: it is in the footer on desktop and a tab on phones.
+- **What the old sidebar held** (checked in the built pages, all still reachable): home "On this page" anchors (the
+  sections themselves), "Top states" (in the home state list), About links (footer); state "by animal" and "Special
+  cases" (custom-exempt, religious exemptions, largest) are in every state and list page body; facility "Search
+  again" is the top bar field. Nothing was lost. `pages.css` still has the dead `.side-search`/`.side-results`
+  rules and `art.mjs`/`page-list.mjs` still say `sizes="(min-width: 900px) calc(100vw - 248px)"` (slightly small
+  now, harmless; the page owners can drop the 248px).
+- **Phones** keep the bottom tab bar (Look up, Processors, Recalls, Saved, Song), now on white, and the small
+  version mark at the top centre.
+- **Page background**: very light grey `--bg` #f7f7f5, white `--card`, `--sep` #e5e5ea, a 1px `--line` ring as the
+  card edge (`--shadow` has only a faint drop), `--label` #66666b, `--field` #f0f0f3. The paper washes and grain
+  stay but faint (washes .035/.04, `--grain-o` .022). Dark mode tokens unchanged (plus `--top-bg`).
+- **Footer** (`.site-footer`): the owner's sunset stays as a light decorative band (`.footer-band`, 96px phones,
+  150px desktop, fixed height, lazy, `alt=""`, fades up into `--bg`, no text on it), then one plain white strip: the
+  `<!--stamp-->` "USDA data updated <date> · Source: USDA FSIS public data · Call a facility to check availability
+  and prices. · Independent site, not affiliated with USDA or FSIS." on the left, links on the right (Saved (desktop
+  only), Help, Methodology, Disclaimer, Privacy, Contact us; phones add New & closed and Cell-cultured, which are not
+  in the tab bar; separators are absolute `::before` dots on desktop only), then the analytics fine print. On phones
+  the white runs under the tab bar (its bottom padding, not `body`'s). Hidden band in print.
+- **Theme song**: phones keep the Song tab; desktop gets `.tb-song`, a 44px round accent button inside a 3px progress
+  ring (`conic-gradient` on `--p`, which `song.js` sets on every `.song-btn` on timeupdate), name in `aria-label` and
+  `title` (no room for a visible label). Same one `<audio>`, no autoplay, pause on pagehide/hidden.
+- **Painted banners** (`.ph`, pages.css): `site.css` lines their title up with the 1180 column and drops the grey
+  strip above a banner that opens the page.
+- **Measured** (real pixels, text transparent vs shown, worst box; 1440, 1024, 390; light / dark): nav links 14.6 /
+  11.6, search placeholder 5.02 / 5.55, crumbs 4.66 (beef texture) / 6.58, footer text 5.81 / 7.32, footer links
+  5.89 / 6.98, tab bar idle 5.23 / 6.94. CLS under 0.01 and no overflow at 320, 390, 1024, 1440 on /, /state/alabama/,
+  /state/alabama/beef/, /est/m20434/, /recalls/, /changes/, /help/, /saved/, /search/, /imports/.
+
 ### Build watermark (owner request 2026-12-23: "see at a glance which build is live")
-- `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` returns `sideVer` and `phoneVer`, placed by `templates/layout.html` (bottom of `.side`, and just before `<main>`).
-- Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark's content is wrapped in `<!--stamp-->` (inside its div; the sidebar song row sits before it) so it never changes a page's sitemap `lastmod` hash.
-- Look (`ds.css`, before `.side-brand`): Georgia italic bold with a terracotta, plum, slate gradient text fill (stops mixed 28% toward `--text`, so they stay readable if the tokens change) and a faint watercolour halo. Desktop: 64px, sticky at the bottom of the sidebar (`.side` is a flex column; the mark fades the list behind it). Phones: 14px, top centre of the page (absolute, never pushes content, clear of the back link, `.pg-act` and facility buttons); on the home page 22px in the slim top bar, left of the info button.
+- `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` draws `.tb-ver` inside the desktop top bar and returns `phoneVer` (placed just before `<main>`).
+- Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark's content is wrapped in `<!--stamp-->` (inside its div) so it never changes a page's sitemap `lastmod` hash.
+- Look (`ds.css`, "Build watermark" block): Georgia italic bold with a terracotta, plum, slate gradient text fill (stops mixed 28% toward `--text`; dark mode uses lighter stops mixed 55% and a 30% halo) and a faint watercolour halo. Desktop: 40px number over an 11px "Built <date>" line at the right end of the top bar (v2 frame). Phones: 14px, top centre of the page (absolute, never pushes content, clear of the back link, `.pg-act` and facility buttons); on the home page 22px in the slim top bar, left of the info button.
 - Measured 2026-12-23 on the real pixels (text hidden vs shown, 75th percentile of text pixels, worst third of the gradient): big number 5.56:1 desktop, 6.57:1 phones; date line 4.71:1. CLS 0, no overflow and no text under the phone mark at 320, 390 and 1440 on /, /recalls/, /state/alabama/, /est/g1016/, /changes/, /saved/, /search/, /cell-cultured/, /help/, /about/methodology/. The site has no dark theme yet, so dark-scheme results equal light; recheck if one is added.
+- v2 frame (2026-12-23), same method: top bar number 6.52:1 light / 8.66:1 dark (was 3.27 dark before the lighter dark stops), date line 8.04 / 8.41; phone mark 6.64 / 8.61.
 
 ## Companies leaderboard, /company/ pages and Small vs big (2026-12-23, plan parts 6 and 6c)
 

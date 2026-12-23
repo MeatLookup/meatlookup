@@ -2,16 +2,18 @@
    Token and class names are a contract between templates: keep the names, change values here only.
    Page-specific rules go in site.css, never here. See CLAUDE.md "Design system". */
 :root {
-  --bg: #f6f1e7;              /* watercolour paper; washes and grain: Paper, below */
-  --card: #fffdf8;
-  --sep: #e2d9ca;
-  --line: rgba(80,60,30,.08);
-  --shadow: 0 0 0 1px var(--line), 0 2px 10px rgba(80,60,30,.08);
-  --label: #72624c;
-  --field: #ece5d8; --field-on: #fffdf8; --ph: #58585d;
-  --hover: #f8f2e8; --press: #efe8dc; --side-hover: #e6dece;
+  --bg: #f7f7f5;              /* v2 frame: very light grey page, white cards, light borders; faint grain below */
+  --card: #fff;
+  --sep: #e5e5ea;
+  --line: rgba(20,20,30,.09);
+  --shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(20,20,30,.04);
+  --label: #66666b;
+  --field: #f0f0f3; --field-on: #fff; --ph: #5f5f64;
+  --hover: #f6f6f8; --press: #ececf0; --side-hover: #ececf0;
   --on-accent: #fff;
-  --tab-bg: rgba(250,246,238,.97); --tab-fg: #6c6c70; --grain-o: .06;
+  --tab-bg: rgba(255,255,255,.96); --tab-fg: #6c6c70; --grain-o: .022;
+  --frame-w: 1244px;          /* content 1180px + 2 x 32px padding; top bar and footer share it */
+  --topbar-h: 64px;
   --text: #1c1c1e;
   --text2: #636366;
   --text3: #aeaeb2;           /* non-text only: chevrons, idle dots */
@@ -36,15 +38,15 @@
 /* Paper (owner 2026-12-23): washes on html::before, grain (SVG noise) on html::after, both fixed under main.
    Animal textures (body.tex::before, z -1) sit below, so they show with the grain. No animation, no will-change. */
 html::before, html::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-html::before { background: radial-gradient(70vmax 70vmax at 0 0, rgba(120,160,90,.1), transparent 70%), radial-gradient(70vmax 70vmax at 100% 100%, rgba(240,170,110,.1), transparent 70%); }
+html::before { background: radial-gradient(70vmax 70vmax at 0 0, rgba(120,160,90,.035), transparent 70%), radial-gradient(70vmax 70vmax at 100% 100%, rgba(240,170,110,.04), transparent 70%); }
 html::after { opacity: var(--grain-o); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-main.wrap { position: relative; z-index: 1; }
+main.wrap, .site-footer { position: relative; z-index: 1; }
 @media print { html::before, html::after { display: none; } }
 @media (prefers-color-scheme: dark) {
   :root { color-scheme: dark; --bg: #1c1915; --card: #26221d; --sep: #3b352d; --text: #f2ece2; --text2: #bcb09e; --text3: #6f665a;
     --label: #b3a48f; --line: rgba(255,240,220,.07); --shadow: 0 0 0 1px var(--line), 0 2px 10px rgba(0,0,0,.3);
     --accent: #f0977b; --accent-press: #f5ad95; --accent-soft: #4a2e24; --on-accent: #1c1915; --side-bg: #221f1a; --side-hover: #322c25;
-    --field: #332d26; --field-on: #4a4238; --ph: #b3a795; --hover: #2f2a24; --press: #38322a; --tab-bg: rgba(34,31,26,.97); --tab-fg: #b3a795; --grain-o: .08; }
+    --field: #332d26; --field-on: #4a4238; --ph: #b3a795; --hover: #2f2a24; --press: #38322a; --tab-bg: rgba(34,31,26,.97); --tab-fg: #b3a795; --grain-o: .06; --top-bg: rgba(28,25,21,.94); }
   .hero { --text: #1c1c1e; --text2: #636366; --card: #fffdf8; --sep: #e2d9ca; --accent: #b5452b; --accent-press: #93361f; --on-accent: #fff; --field: #ece5d8; --ph: #58585d; --hover: #f8f2e8; color-scheme: light; }
   .notice, .callout { --accent: #b5452b; }
   body.tex::before { opacity: .08; }
@@ -171,17 +173,30 @@ a.row:active, button.row:active { background: var(--press); }
 .tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 50px; justify-content: center; color: var(--tab-fg); text-decoration: none; font-size: 11px; font-weight: 500; }
 .tabbar a .ico { width: 24px; height: 24px; }
 .tabbar a[aria-current="page"] { color: var(--accent); }
-body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
 
-/* ---------- Desktop: fixed left sidebar (.side) ----------
-   .side-brand, .side-nav (site links, .on = current), then the page's own sections ({{{side}}} slot):
-   <section class="side-sec"><h2 class="side-h">..</h2><a class="side-row [on]" href><span>Name</span><span class="side-n">12</span></a></section> */
-.side { display: none; }
+
+/* ---------- Desktop: top bar (.topbar, v2 frame 2026-12-23) ----------
+   One sticky white bar from 900px: .tb-brand (logo), .tb-nav (section links, aria-current = grey pill), .tb-right
+   (.tb-find "Look up another number" field with a .tb-results dropdown, .tb-song round play button with a progress
+   ring, .tb-ver build watermark). One row from 1260px (content 1180px: 1280, 1366, 1440 fit with ~0 to 6px to spare, measured); under that the links get their own row under the logo,
+   so nothing is cramped at 900 to 1259. The old left sidebar (.side) is gone; see CLAUDE.md "Site frame v2". */
+.topbar { display: none; }
 @media (min-width: 900px) {
-  body { padding-bottom: 0; padding-left: var(--side-w); }
+  :root { --side-w: 0px; }      /* kept for full-bleed calc()s in page CSS: no sidebar any more */
+  html { scroll-padding-top: calc(var(--topbar-h) + 16px); }
+  body { padding-bottom: 0; }
   .tabbar { display: none; }
-  .side { display: block; position: fixed; top: 0; bottom: 0; left: 0; width: var(--side-w); overflow-y: auto; background: var(--side-bg); padding: 16px 12px 24px; z-index: 30; }
-  .wrap { max-width: 980px; padding: 0 40px; }
+  .topbar { display: block; position: sticky; top: 0; z-index: 50; background: var(--top-bg, rgba(255,255,255,.94)); border-bottom: 1px solid var(--sep); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); }
+  .tb-in { max-width: var(--frame-w); margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand nav right"; align-items: center; column-gap: 18px; min-height: var(--topbar-h); }
+  .tb-brand { grid-area: brand; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
+  .tb-nav { grid-area: nav; display: flex; align-items: center; gap: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }  /* scrolls only if a wide system font overfills it */
+  .tb-nav::-webkit-scrollbar { display: none; }
+  .tb-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 9px; color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .tb-nav a:hover { background: var(--hover); }
+  .tb-nav a[aria-current="page"] { background: var(--field); font-weight: 600; }
+  .tb-nav a:focus-visible, .tb-brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tb-right { grid-area: right; display: flex; align-items: center; gap: 14px; }
+  .wrap { max-width: var(--frame-w); padding: 0 32px; }
   .crumbs { display: block; }
   .pg-back { display: none; }
   body:not(.home) .wrap { padding-top: 24px; }
@@ -190,80 +205,96 @@ body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
   .pg-act { min-height: 0; font-size: 15px; }
   .pg-head h1, h1.pg-title { font-size: 38px; }
 }
-/* Build watermark (.side-ver at the sidebar bottom, .ph-ver top right on phones): commit-count version in a
-   watercolour serif, aria-hidden, with an .sr-only "Version N, built <date>". Stops mix toward --text so they
-   stay readable if the tokens change. See CLAUDE.md "Build watermark". */
-.side-ver, .ph-ver { --ver-ink: linear-gradient(120deg, color-mix(in oklab, #c2573a 72%, var(--text)) 0%, color-mix(in oklab, #9b4a86 72%, var(--text)) 50%, color-mix(in oklab, #4a72a8 72%, var(--text)) 100%); }
-.ver-num { font-family: Georgia, "Times New Roman", "Iowan Old Style", serif; font-style: italic; font-weight: 700; line-height: 1; background: var(--ver-ink); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-.side-ver { display: none; }
-@media (min-width: 900px) {
-  .side { display: flex; flex-direction: column; }
-  .side > * { flex-shrink: 0; }
-  .side-ver { display: block; position: sticky; bottom: -24px; margin: auto -12px -24px; padding: 30px 24px 22px; background: linear-gradient(to bottom, color-mix(in oklab, var(--side-bg) 0%, transparent), var(--side-bg) 26px); }
-  .side-ver::before { content: ""; position: absolute; inset: 16px 12px 6px; background: radial-gradient(closest-side at 28% 42%, color-mix(in oklab, #e9a58f 30%, transparent), transparent), radial-gradient(closest-side at 62% 58%, color-mix(in oklab, #b9a2d6 22%, transparent), transparent); pointer-events: none; }
-  .side-ver .ver-num { position: relative; display: block; font-size: 64px; letter-spacing: -0.02em; padding: 0 4px 6px 0; }
-  .side-ver .ver-date { position: relative; display: block; font-size: 13px; color: var(--text2); margin-top: 2px; }
-  .ph-ver { display: none; }
+@media (min-width: 900px) and (max-width: 1259.98px) {
+  :root { --topbar-h: 104px; }
+  .tb-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand . right" "nav nav nav"; row-gap: 0; }
+  .tb-brand, .tb-right { min-height: 60px; }
+  .tb-nav { margin: 0 0 6px -10px; }
 }
+/* Search field in the bar: same form as the home lookup (/search/, data-est-search). Results drop down under it
+   and show only while the field area has focus or the pointer (Safari does not focus clicked links). */
+.tb-find { position: relative; }
+.tb-search { display: flex; align-items: center; gap: 8px; width: 208px; min-height: 38px; padding: 0 11px; border-radius: 10px; background: var(--field); }
+.tb-search .ico { width: 16px; height: 16px; color: var(--text2); }
+.tb-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--text); padding: 8px 0; outline: none; }
+.tb-search input::placeholder { color: var(--ph); opacity: 1; }
+.tb-search input::-webkit-search-cancel-button { display: none; }
+.tb-search:focus-within { box-shadow: 0 0 0 2px var(--accent); background: var(--card); }
+.tb-results { position: absolute; top: calc(100% + 8px); right: 0; width: 380px; max-height: 70vh; overflow: auto; margin: 0; padding: 10px; background: var(--card); border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(20,20,30,.16); font-size: 15px; }
+.tb-results ul { box-shadow: 0 0 0 1px var(--line); }
+.tb-find:not(:focus-within):not(:hover) .tb-results { display: none; }
+/* Build watermark (.tb-ver in the top bar, .ph-ver on phones): commit-count version in a watercolour serif,
+   aria-hidden, with an .sr-only "Version N, built <date>". Stops mix toward --text so they stay readable if the
+   tokens change. See CLAUDE.md "Build watermark". */
+.tb-ver, .ph-ver { --ver-ink: linear-gradient(120deg, color-mix(in oklab, #c2573a 72%, var(--text)) 0%, color-mix(in oklab, #9b4a86 72%, var(--text)) 50%, color-mix(in oklab, #4a72a8 72%, var(--text)) 100%); }
+.ver-num { font-family: Georgia, "Times New Roman", "Iowan Old Style", serif; font-style: italic; font-weight: 700; line-height: 1; background: var(--ver-ink); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.tb-ver { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1; }
+.tb-ver::before { content: ""; position: absolute; inset: -6px -4px -2px -10px; background: radial-gradient(closest-side at 28% 40%, color-mix(in oklab, #e9a58f 30%, transparent), transparent), radial-gradient(closest-side at 62% 55%, color-mix(in oklab, #b9a2d6 22%, transparent), transparent); pointer-events: none; z-index: -1; }
+.tb-ver .ver-num { display: block; font-size: 40px; letter-spacing: -0.02em; padding: 0 7px 1px 0; margin-top: -3px; }
+.tb-ver .ver-date { display: block; font-size: 11px; font-weight: 600; letter-spacing: .01em; color: color-mix(in oklab, var(--text2) 70%, var(--text)); white-space: nowrap; }
 .ph-ver { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 5; pointer-events: none; line-height: 1; }
 .ph-ver .ver-num { font-size: 14px; }
 .ph-ver .ver-date { display: none; }
+@media (min-width: 900px) { .ph-ver { display: none; } }
+@media (prefers-color-scheme: dark) { .tb-ver, .ph-ver { --ver-ink: linear-gradient(120deg, color-mix(in oklab, #e0876c 55%, var(--text)) 0%, color-mix(in oklab, #c58ab4 55%, var(--text)) 50%, color-mix(in oklab, #8fb0dc 55%, var(--text)) 100%); } .tb-ver::before { opacity: .3; } }
 @media (max-width: 899.98px) { body.home .ph-ver { top: 0; height: 48px; display: flex; align-items: center; left: auto; right: 64px; transform: none; } body.home .ph-ver .ver-num { font-size: 22px; } }
-.side-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; margin-bottom: 8px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 18px; }
 .side-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; }
 .side-logo .ico { width: 17px; height: 17px; }
-.side-nav a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; margin: 2px 0; border-radius: 9px; color: var(--text); text-decoration: none; font-size: 15px; }
-.side-nav a .ico { width: 18px; height: 18px; }
-.side-nav a:hover { background: var(--side-hover); }
-.side-nav a.on { background: var(--accent); color: var(--on-accent); }
-.side-h { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); margin: 22px 12px 6px; }
-.side-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 9px; color: var(--text); text-decoration: none; font-size: 15px; }
-.side-row:hover { background: var(--side-hover); }
-.side-row.on { background: var(--accent-soft); font-weight: 600; }
-.side-n { font-size: 13px; color: var(--text2); }
 
-/* ---------- Footer ----------
-   Full-bleed sunset (owner's watercolour) behind all footer text: a lazy <img> absolutely positioned under a
-   rgba(0,0,0,.55) overlay (.45 measured 3.36:1 under the links), white text and underlined white links (contrast measured on the pixels, 4.5:1 or more).
-   The footer sits after <main>, so it spans the whole content column (right of the sidebar from 900px). */
-.site-footer { position: relative; isolation: isolate; overflow: hidden; margin-top: 28px; min-height: 300px; color: #fff; font-size: 13px; line-height: 1.45; background: #3a2a24; }
-.footer-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
-.site-footer::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(0,0,0,.55); }
-.footer-in { max-width: 760px; margin: 0 auto; padding: 26px 16px 22px; }
-@media (min-width: 900px) { .footer-in { max-width: 980px; padding: 36px 40px 28px; } .site-footer { min-height: 340px; } }
-.site-footer p { margin: 0 0 8px; }
-.site-footer a { color: #fff; text-decoration: underline; }
-.site-footer nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin: 2px 0 8px; }
-@media (min-width: 600px) { .site-footer nav { display: flex; flex-wrap: wrap; } }
-.site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
-/* Theme song (song.js): a "Song" tab in the phone tab bar and a row at the top of the sticky sidebar foot
-   (.side-ver). Both are .song-btn and drive one <audio class="song-audio">; the progress line shows while playing. */
+/* ---------- Footer (v2 frame) ----------
+   A light band of the owner's sunset painting (decorative, lazy, fixed height so nothing shifts; it fades up into
+   the page) above one plain line on white: the stamped "USDA data updated" line with source, the call-to-check
+   sentence and the independence line on the left, small links on the right, then the analytics fine print.
+   Phones add New & closed and Cell-cultured (not in the tab bar); desktop adds Saved (not in the top bar). */
+.site-footer { margin-top: 40px; font-size: 13px; line-height: 1.5; color: var(--text2); }
+.footer-band { position: relative; height: 96px; overflow: hidden; }
+.footer-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--bg), color-mix(in oklab, var(--bg) 35%, transparent) 45%, transparent); }
+.footer-art { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 82%; }
+.footer-in { background: var(--card); border-top: 1px solid var(--sep); padding: 14px 16px calc(18px + var(--tabbar-h) + env(safe-area-inset-bottom)); }  /* phones: white runs under the tab bar */
+.site-footer p { margin: 0; }
+.site-footer .fineprint { margin-top: 6px; font-size: 12px; }
+.site-footer a { color: var(--accent); text-decoration: underline; }
+.site-footer nav { display: flex; flex-wrap: wrap; column-gap: 18px; margin: 4px 0 2px; }
+.site-footer nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; }
+.site-footer .ft-desk { display: none; }
+@media (min-width: 900px) {
+  .footer-band { height: 150px; }
+  .footer-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: center; padding: 18px max(32px, calc((100% - var(--frame-w)) / 2 + 32px)) 20px; }
+  .site-footer nav { margin: 0; justify-content: flex-end; flex-wrap: nowrap; column-gap: 15px; }
+  .site-footer nav a { min-height: 0; white-space: nowrap; }
+  .site-footer nav a + a::before { content: "\00b7"; position: absolute; left: -10px; color: var(--text2); }  /* absolute: never underlined */
+  .site-footer .fineprint { grid-column: 1 / -1; }
+  .site-footer .ft-mob { display: none; }
+  .site-footer .ft-desk { display: inline-flex; }
+  .site-footer .ft-desk::before { content: none; }
+}
+/* Theme song (song.js): a "Song" tab in the phone tab bar and a round button in the desktop top bar
+   (.tb-song). Both are .song-btn and drive one <audio class="song-audio">; the progress line shows while playing. */
 .song-btn { cursor: pointer; font: inherit; }
 .song-btn .song-pause, .song-btn[aria-pressed="true"] .song-play { display: none; }
 .song-btn[aria-pressed="true"] .song-pause { display: block; }
 .song-bar { display: block; height: 2px; background: var(--sep); visibility: hidden; }
 .song-bar span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .25s linear; }
-.song-btn[aria-pressed="true"] .song-bar, .song-btn[aria-pressed="true"] + .song-txt .song-bar { visibility: visible; }
+.song-btn[aria-pressed="true"] .song-bar { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .song-bar span { transition: none; } }
 .tabbar .tab-song { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; padding: 0; border: 0; background: none; color: var(--tab-fg); font-size: 11px; font-weight: 500; }
 .tabbar .tab-song svg { width: 24px; height: 24px; flex: none; }
 .tabbar .tab-song[aria-pressed="true"] { color: var(--accent); }
 .tabbar .tab-song .song-bar { position: absolute; top: 2px; left: 50%; width: 28px; margin-left: -14px; }
-.side-song { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
-.side-song .song-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
-.side-song .song-btn:hover { background: var(--accent-press); }
-.side-song .song-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.side-song .song-btn svg { width: 22px; height: 22px; }
-.song-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
-.song-t { font-size: 14px; font-weight: 600; color: var(--text); }
-.song-s { font-size: 12px; color: color-mix(in oklab, var(--text2) 75%, var(--text)); }
-.side-song .song-bar { width: 130px; margin-top: 5px; }
+/* Top bar song: round accent button inside a 3px progress ring (conic-gradient on --p from song.js); its name is
+   the aria-label and the hover title (no room for a visible label beside the search field). */
+.song-btn.tb-song { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--on-accent); }
+.tb-song .song-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p, 0) * 1turn), var(--sep) 0); }
+.tb-song .song-ring::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); box-shadow: inset 0 0 0 2px var(--card); }
+.tb-song:hover .song-ring::after { background: var(--accent-press); }
+.tb-song:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tb-song svg { position: relative; width: 18px; height: 18px; }
+.tb-song .song-play { margin-left: 2px; }
 
 @media print {
-  .tabbar, .side, .pills, .seg, .skip, .site-footer nav, .footer-art, .song, .no-print { display: none !important; }
+  .tabbar, .topbar, .footer-band, .pills, .seg, .skip, .site-footer nav, .footer-art, .song, .no-print { display: none !important; }
   body { background: #fff; padding: 0 !important; }
   .group { border: 1px solid #ccc; }
   a { color: #000; text-decoration: none; }
-  .site-footer, .site-footer a { color: #000; background: none; min-height: 0; }
-  .site-footer::before { display: none; }
+  .site-footer, .site-footer a, .footer-in { color: #000; background: none; }
 }
