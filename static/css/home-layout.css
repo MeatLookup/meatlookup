@@ -1,0 +1,72 @@
+/* Home page layout (Homepage Upgrade v3, section 3): numbers strip, This week, Plants by state, the smaller
+   lookup + finder block, and the compact top search. Loaded on the home page only (page-home.mjs loads every
+   static/css/home-*.css). Tokens from ds.css only. */
+
+/* Compact top search on desktop (phones keep the header-row field from site.css). */
+@media (min-width: 900px) {
+  .home-desk h1 { font-size: 36px; margin: 2px 0 6px; }
+  .home-desk .lede { font-size: 16px; color: var(--text2); margin: 0; }
+  .home-search { margin: 12px 0 4px; }
+  .home-search .sfield { min-height: 46px; }
+  .home-search .sfield input { font-size: 17px; }
+  .home-search .btn { min-height: 46px; font-size: 17px; }
+}
+
+/* 1. Big numbers: 2x2 on phones (the fifth spans the row), 5 across from 900px. */
+.hn-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hn-tiles li { min-width: 0; }
+.hn-tiles li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.hn-tile { display: block; height: 100%; min-height: 44px; background: var(--card); border-radius: var(--radius); padding: 12px 14px 13px; color: var(--text); text-decoration: none; }
+.hn-tile b { display: block; font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.hn-tile span { display: block; font-size: 13px; color: var(--text2); line-height: 1.3; margin-top: 3px; }
+.hn-tile:hover b, .hn-tile:focus-visible b { color: var(--accent); }
+@media (min-width: 900px) {
+  .hn-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hn-tiles li:last-child:nth-child(odd) { grid-column: auto; }
+  .hn-tile b { font-size: 30px; }
+}
+
+/* Sub-headers inside a home section. */
+.tw-h, .hf-h { font-size: 15px; font-weight: 600; margin: 14px 16px 7px; line-height: 1.3; }
+.tw-col:first-child > .tw-h, .hf-col:first-child > .hf-h { margin-top: 4px; }
+
+/* 5. This week: recalls beside new and inactive plants on desktop. */
+.tw-plants { margin: -4px 0 0; padding: 0 16px 11px 38px; font-size: 13px; line-height: 1.5; color: var(--text2); }
+.tw-plants + .tw-plants { margin-top: -6px; }
+@media (min-width: 900px) {
+  .tw-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+  .tw-side > .tw-col:first-child > .tw-h { margin-top: 4px; }
+}
+
+/* 6. Plants by state: the table scrolls inside its own box, header row and state column stay put. */
+.st-box { overflow: auto; max-height: 34rem; background: var(--card); border-radius: var(--radius); -webkit-overflow-scrolling: touch; }
+.st-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.st-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.st-table th, .st-table td { padding: 0 12px; height: 44px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--sep); background: var(--card); }
+.st-table thead th { position: sticky; top: 0; z-index: 2; font-size: 13px; font-weight: 600; color: var(--text2); height: 40px; white-space: normal; min-width: 5.5em; line-height: 1.2; vertical-align: bottom; padding-bottom: 8px; }
+.st-table th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; font-weight: 400; }
+.st-table thead th:first-child { z-index: 3; font-weight: 600; }
+.st-table tbody th a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
+.st-table tbody th a:hover { text-decoration: underline; }
+.st-table tbody tr:hover > * { background: var(--bg); }
+.st-table tfoot th, .st-table tfoot td { position: sticky; bottom: 0; font-weight: 600; border-bottom: 0; border-top: 1px solid var(--sep); }
+.st-table tfoot th:first-child { z-index: 2; font-weight: 600; }
+.st-table tbody tr:last-child > * { border-bottom: 0; }
+
+/* 7. Smaller lookup help and the farmer finder, side by side on desktop. */
+.hf-col .door-card { gap: 12px; }
+.hf-col .door-card p { font-size: 15px; margin: 0; }
+.hf-col .mini-label { width: 96px; height: 70px; }
+@media (min-width: 900px) {
+  .hf-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+  .hf-col:nth-child(2) > .hf-h { margin-top: 4px; }
+  .hf-col .door-card { padding: 14px 16px; }
+  .hf-col .mini-label { width: 96px; height: 70px; }
+}
+@media (max-width: 599px) {
+  .st-table { font-size: 14px; }
+  .st-table th, .st-table td { padding: 0 8px; }
+  .st-table th:first-child { white-space: normal; min-width: 6.5em; max-width: 8.5em; padding-left: 12px; line-height: 1.2; }
+  .st-table thead th { min-width: 4.6em; }
+}
+.st-hint { margin: 0 16px 7px; }

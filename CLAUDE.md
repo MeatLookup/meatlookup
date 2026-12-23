@@ -506,3 +506,35 @@ From README and the blueprint's section 14. Details and status in `TODO.md`.
 - "My facilities" saved on the phone.
 - RSS for new recalls.
 - Links from EBTNearby help pages and QuizBuffet food-safety tests.
+
+---
+
+## Home page layout (Homepage Upgrade v3, 2026-12-23)
+
+Owner plan "MeatLookup Homepage Upgrade v3", section 3. This supersedes the home sections listed under "Design
+system" above (national tiles, recalls card, new/closed card, animal list, special cases, label key, states grid were
+removed). `scripts/lib/page-home.mjs` draws, top to bottom: the compact EST search (`#lookup`; phones: the header-row
+field, desktop: H1 + a 46px field), then `numbers`, `meatmap`, `label`, `leaderboard`, `labgrown`, `sizes`,
+`imports`, `thisweek`, `statetable`, `finder` (smaller finder + "Where's the number?" card, `#finder` kept for
+`/?animal=<slug>#finder`), the FAQ (same text as the FAQPage JSON-LD) and the phone Browse rows. Desktop sidebar:
+"On this page" jump links (only sections present), Top states, About.
+
+- **Sections are modules** in `scripts/lib/home/<name>.mjs`, each `export function <name>Section(d)` returning one
+  `<section class="hs hs-<name>" id="<name>">`; `d` is the ctx `build-site.mjs` passes to `homePage` (facilities,
+  inactive, recalls, meta, cfg, stateIndexItems, GROUPS, rowHtml, fmtShort, sideSec, RECENT_SINCE, ...).
+  `numbers`, `thisweek`, `statetable` are imported statically; the other six through `await slot('<name>',
+  '<name>Section')` (one line each): a missing file leaves its slot out, a module that throws fails the build.
+- **CSS:** every `static/css/home-*.css` is linked on the home page only (`homeCss()`, sorted, each with its own
+  content stamp), through `page({ head })` and `{{{head}}}` in `layout.html` (on the pages.css line, so other pages'
+  bytes and sitemap lastmod do not change). The layout's own rules are `home-layout.css`. Old home rules in
+  `site.css` (`.home-tiles`, `.state-grid-all`, `.label-row`, `.home-stack`, ...) are unused now.
+- **Numbers** (`numbers.mjs`, 2x2 on phones, fifth tile full width, 5 across from 900px): plants; slaughter beef
+  (`animals.slaughter` has beef); slaughter or process chicken; inactive in the 90 days before the data date;
+  FSIS recalls in the data year (public health alerts counted apart). 2026-12-23 data: 7,260; 961; 2,109; 71; 29
+  recalls plus 22 alerts.
+- **This week** (`thisweek.mjs`): 5 newest recalls, 5 newest grants and 5 newest inactive plants (90 days). A
+  recall links plants only when the notice lists an EST number: "Recall notice lists this EST number" (number match),
+  "Possibly related (company name match)" (name match); a notice with no EST number says so and links no plant.
+- **Plants by state** (`statetable.mjs`): every state and territory, alphabetical, columns All, Slaughter livestock,
+  Slaughter poultry, Process only, Very small (state-page definitions), totals row; scrolls inside its own box
+  (sticky header and state column, max 34rem tall).
