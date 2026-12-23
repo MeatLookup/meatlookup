@@ -95,7 +95,7 @@ files in his own browser. `fsis-access-test.yml` (manual run) re-tests access fr
 4. **The push starts `.github/workflows/build.yml`** (trigger: push to `main` touching `data/manual/**`, or manual
    `workflow_dispatch`; there is no cron). Steps: `npm ci`, `npm test`, `DATA_DATE` = git commit date of
    `data/manual` (warns when over 14 days old), `build-data.mjs --raw data/manual`, `check.mjs`, `build-site.mjs`
-   (with `INDEXNOW_KEY`), a grep that refuses to deploy if `dist/` contains `(TEST)` or `TEST DATA`, GitHub Pages
+   (with `INDEXNOW_KEY`), `check-links.mjs` (a link that leads nowhere stops the deploy), a grep that refuses to deploy if `dist/` contains `(TEST)` or `TEST DATA`, GitHub Pages
    deploy, then **after a successful deploy** the bot commits `data/state` as "build state YYYY-MM-DD" and pushes,
    then `indexnow.mjs` pings the changed URLs.
 5. The state commit touches only `data/state/`, so it does not retrigger the build.
@@ -120,6 +120,7 @@ scripts/
   build-data.mjs   parse, join, group EST numbers, match recalls -> data/out/
   check.mjs        safety checks, exit 1 = stop
   build-site.mjs   render dist/, sitemap, robots, _headers; save data/state/ on real full builds
+  check-links.mjs  every link in dist/ leads somewhere, exit 1 = stop (allowlist: check-links-allow.json)
   indexnow.mjs     ping IndexNow with changed URLs
   make-fixtures.mjs  write the 12 fake "(TEST)" facilities into data/fixtures/
   test-est.mjs     EST rule tests (npm test)
@@ -416,6 +417,27 @@ CSS `static/css/lay-animal.css` (prefix `an-`, body `lay-an`, tokens only), sort
   1,172, goat 703, turkey 518, bison 123, duck 99. Measured on real pixels (text transparent, 10th percentile, fixed
   bars and the PricePrint tab hidden) at 320, 390, 1440: light 5.26 or better, dark 6.37 or better; CLS 0; no overflow.
 
+## Link check (2026-12-23, branch linkcheck)
+
+Owner: "we cant have pages going nowhere". `scripts/check-links.mjs [distDir] [--list-external] [--max N]` reads
+every HTML file in `dist/` once (about 3 s for 15,800 pages) and fails (exit 1) on:
+
+- an internal `href`, `src`, `srcset`, `form action`, our-site `meta content` or JSON-LD `url`/`item`, a sitemap
+  `<loc>` or the robots `Sitemap:` line whose file is not in `dist/` (`/x/` = `dist/x/index.html`; `?query`
+  ignored), and `/data|img|js|css|audio/...` path literals in `dist/js/*.js`;
+- a `#fragment` with no `id` (or `name`) on the target page;
+- a **dead end**: an `<a>` whose target is the page it is on. Fine only as a pure `#anchor` to an existing id, or
+  as a "you are here" marker with `aria-current="page"` (current tab, tile, year chip). A `?query` to the same
+  page always fails (that was the home "Plants by animal" bug: `/?animal=beef#finder` on `/`);
+- `href=""`, `href="#"`, `javascript:`.
+
+External links are only counted per domain (never fetched), `tel:`/`mailto:` counted. Output groups the same link
+on many pages into one line. `page()` in `build-site.mjs` marks footer links and the logo that point at their own
+page with `aria-current="page"` (`markHere`; `ds.css` shows the footer one as plain bold text). Never silence a
+real dead end by adding `aria-current` in a body template: make the link go somewhere. Intentional exceptions go
+in `scripts/check-links-allow.json` (`type`, `page`, `href`, optional `text` regexes and a required `reason`);
+empty today. JS-built links and buttons are not seen by it; click-test those in a browser.
+
 ## Data files and outputs
 
 | Path | Committed? | What |
@@ -507,14 +529,16 @@ Run all of these on a real build (not fixtures) and read the output:
    Read the build-data counts and the check warnings.
 3. `node scripts/check.mjs` again if you changed data files by hand.
 4. No test data: `grep -rlF "(TEST)" dist/ ; grep -rlF "TEST DATA" dist/` must print nothing.
-5. Dash grep on visitor output: `grep -rlE "$(printf '\342\200\224|\342\200\223')" dist/ | head`
+5. `npm run check:links` (also the last step of `build:local`, and run by `build.yml` before deploy): no broken
+   link, missing #fragment id, empty/`#`/`javascript:` href, or link back to its own page (see "Link check").
+6. Dash grep on visitor output: `grep -rlE "$(printf '\342\200\224|\342\200\223')" dist/ | head`
    (em dash U+2014, en dash U+2013 as UTF-8 bytes; works in zsh and macOS bash 3.2) must print nothing for
    anything we wrote.
    Our own copy is clean since the 2026-12-23 redesign; the only hits left are FSIS's own data ("Kailua (en dash)
    Kona" in a Hawaii address: 5 pages plus `est-index.json`), shown as FSIS wrote it (TODO.md).
-6. `git checkout -- data/state` after a local full build, then `git status` and `git diff --cached` before
+7. `git checkout -- data/state` after a local full build, then `git status` and `git diff --cached` before
    committing: commit only your own files, never `.DS_Store`, never `dist/` or `data/out/`.
-7. Commits that do not touch `data/manual/` do not deploy anything; the site updates on the next data push or a
+8. Commits that do not touch `data/manual/` do not deploy anything; the site updates on the next data push or a
    manual `workflow_dispatch` (`gh workflow run build -R MeatLookup/meatlookup`). The owner's commits add
    `[skip ci]` to such messages.
 

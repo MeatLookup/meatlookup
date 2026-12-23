@@ -1,0 +1,4 @@
+{
+  "_about": "Intentional exceptions for scripts/check-links.mjs. Each entry: type (deadEnd, missing, fragment or empty; string or list, default deadEnd), page and href (regular expressions on the page path and the raw href), optional text (regex on the link text), and reason (required: say why the link is meant to stay). The check prints any entry that no longer matches, so delete those. Keep this list short.",
+  "allow": []
+}

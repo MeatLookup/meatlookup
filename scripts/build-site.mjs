@@ -173,6 +173,16 @@ function crumbTrail(trail) {
   return `<nav class="crumbs" aria-label="Breadcrumb"><ol>${trail.map((c, i) => `<li>${i === trail.length - 1 ? `<span aria-current="page">${esc(c.name)}</span>` : `<a href="${c.url}">${esc(c.name)}</a>`}</li>`).join('')}</ol></nav>`;
 }
 
+// Footer links and the logo that point at the page they sit on become "you are here" (aria-current, styled as
+// plain current text in ds.css), so no link on a page looks clickable and then goes nowhere. check-links.mjs
+// accepts a self link only when it carries aria-current="page" (and no ?query, which would reload the page).
+function markHere(html, url) {
+  const self = (tag) => tag.includes(` href="${url}"`) && !tag.includes('aria-current') ? tag.replace(/^<a\b/, '<a aria-current="page"') : tag;
+  const at = html.indexOf('<footer');
+  const head = html.slice(0, at < 0 ? html.length : at).replace(/<a class="(?:tb-brand|home-logo)"[^>]*>/g, self);
+  return at < 0 ? head : head + html.slice(at).replace(/<a\b[^>]*>/g, self);
+}
+
 function page(url, { title, description, body, crumbs = [], jsonld = [], scripts = [], noindex = false, canonical, bodyClass = '', inSitemap = true, side = '', action = null, head = '' }) {
   const fullTitle = /\| MeatLookup$/.test(title) ? title : `${title} | MeatLookup`;
   // Crumb trail starts at the section (no "Home": the top bar logo and Look up are home). Shown, and sent as
@@ -207,7 +217,7 @@ ${action ? `<a class="pg-act" href="${action.url}">${esc(action.name)}</a>` : ''
     songScript: songOn ? `\n<audio class="song-audio" preload="none" src="/audio/the-farmers-call.mp3"></audio><script src="/js/song.js?v=${jsVersion}" defer></script>` : '',
   });
   const file = url.endsWith('/') ? path.join(DIST, url, 'index.html') : path.join(DIST, url);
-  writeFile(file, html);
+  writeFile(file, markHere(html, url));
   pageCount++;
   if (noindex || !inSitemap) return;
   // Honest lastmod: hash the page without the weekly date stamp; only a real change bumps it.
