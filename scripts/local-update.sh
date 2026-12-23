@@ -90,7 +90,12 @@ rm -rf "$TMP"
 rm -f "$MANUAL"/*.csv
 mv "$MANUAL/mpi.csv.new" "$MANUAL/mpi.csv"
 mv "$MANUAL/supplement.csv.new" "$MANUAL/supplement.csv"
-[ -f "$MANUAL/recalls.json.new" ] && mv "$MANUAL/recalls.json.new" "$MANUAL/recalls.json"
+if [ -f "$MANUAL/recalls.json.new" ]; then
+  mv "$MANUAL/recalls.json.new" "$MANUAL/recalls.json"
+else
+  # No new recall file this week: drop last week's so the build reuses its saved copy and labels it out of date.
+  rm -f "$MANUAL/recalls.json"
+fi
 
 if [ -n "${DRY_RUN:-}" ]; then
   log "DRY_RUN: checks passed; would commit and push $MANUAL now."

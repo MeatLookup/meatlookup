@@ -232,7 +232,7 @@ ${f.exemptions.custom || religious.length || f.cellCultured ? `<h2>Exemptions an
 ${byNumber.length ? `<h3>Recall notice lists this EST number</h3><ul class="recall-list">${byNumber.map((x) => recallItem(x.r, { showFacilities: false })).join('')}</ul>` : ''}
 ${byName.length ? `<h3>Possibly related recall (company name match)</h3><ul class="recall-list">${byName.map((x) => recallItem(x.r, { showFacilities: false })).join('')}</ul>` : ''}
 ${linked.length ? RECALL_NOTE : '<p>No FSIS recall notices in our records list this facility\'s EST numbers.</p>'}
-${meta.recallsStale ? '<p class="muted small">The FSIS recall feed was unavailable at the last update; recall info may be a week old.</p>' : ''}
+${meta.recallsStale ? '<p class="muted small">Recalls were not refreshed at the last data update, so recent recalls may be missing.</p>' : ''}
 
 ${groupsHere.length && f.stateSlug ? `<h2>More ${esc(f.stateName)} processors</h2><ul class="grid-links">${groupsHere.map((g) => `<li><a href="/state/${f.stateSlug}/${g}/">${esc(groupLabel(g))} processors in ${esc(f.stateName)}</a></li>`).join('')}<li><a href="/state/${f.stateSlug}/">All ${esc(f.stateName)} facilities</a></li></ul>` : ''}
 
@@ -400,7 +400,7 @@ page('/recalls/', {
   crumbs: [{ name: 'Recalls', url: '/recalls/' }],
   body: `<h1>Recent meat and poultry recalls</h1>
 <p class="lede">The latest FSIS recalls and public health alerts. Each links to the official FSIS notice.</p>
-${meta.recallsStale ? '<p class="callout">The FSIS recall feed was unavailable at the last update. This list may be a week old.</p>' : ''}
+${meta.recallsStale ? '<p class="callout">Recalls were not refreshed at the last data update, so this list may be missing recent recalls. See <a href="${cfg.fsis.recallsPage}" rel="nofollow noopener" target="_blank">FSIS recalls</a> for the latest.</p>' : ''}
 ${RECALL_NOTE}
 <ul class="recall-list">${recentRecalls.map((r) => recallItem(r)).join('')}</ul>
 <h2>By year</h2><ul class="grid-links">${years.map((y) => `<li><a href="/recalls/${y}/">${y}</a></li>`).join('')}</ul>`,
