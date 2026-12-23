@@ -1,6 +1,75 @@
-/* /state/ hub: the plants-by-state table (scripts/lib/state-table.mjs; moved off the home page 2026-12-23). A white
-   card with no inner scroll box; the header row sticks under the top bar. Under 700px each state is a stacked row:
-   the name with its total, then the four type counts on one line. Tokens from ds.css. */
+/* /state/ hub, design v2 (scripts/lib/state-hub.mjs, 2026-12-23): full-bleed farm painting with the card over it,
+   "On the map" (tile map from home-map.css, top 10 beside it from 1100px), the A to Z list in three cards, and the
+   plants-by-type table in a closed <details>. Tokens from ds.css; light and dark. */
+
+/* Hero: painting band (200px phones, 380px from 900px), the card pulled up over its bottom. */
+.shb { position: relative; margin-bottom: 8px; }
+.shb-art { position: relative; margin-inline: calc(50% - 50vw); height: 200px; overflow: hidden; background: #9db3c9; }
+.shb-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; }
+.shb-card { position: relative; z-index: 2; margin-top: -56px; padding: 18px 16px 14px; background: var(--card); border-radius: 18px; box-shadow: 0 10px 30px rgba(30,20,10,.16), 0 1px 3px rgba(30,20,10,.1); }
+.shb-stat { display: inline-flex; flex-wrap: wrap; gap: 0 5px; align-items: baseline; margin: 0 0 12px; padding: 5px 11px; border-radius: 8px; background: var(--accent-soft); color: var(--text); font-size: 12.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.shb-stat b { font-weight: 700; color: var(--accent-press); }
+.shb-kicker { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.shb h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; color: var(--text); }
+.shb-sub { margin: 0 0 14px; font-size: 15px; line-height: 1.4; color: var(--text); max-width: 34em; }
+.shb-find { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
+.shb-field { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: var(--field); }
+.shb-field .ico { flex: none; width: 18px; height: 18px; color: var(--text2); }
+.shb-field input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--text); padding: 10px 0; outline: none; }
+.shb-field input::placeholder { color: var(--ph); opacity: 1; }
+.shb-field:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.shb-loc { flex: 1 1 100%; min-height: 48px; border-radius: 12px; font-size: 16px; }
+.shb-loc .ico { width: 18px; height: 18px; }
+.shb-loc:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.shb-loc[aria-busy="true"] { opacity: .8; cursor: progress; }
+.shq-list { position: absolute; z-index: 5; left: 0; right: 0; top: 52px; margin: 0; padding: 4px 0; list-style: none; max-height: 300px; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border-radius: 12px; box-shadow: 0 12px 32px rgba(20,15,10,.22), 0 0 0 1px var(--sep); }
+.shq-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; cursor: pointer; color: var(--text); font-size: 16px; }
+.shq-list li[hidden] { display: none; }
+.shq-list li:hover, .shq-list li[aria-selected="true"] { background: var(--hover); }
+.shq-list li[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--accent); }
+.shq-n { color: var(--text2); font-variant-numeric: tabular-nums; font-size: 14px; }
+.shq-none { padding: 12px 14px; color: var(--text2); font-size: 15px; }
+.shb-status { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--text); }
+.shb-status:empty { display: none; }
+.shb-meta { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--text2); }
+@media (max-width: 359px) { .shb h1 { font-size: 27px; } }
+@media (min-width: 900px) {
+  body.state-hub .wrap { padding-top: 0; }
+  .shb-art { height: 380px; width: calc(100vw - var(--side-w, 0px)); margin-inline: 0; margin-left: calc(50% - (100vw - var(--side-w, 0px)) / 2); }
+  .shb-img { object-position: 50% 45%; }
+  .shb-card { max-width: 620px; margin-top: -160px; padding: 24px 28px 20px; border-radius: 20px; }
+  .shb-stat { position: absolute; top: 22px; right: 24px; margin: 0; }
+  .shb h1 { font-size: 44px; }
+  .shb-sub { font-size: 17px; margin-bottom: 20px; max-width: 28em; }
+  .shb-field { flex: 1 1 0; }
+  .shb-loc { flex: none; padding: 0 20px; }
+  .shq-list { right: auto; width: min(380px, 100%); }
+}
+
+/* Section heads shared by the map and the A to Z list. */
+.sh-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; }
+.sh-head .sec-h { margin-left: 4px; }
+.sh-note { margin: 0 4px 7px; font-size: 13px; line-height: 1.4; color: var(--text2); }
+.shm-side .group-foot { margin-inline: 4px; }
+@media (min-width: 1100px) { .shm-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; } }
+@media (min-width: 900px) and (max-width: 1099px) { .shm-side { margin-top: 16px; } }
+
+/* A to Z: one list on phones (three cards stacked), three columns from 900px. */
+.sha { margin-top: 8px; }
+.sha-cols { display: grid; gap: 12px; }
+.sha-cols .group + .group { margin-top: 0; }
+@media (max-width: 899.98px) { .sha-cols { gap: 0; } .sha-cols .group:not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; } .sha-cols .group:not(:first-child) { border-top-left-radius: 0; border-top-right-radius: 0; } .sha-cols .group + .group .row:first-child::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--sep); } }
+@media (min-width: 900px) { .sha-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; } }
+.sht { margin-top: 24px; }
+.sht > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 48px; padding: 0 16px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); cursor: pointer; font-weight: 600; color: var(--text); list-style: none; }
+.sht > summary::-webkit-details-marker { display: none; }
+.sht > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--text2); border-bottom: 2px solid var(--text2); transform: rotate(45deg); }
+.sht[open] > summary::after { transform: rotate(-135deg); }
+.sht > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sht-sub { font-weight: 400; font-size: 13px; color: var(--text2); }
+.sht[open] > summary { margin-bottom: 12px; }
+
+/* The plants-by-type table (state-table.mjs). */
 .sh-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); }
 .sh-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
 .sh-table th, .sh-table td { padding: 0 14px; height: 44px; text-align: right; border-bottom: 1px solid var(--sep); }

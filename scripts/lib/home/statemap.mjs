@@ -10,18 +10,24 @@ const MOVE = { PR: [8, 10], VI: [8, 11] };
 export const STEPS = [[60, 'under 60'], [150, '60 to 150'], [300, '150 to 300'], [Infinity, 'over 300']];
 const step = (n) => (n < 60 ? 1 : n < 150 ? 2 : n <= 300 ? 3 : 4);
 
-export function stateMapSection(d) {
-  const { stateIndexItems, rowHtml, sectionThumb, browseN } = d;
+// The tile grid and legend alone, shared by the home "Browse by state" section and the /state/ hub
+// (scripts/lib/state-hub.mjs). CSS: static/css/home-map.css (linked on both pages).
+export function tileGrid(stateIndexItems) {
   const num = (n) => n.toLocaleString('en-US');
   const by = Object.fromEntries(stateIndexItems.map((s) => [s.st, s]));
-  const tiles = TILE_MAP.map(([code, r, c]) => {
+  return `<ol class="hm-grid">${TILE_MAP.map(([code, r, c]) => {
     const [row, col] = MOVE[code] ?? [r, c];
     const s = by[code];
     const pos = `grid-area:${row + 1}/${col + 1}`;
     if (!s) return `<li style="${pos}"><span class="hm-t hm-0" aria-hidden="true"><b>${code}</b></span></li>`;
     return `<li style="${pos}"><a class="hm-t hm-${step(s.n)}" href="/state/${s.slug}/" aria-label="${esc(s.name)}, ${num(s.n)} facilities"><b>${code}</b><span>${num(s.n)}</span></a></li>`;
-  }).join('');
-  const legend = `<ul class="hm-legend" aria-label="Legend">${STEPS.map(([, t], i) => `<li><i class="hm-${i + 1}"></i>${t}</li>`).join('')}</ul>`;
+  }).join('')}</ol>`;
+}
+export const mapLegend = () => `<ul class="hm-legend" aria-label="Legend">${STEPS.map(([, t], i) => `<li><i class="hm-${i + 1}"></i>${t}</li>`).join('')}</ul>`;
+
+export function stateMapSection(d) {
+  const { stateIndexItems, rowHtml, sectionThumb, browseN } = d;
+  const num = (n) => n.toLocaleString('en-US');
   const top = [...stateIndexItems].sort((a, b) => b.n - a.n).slice(0, 10);
   const all = stateIndexItems.length;
   const list = `<div class="hm-side desk-only"><div class="group hm-top">${top.map((s) => rowHtml({ url: `/state/${s.slug}/`, title: s.name, val: num(s.n) })).join('')}${rowHtml({ url: '/state/', title: `All ${all} states & territories, A to Z` })}</div>
@@ -35,7 +41,7 @@ export function stateMapSection(d) {
   return `<section class="hm" id="states" aria-labelledby="hm-h">
 <div class="hm-head"><h2 class="sec-h" id="hm-h">Browse by state<span class="desk-only"> · ${all} states &amp; territories</span></h2><p class="hm-note desk-only">Darker = more inspected facilities · tap a state</p></div>
 <div class="hm-wrap">
-  <div class="hm-map"><ol class="hm-grid">${tiles}</ol>${legend}<p class="hm-note mob-only">Darker = more inspected facilities. Tap a state.</p></div>
+  <div class="hm-map">${tileGrid(stateIndexItems)}${mapLegend()}<p class="hm-note mob-only">Darker = more inspected facilities. Tap a state.</p></div>
   ${list}
 </div>
 ${browse}
