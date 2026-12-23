@@ -8,7 +8,7 @@ import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody } from './lib/page-facility.mjs';
 import { animalListPage } from './lib/page-list.mjs';
-import { thumbImg, farmBanner, stateBanner, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
+import { thumbImg, farmBanner, stateHero, sectionHero, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
 import { nearbyMap } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { companyPages } from './lib/page-company.mjs';
@@ -367,8 +367,8 @@ for (const st of statesWithFacilities) {
     jsonld: [itemList(`USDA-inspected facilities in ${name}`, list)],
     scripts: ['filters.js', 'nearme.js'],
     bodyClass: 'state-page',
-    body: `${stateBanner(slug, name)}<div class="pg-head"><h1>${esc(name)}</h1><p class="pg-sub">${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}</p></div>
-<div class="tiles">
+    body: `${stateHero(slug, name, plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities'))}
+<div class="tiles ph-tiles">
   <div class="tile"><b>${counts.verySmall}</b><span>very small plants</span></div>
   <div class="tile"><b>${counts.meatSlaughter}</b><span>slaughter livestock</span></div>
   <div class="tile"><b>${counts.poultrySlaughter}</b><span>slaughter poultry</span></div>
@@ -472,7 +472,7 @@ page('/cell-cultured/', {
   crumbs: [{ name: 'Cell-cultured', url: '/cell-cultured/' }],
   jsonld: cell.length ? [itemList('Cell-cultured facilities', cell)] : [],
   scripts: cell.length ? ['filters.js'] : [],
-  body: `<h1>Cell-cultured meat and poultry facilities</h1>
+  body: `${sectionHero('cell-cultured', 'Cell-cultured meat and poultry facilities')}
 <p class="lede">Facilities with a USDA grant of inspection for cell-cultured (sometimes called lab-grown or cultivated) products.</p>
 ${cellExplainerHtml()}
 ${cell.length ? facilityTable(cell, { filters: false }) : '<p>No facilities with a cell-cultured grant appear in this week\'s FSIS data.</p>'}`,
@@ -488,7 +488,7 @@ page('/recalls/', {
   title: 'Recent USDA Meat & Poultry Recalls',
   description: 'Recent FSIS meat, poultry and egg product recalls and public health alerts, linked to the facilities whose EST numbers the notices list.',
   crumbs: [{ name: 'Recalls', url: '/recalls/' }],
-  body: `${sceneBanner('kitchen', true)}<h1>Recent meat and poultry recalls</h1>
+  body: `${sectionHero('recalls', 'Recent meat and poultry recalls')}
 <p class="lede">The latest FSIS recalls and public health alerts. Each links to the official FSIS notice.</p>
 ${meta.recallsStale ? `<p class="callout">Recalls were not refreshed at the last data update, so this list may be missing recent recalls. See <a href="${esc(cfg.fsis.recallsPage)}" rel="nofollow noopener" target="_blank">FSIS recalls</a> for the latest.</p>` : ''}
 ${RECALL_NOTE}
@@ -516,7 +516,7 @@ page('/changes/', {
   title: 'New and Closed USDA Meat & Poultry Facilities',
   description: 'USDA-inspected meat and poultry facilities with a new grant of inspection or gone inactive in the past 90 days, from FSIS grant dates and FSIS\'s inactive establishment list.',
   crumbs: [{ name: 'New & closed', url: '/changes/' }],
-  body: `${sceneBanner('ribbon', true)}<h1>New and no-longer-listed facilities</h1>
+  body: `${sectionHero('changes', 'New and no-longer-listed facilities')}
 <p class="lede">New grants of inspection and plants gone inactive in the past 90 days${recent.length ? ', plus weekly differences in FSIS\'s directory over the same 90 days' : ''}. A plant counts as new when its FSIS grant date falls in the past 90 days. ${recent.length ? '"No longer listed" and "gone inactive" can' : '"Gone inactive" can'} mean a plant closed, merged or changed numbers.</p>
 ${(() => {
   const closed = inactive.filter((f) => f.inactiveDate && f.inactiveDate >= RECENT_SINCE).sort((a, b) => b.inactiveDate.localeCompare(a.inactiveDate));
@@ -552,7 +552,7 @@ page('/help/', {
   title: 'Help: EST Numbers, Labels and Finding a Processor',
   description: 'How to read the EST number on meat, what the prefixes mean, "Product of USA" labels, and how farmers book a USDA processor.',
   crumbs: [{ name: 'Help', url: '/help/' }],
-  body: `<h1>Help</h1><ul class="prose">${helpPages.map((h) => `<li><a href="/help/${h.slug}/">${esc(h.title)}</a><br><span class="muted small">${esc(h.description)}</span></li>`).join('')}</ul>`,
+  body: `${sectionHero('help', 'Help')}<ul class="prose">${helpPages.map((h) => `<li><a href="/help/${h.slug}/">${esc(h.title)}</a><br><span class="muted small">${esc(h.description)}</span></li>`).join('')}</ul>`,
 });
 for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''))) {
   const a = fragment('about', slug);
@@ -565,7 +565,7 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
     license: 'https://www.usa.gov/government-works',
     spatialCoverage: 'United States',
   }] : [];
-  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, body: `<h1>${esc(a.title)}</h1>${a.html}` });
+  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, body: `${slug === 'methodology' ? sectionHero('methodology', esc(a.title)) : `<h1>${esc(a.title)}</h1>`}${a.html}` });
 }
 
 // ---------- search page ----------
