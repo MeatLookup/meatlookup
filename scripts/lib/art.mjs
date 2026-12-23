@@ -151,6 +151,10 @@ const SCENES = {
   butcher: { alt: 'Watercolor painting of a butcher counter with sausages in a glass case', pos: '50% 70%' },
   family: { alt: 'Watercolor painting of a family sharing a meal at an outdoor table', pos: '50% 40%' },
   port: { alt: 'Watercolor of a container ship at a port with cranes and stacked shipping containers', pos: '50% 60%' },
+  porch: { alt: 'Watercolor of two rocking chairs, a lantern and a book on a sunny porch with flowers', pos: '50% 60%' },
+  desk: { alt: 'Watercolor of an open book, a magnifying glass and daisies on a desk by a window over green fields', pos: '50% 80%' },
+  ribbon: { alt: 'Watercolor of a factory building wrapped in a big red ribbon and bow', pos: '50% 100%' },
+  kitchen: { alt: 'Watercolor of a sunny kitchen with wrapped meat on a wooden island', pos: '50% 60%' },
 };
 // eager = the page's first image (help pages); home sections are further down, so lazy.
 export function sceneBanner(name, eager = false) {

@@ -488,7 +488,7 @@ page('/recalls/', {
   title: 'Recent USDA Meat & Poultry Recalls',
   description: 'Recent FSIS meat, poultry and egg product recalls and public health alerts, linked to the facilities whose EST numbers the notices list.',
   crumbs: [{ name: 'Recalls', url: '/recalls/' }],
-  body: `<h1>Recent meat and poultry recalls</h1>
+  body: `${sceneBanner('kitchen', true)}<h1>Recent meat and poultry recalls</h1>
 <p class="lede">The latest FSIS recalls and public health alerts. Each links to the official FSIS notice.</p>
 ${meta.recallsStale ? `<p class="callout">Recalls were not refreshed at the last data update, so this list may be missing recent recalls. See <a href="${esc(cfg.fsis.recallsPage)}" rel="nofollow noopener" target="_blank">FSIS recalls</a> for the latest.</p>` : ''}
 ${RECALL_NOTE}
@@ -516,7 +516,7 @@ page('/changes/', {
   title: 'New and Closed USDA Meat & Poultry Facilities',
   description: 'USDA-inspected meat and poultry facilities with a new grant of inspection or gone inactive in the past 90 days, from FSIS grant dates and FSIS\'s inactive establishment list.',
   crumbs: [{ name: 'New & closed', url: '/changes/' }],
-  body: `<h1>New and no-longer-listed facilities</h1>
+  body: `${sceneBanner('ribbon', true)}<h1>New and no-longer-listed facilities</h1>
 <p class="lede">New grants of inspection and plants gone inactive in the past 90 days${recent.length ? ', plus weekly differences in FSIS\'s directory over the same 90 days' : ''}. A plant counts as new when its FSIS grant date falls in the past 90 days. ${recent.length ? '"No longer listed" and "gone inactive" can' : '"Gone inactive" can'} mean a plant closed, merged or changed numbers.</p>
 ${(() => {
   const closed = inactive.filter((f) => f.inactiveDate && f.inactiveDate >= RECENT_SINCE).sort((a, b) => b.inactiveDate.localeCompare(a.inactiveDate));
@@ -572,7 +572,7 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
 page('/search/', {
   title: 'EST Number Lookup', description: 'Look up a USDA establishment (EST) number from a meat, poultry or egg product package.',
   crumbs: [{ name: 'Search', url: '/search/' }], noindex: true,
-  body: `<h1>EST number lookup</h1>
+  body: `${sceneBanner('desk', true)}<h1>EST number lookup</h1>
 <form id="search-page" class="big-search" action="/search/" method="get" data-est-search data-results="search-results"><label class="sr-only" for="q">EST number</label><input id="q" name="q" placeholder="EST. 1234, P-1234, G1632" autofocus><button>Look up</button></form>
 <div id="search-results" class="results" aria-live="polite"></div>
 <noscript><p>Search needs JavaScript. You can browse <a href="/state/">facilities by state</a> instead.</p></noscript>`,
@@ -595,7 +595,7 @@ page('/saved/', {
   title: 'Saved facilities', description: 'Facilities you saved on this device.', noindex: true, inSitemap: false,
   crumbs: [{ name: 'Saved', url: '/saved/' }],
   scripts: ['saved.js'],
-  body: `<div class="pg-head"><h1>Saved</h1><p class="pg-sub">Facilities you saved stay on this device. Nothing is sent anywhere.</p></div>
+  body: `${sceneBanner('porch', true)}<div class="pg-head"><h1>Saved</h1><p class="pg-sub">Facilities you saved stay on this device. Nothing is sent anywhere.</p></div>
 <div id="saved-list" class="group" hidden></div>
 <div id="saved-empty" class="group group-pad">${pastureImg()}<p class="saved-empty">No saved facilities yet. Tap the bookmark on a facility page to keep it here.</p></div>
 <noscript><p class="group-foot">Saving needs JavaScript.</p></noscript>`,
