@@ -520,7 +520,7 @@ changing a colour or the grain: the noise darkens single pixels, flat-colour mat
 
 **Contrast (WCAG ratio, computed from these hex values, 2026-12-23).** Accent on white 5.45, on `--bg` 4.89, on
 `--side-bg` 4.51; white on accent 5.45; `--text2` on white 5.99, on `--bg` 5.37, on `--side-bg` 4.95, on the
-sidebar hover #e0e0e6 4.55; tab bar idle #6c6c70 4.97; placeholder #58585d on the grey field 5.53; chips 6.14
+sidebar hover #e0e0e6 4.55; tab bar idle #5e5e63 (was #6c6c70, darkened 2026-12-23 for the thank-you watermark); placeholder #58585d on the grey field 5.53; chips 6.14
 (exempt) to 7.65 (processing); notice text 10.35, notice link 4.93; soft button 6.08; white letters on the animal
 squares 5.81 (pork) to 8.68 (bison). Recheck with a script after changing any colour; keep everything 4.5 or more.
 Tap targets: rows, pills, segments, tabs, back links and footer links are 44px or taller.
@@ -626,6 +626,10 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
 - Look (`ds.css`, "Build watermark" block): Georgia italic bold with a terracotta, plum, slate gradient text fill (stops mixed 28% toward `--text`; dark mode uses lighter stops mixed 55% and a 30% halo) and a faint watercolour halo. Desktop: 40px number over an 11px "Built <date>" line at the right end of the top bar (v2 frame). Phones: 14px, top centre of the page (absolute, never pushes content, clear of the back link, `.pg-act` and facility buttons); on the home page 22px in the slim top bar, left of the info button.
 - Measured 2026-12-23 on the real pixels (text hidden vs shown, 75th percentile of text pixels, worst third of the gradient): big number 5.56:1 desktop, 6.57:1 phones; date line 4.71:1. CLS 0, no overflow and no text under the phone mark at 320, 390 and 1440 on /, /recalls/, /state/alabama/, /est/g1016/, /changes/, /saved/, /search/, /cell-cultured/, /help/, /about/methodology/. The site has no dark theme yet, so dark-scheme results equal light; recheck if one is added.
 - v2 frame (2026-12-23), same method: top bar number 6.52:1 light / 8.66:1 dark (was 3.27 dark before the lighter dark stops), date line 8.04 / 8.41; phone mark 6.64 / 8.61.
+
+### Thank-you watermark (owner request 2026-12-23: "thank you on the sticky footer like a watermark", "on small devices")
+- Phones only: `.tabbar::before` in `ds.css` ("Thank-you watermark" block, right after the tab bar rules) draws "Thank you, farmers" in the build watermark's family (Georgia italic bold, terracotta, plum, slate gradient; lighter stops in dark mode) at `clamp(28px, 10vw, 46px)`, centred behind the tabs (tabs are `position: relative; z-index: 1`), opacity .1 light / .08 dark. No template change: CSS text with empty alt (`content: "..." / ""`), so screen readers skip it; `pointer-events: none`; the tab bar is hidden from 900px and in print, so the watermark is too. No desktop watermark (owner: small devices only).
+- To make room for it the light `--tab-fg` went from #6c6c70 to #5e5e63. Measured 2026-12-23 on the real pixels (tab text and icons made transparent, worst pixel under every tab box, the bar over real page content): light 4.90:1 or better (was 4.80 with no watermark and the old grey), dark 5.61:1 or better, at 320 and 390 on /, /state/alabama/beef/, /est/m20434/. CLS 0 and no overflow there and at 1440 and 1920. At .06 opacity with the old grey it measured 4.44, so do not raise the opacity or lighten `--tab-fg` without remeasuring.
 
 ## Companies leaderboard, /company/ pages and Small vs big (2026-12-23, plan parts 6 and 6c)
 
