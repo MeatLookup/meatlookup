@@ -28,7 +28,7 @@
         r._d = miles;
         var cell = r.querySelector('.dist');
         if (!cell) { cell = document.createElement('td'); cell.className = 'dist num'; r.insertBefore(cell, r.firstChild); }
-        cell.textContent = isFinite(miles) ? (miles < 10 ? miles.toFixed(1) : Math.round(miles)) : '–';
+        cell.textContent = isFinite(miles) ? (miles < 10 ? miles.toFixed(1) : Math.round(miles)) : 'n/a';
       });
       rows.sort(function (a, b) { return a._d - b._d; }).forEach(function (r) { tbody.appendChild(r); });
       if (status) status.textContent = 'Sorted by straight-line distance from you. Your location stays on this device.';
