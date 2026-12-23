@@ -1,6 +1,6 @@
 // Home v2 "Browse by state": the shared tile grid (TILE_MAP in scripts/lib/usmap.mjs) drawn as HTML links, each
 // tile shaded in 4 steps by its active plant count, with a text legend (colour is never the only cue: every tile
-// also prints its count from 600px, and its accessible name says it). Desktop: the 10 states with the most plants
+// also prints its count once the map box is 520px wide, and its accessible name says it). Desktop: the 10 states with the most plants
 // beside it. Phones: the map, then the Browse rows. Counts are stateIndexItems (active plants per state).
 import { esc } from '../util.mjs';
 import { TILE_MAP } from '../usmap.mjs';
