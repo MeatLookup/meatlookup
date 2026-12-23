@@ -1,5 +1,6 @@
 // Owner's paintings (static/img/animals/, made by scripts/animal-images.py). See CLAUDE.md "Animal paintings".
 // Banners carry a plain alt; thumbnails sit next to a text label, so they are decorative (alt="").
+import fs from 'node:fs';
 import { esc } from './util.mjs';
 
 const DIR = '/img/animals';
@@ -49,6 +50,30 @@ export function animalBanner(slug) {
 export function farmBanner() {
   const src = (w) => `${DIR}/farmland-${w}.webp`;
   return `<figure class="art-banner art-farm"><img src="${src(1600)}" srcset="${src(800)} 800w, ${src(1600)} 1600w" sizes="${SIZES}" width="1600" height="400" alt="Green farm fields beside a river at sunrise" fetchpriority="high" decoding="async"></figure>`;
+}
+
+// Per-state banner: the owner's painting of that state when static/img/states/<slug>-800.webp and -1280.webp exist
+// (made by scripts/state-images.py), else the farm land banner. Adding a state = dropping its two files in (plus an
+// alt line below; without one the alt is a generic "Watercolor of a farm landscape in <State>").
+const STATE_DIR = new URL('../../static/img/states/', import.meta.url);
+const STATE_ALT = {
+  alabama: 'Watercolor of a white farmhouse with chickens and planted rows in Alabama',
+  alaska: 'Watercolor of a farmhouse and red barns by a lake below snowy mountains in Alaska',
+  arizona: 'Watercolor of saguaro cactus, a windmill and a small ranch house below red cliffs in Arizona',
+  arkansas: 'Watercolor of a red barn and farmhouse beside a pond in Arkansas',
+  california: 'Watercolor of a farmhouse with a red tile roof and golden hills in California',
+  colorado: 'Watercolor of a ranch house and wooden barns below snowy peaks in Colorado',
+  connecticut: 'Watercolor of a white farmhouse, a church steeple and autumn trees in Connecticut',
+  delaware: 'Watercolor of a farmhouse on a green rise above a pond in Delaware',
+  florida: 'Watercolor of a white farmhouse with palm trees, cows and a pond in Florida',
+  georgia: 'Watercolor of a white farmhouse on a dirt road with blossoming peach trees in Georgia',
+};
+const hasStateArt = (slug) => [800, 1280].every((w) => fs.existsSync(new URL(`${slug}-${w}.webp`, STATE_DIR)));
+export function stateBanner(slug, name) {
+  if (!hasStateArt(slug)) return farmBanner();
+  const src = (w) => `/img/states/${slug}-${w}.webp`;
+  const alt = STATE_ALT[slug] ?? `Watercolor of a farm landscape in ${name}`;
+  return `<figure class="art-banner art-farm"><img src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="${SIZES}" width="1280" height="427" alt="${esc(alt)}" fetchpriority="high" decoding="async"></figure>`;
 }
 
 // Home hero: the owner's field watercolour (1680x720), full width behind the headline and search. The page's first
