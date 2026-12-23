@@ -14,6 +14,7 @@ import { thumbImg, animalTile, farmBanner, stateArt, sectionHero, pastureImg, sc
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { recallsPages } from './lib/page-recalls.mjs';
+import { helpEstPage } from './lib/page-help-est.mjs';
 import { companyPages } from './lib/page-company.mjs';
 import { importsPages } from './lib/home/imports.mjs';
 import { cellExplainerHtml } from './lib/home/labgrown.mjs';
@@ -56,8 +57,9 @@ writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const facCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-facility.css'), 'utf8')).slice(0, 8);
 const rcCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-recalls.css'), 'utf8')).slice(0, 8);
+const heCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-help-est.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js', 'statehub.js', 'recalls.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js', 'statehub.js', 'recalls.js', 'help-est.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
 // Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
 // phone tab bar and a round play button with a progress ring in the desktop top bar. One <audio> (songScript) for
@@ -584,6 +586,16 @@ const helpOrder = ['find-est-number', 'est-prefixes', 'product-of-usa', 'book-a-
 helpSlugs.sort((a, b) => (helpOrder.indexOf(a) + 1 || 99) - (helpOrder.indexOf(b) + 1 || 99));
 const helpPages = helpSlugs.map((s) => ({ slug: s, ...fragment('help', s) }));
 for (const h of helpPages) {
+  // "Where is the EST number" (design v2): own layout in scripts/lib/page-help-est.mjs; the template keeps title + description.
+  if (h.slug === 'find-est-number') {
+    page(`/help/${h.slug}/`, {
+      title: h.title, description: h.description,
+      crumbs: [{ name: 'Help', url: '/help/' }, { name: 'Where is the EST number', url: `/help/${h.slug}/` }],
+      head: `\n<link rel="stylesheet" href="/css/lay-help-est.css?v=${heCssVersion}">`, bodyClass: 'lay-he', scripts: ['help-est.js'],
+      body: helpEstPage({ estIndex }),
+    });
+    continue;
+  }
   page(`/help/${h.slug}/`, {
     title: h.title, description: h.description,
     crumbs: [{ name: 'Help', url: '/help/' }, { name: h.title.split(/[:?(]/)[0].trim(), url: `/help/${h.slug}/` }],
