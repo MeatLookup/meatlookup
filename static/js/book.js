@@ -22,6 +22,14 @@
     }
   };
   form.addEventListener('change', update);
+  // On narrow screens the animal row slides sideways: keep the picked animal in view (row only, never the page).
+  var seg = form.querySelector('.bk-seg');
+  form.addEventListener('change', function (e) {
+    if (e.target.name !== 'animal' || !seg) return;
+    var r = seg.getBoundingClientRect(), l = e.target.parentNode.getBoundingClientRect();
+    if (l.left < r.left) seg.scrollLeft -= r.left - l.left;
+    else if (l.right > r.right) seg.scrollLeft += l.right - r.right;
+  });
   form.addEventListener('submit', function (e) { e.preventDefault(); location.href = target().url; });
   update();
 

@@ -18,7 +18,10 @@
 
 /* Finder: animal segments, state, Find button */
 .bk-find { margin-top: 16px; display: grid; gap: 10px; }
-.bk-seg > label { font-size: 14px; }
+.bk-seg { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.bk-seg::-webkit-scrollbar { display: none; }
+.bk-seg > label { flex: 1 0 auto; padding: 0 10px; font-size: 14px; }
+.bk-seg > label > span { white-space: nowrap; }
 .bk-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .bk-row select { flex: 1 1 160px; min-width: 0; min-height: 48px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; }
 .bk-find.sp-on .sp-field { display: flex; }
@@ -93,7 +96,6 @@ html:not(.bk-on) .bk-js { visibility: hidden; }
 }
 
 @media (max-width: 359px) {
-  .bk-seg > label { font-size: 13px; padding: 0 1px; }
   .bk-card h1 { font-size: 27px; }
 }
 
