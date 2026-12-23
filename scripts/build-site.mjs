@@ -8,7 +8,7 @@ import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody } from './lib/page-facility.mjs';
 import { animalListPage } from './lib/page-list.mjs';
-import { thumbImg, farmBanner, pastureImg, ANIMAL_TEX } from './lib/art.mjs';
+import { thumbImg, farmBanner, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
 import { nearbyMap } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { companyPages } from './lib/page-company.mjs';
@@ -545,7 +545,7 @@ for (const h of helpPages) {
   page(`/help/${h.slug}/`, {
     title: h.title, description: h.description,
     crumbs: [{ name: 'Help', url: '/help/' }, { name: h.title.split(/[:?(]/)[0].trim(), url: `/help/${h.slug}/` }],
-    body: `<article class="prose"><h1>${esc(h.title)}</h1>${h.html}</article>`,
+    body: `${h.scene ? sceneBanner(h.scene, true) : ''}<article class="prose"><h1>${esc(h.title)}</h1>${h.html}</article>`,
   });
 }
 page('/help/', {

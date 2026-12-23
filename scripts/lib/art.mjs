@@ -75,3 +75,20 @@ export function cardImg(key) {
 export function pastureImg() {
   return `<img class="art-saved" src="${DIR}/pasture-480.webp" width="480" height="240" alt="" loading="lazy" decoding="async">`;
 }
+
+// Scene paintings (static/img/scenes/, made by scripts/scene-images.py): 5:2 strips, 3:1 from 900px like the
+// animal banners. Illustrations, not real places or plants: never caption them as one.
+const SCENES = {
+  farm: { alt: 'Watercolor painting of a red barn and silo with cows grazing at sunset', pos: '50% 55%' },
+  processing: { alt: 'Watercolor painting of a bright processing room with workers in hairnets at steel tables', pos: '50% 60%' },
+  butcher: { alt: 'Watercolor painting of a butcher counter with sausages in a glass case', pos: '50% 70%' },
+  family: { alt: 'Watercolor painting of a family sharing a meal at an outdoor table', pos: '50% 40%' },
+};
+// eager = the page's first image (help pages); home sections are further down, so lazy.
+export function sceneBanner(name, eager = false) {
+  const s = SCENES[name];
+  if (!s) return '';
+  const src = (w) => `/img/scenes/${name}-${w}.webp`;
+  const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
+  return `<figure class="art-banner art-scene"><img src="${src(960)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="${SIZES}" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" ${load} decoding="async"></figure>`;
+}

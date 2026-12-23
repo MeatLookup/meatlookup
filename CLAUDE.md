@@ -666,6 +666,13 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
 | `../hero-field-1200/1680.webp` (in `static/img/`) | the whole 1680x720 field watercolour (source `field.png`), q80, 135 / 223 KB | Home hero (`heroImg()`) |
 
+- **Scene paintings** (owner, 2026-12-23): `static/img/scenes/<farm|processing|butcher|family>-480/960/1344.webp`,
+  5:2 strips (47 to 123 KB at 1344), made by `python3 -I scripts/scene-images.py <src-dir> static/img/scenes` from the
+  owner's 1344x896 PNGs (kept in `~/Pictures/MeatLookup/scenes/`). `sceneBanner(name, eager)` in `art.mjs`, class
+  `.art-banner.art-scene`. Used: home `label` section (butcher), `sizes` (processing), `finder` (farm), FAQ (family),
+  all lazy; help pages through a `"scene"` key in their front matter, eager: find-est-number (butcher),
+  book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). They are
+  illustrations: never caption one as a real place, plant or business (the chalkboard and poster text is made-up).
 - Code: `scripts/lib/art.mjs` (`ANIMAL_ART` maps group slug to file, alt and desktop `object-position`; `thumbImg`,
   `speciesArtKey`, `animalBanner`, `farmBanner`, `heroImg`, `cardImg`, `pastureImg`, `ANIMAL_TEX`). CSS: the "Owner's paintings"
   and "Animal page textures" blocks at the end of `static/css/pages.css`. Boxes have a fixed `aspect-ratio` (animal

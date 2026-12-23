@@ -4,6 +4,7 @@
 // Input: d.facilities (the array page-home already has); without it, reads data/out/facilities.json.
 import { p, readJSON } from '../util.mjs';
 import { chev } from '../icons.mjs';
+import { sceneBanner } from '../art.mjs';
 
 const KINDS = [
   { key: 'Very small', label: 'Very small', cls: 'sz-vs' },
@@ -26,6 +27,7 @@ export function sizesSection(d = {}) {
 
   return `<section class="hs hs-sizes" id="sizes">
 <h2 class="sec-h">Small vs big</h2>
+${sceneBanner('processing')}
 <div class="group">
 <div class="group-pad">
 <div class="sz-tiles" role="list">${parts.map((k) => `<div class="sz-tile" role="listitem"><b>${num(k.n)}</b><span><i class="sz-key ${k.cls}" aria-hidden="true"></i>${k.label} · ${pctText(k)}</span></div>`).join('')}</div>

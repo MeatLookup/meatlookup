@@ -2,7 +2,7 @@
 // Homepage Upgrade v3" plan, section 3, top to bottom. Every number and row comes from data/out; nothing is invented.
 // Helpers (rowHtml, sideSec, animalIco, fmtShort) are passed in from build-site.mjs so all pages share one look.
 // Sections live in scripts/lib/home/<name>.mjs, each exporting <name>Section(d) where d is the ctx passed to homePage.
-import { heroImg } from './art.mjs';
+import { heroImg, sceneBanner } from './art.mjs';
 import fs from 'node:fs';
 import { esc, sha1 } from './util.mjs';
 import { icon, chev } from './icons.mjs';
@@ -91,9 +91,9 @@ export function homePage(ctx) {
     </div>
   </div>
   </form><p class="group-foot">Call to confirm openings and prices; USDA doesn't publish them. <a href="/help/book-a-usda-processor/">How to book a processor</a>. Deer and wild game are mostly state-regulated and not in this data (<a href="/help/deer-and-wild-game/">why</a>).</p></div>`;
-  const finderSec = `<section class="hs hs-finder home-finder" id="finder"><h2 class="sec-h">Look up a plant or find a processor</h2><div class="hf-grid">${finderCol}${lookupCard}</div></section>`;
+  const finderSec = `<section class="hs hs-finder home-finder" id="finder"><h2 class="sec-h">Look up a plant or find a processor</h2>${sceneBanner('farm')}<div class="hf-grid">${finderCol}${lookupCard}</div></section>`;
 
-  const faqSec = sec('Questions', `<div class="group faq">${FAQ.map((x) => `<div class="faq-item"><h3>${esc(x.q)}</h3><p>${esc(x.a)} <a href="${x.link}">Read more</a></p></div>`).join('')}</div>`, '', 'home-faq', 'faq');
+  const faqSec = sec('Questions', `${sceneBanner('family')}<div class="group faq">${FAQ.map((x) => `<div class="faq-item"><h3>${esc(x.q)}</h3><p>${esc(x.a)} <a href="${x.link}">Read more</a></p></div>`).join('')}</div>`, '', 'home-faq', 'faq');
 
   const browseSec = sec('Browse', `<div class="group">
     ${rowHtml({ url: '/state/', title: 'Processors by state', val: stateIndexItems.length })}

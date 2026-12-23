@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { p } from '../util.mjs';
+import { sceneBanner } from '../art.mjs';
 
 const ECFR = (s) => `https://www.ecfr.gov/current/title-9/section-${s}`;
 const FR_USA = 'https://www.federalregister.gov/documents/2024/03/18/2024-05479/voluntary-labeling-of-fsis-regulated-products-with-us-origin-claims';
@@ -60,6 +61,7 @@ export function labelSection() {
 </li>`).join('\n');
   return `<section class="hs hs-label" id="label">
 <h2 class="sec-h">How to read a meat label</h2>
+${sceneBanner('butcher')}
 <div class="group lbl-card">
 <p class="lbl-intro">Tap a number on this package to see what that part means.</p>
 <figure class="lbl-fig">
