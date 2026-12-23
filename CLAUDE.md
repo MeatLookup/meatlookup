@@ -274,50 +274,59 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
 
 ---
 
-## State and list page layout (2026-12-23, branch lay-state)
+## State and list page layout (v2 2026-12-23, branch v2-state)
 
-Owner mockups "State + beef list · wide" (desktop), "State · Alabama" and "Beef processors · Alabama" (phones).
+Owner mockups "State + beef list · wide" (desktop), "State · Alabama" and "Beef processors · Alabama-2" (phones).
 Applies to the state page (`/state/<slug>/`), every state + animal list and the special lists (custom,
 religious-exemption, halal-exemption, kosher-exemption, largest). Code: the state loop in `scripts/build-site.mjs`,
-`scripts/lib/page-list.mjs` (`animalHero`, `heroCards`, `tileRow`, `listBlock`, `animalListPage`),
-`static/js/list.js`, and `static/css/lay-state.css`, linked only on these pages (`page({ head: LAY_HEAD })`, its own
-`?v=` hash; `body.lay-st`). Shared ds.css, site.css and pages.css were not edited; lay-state.css overrides a few
-pages.css `table.plist` rules (column widths, the hidden phone count line) under `.lay-st`.
+`scripts/lib/page-list.mjs` (`stHead`, `tileRow`, `listBlock`, `animalListPage`), `stateArt` / `animalArt` in
+`scripts/lib/art.mjs`, `static/js/list.js`, and `static/css/lay-state.css`, linked only on these pages
+(`page({ head: LAY_HEAD })`, its own `?v=` hash; `body.lay-st`). Designed for full width up to 1180px with no
+sidebar: these pages pass no `side` (the tile row and the phone rows replace the old sidebar sections).
 
-- **Hero (paintings kept):** state page and special lists use `stateHero` (state painting, title on it); animal lists
-  use `animalHero` (the animal painting in the same `.ph.ph-state` box, H1 "Beef" big plus "processors in Alabama"
-  smaller, so the H1 still says the whole thing). Four number cards (`.ph-tiles`): overlap the hero bottom on phones
-  and up to 1199px; from 1200px they sit on the painting's lower right and the hero text keeps clear of them
-  (`padding-right`). State page cards are the state's; list cards are that list's own (very small, slaughter, process
-  only, custom-exempt). The animal page textures (`body.tex-<slug>`) stay.
-- **Tile row** (`nav.st-tiles`, desktop only): each animal (count, label, the 26px painting thumbnail), then
-  Custom-exempt, Religious exempt., Largest by volume (count = plants on that list, up to 100). The current list is
-  filled with `--accent` / `--on-accent`. Phones keep the state page rows with 48px painting thumbnails, special cases
-  and recent changes (`.state-grid.mob-only`).
-- **List block** (`listBlock`): heading "Beef · 28 plants" (visually hidden on phones for lists whose hero already says
-  it), segmented All / Slaughter / Processing only (only when both kinds exist), pills "Use my location" (becomes
-  "Nearest first" after the browser gives a position; only when some row has coordinates), "Very small only",
-  "Custom-exempt", "Halal / kosher exemption" (rows whose religious exemption is halal or kosher; each pill only
-  when it changes the list). Table columns: Facility + EST (mono), City · County (plus the animals on lists that are
-  not one animal's), Size chip, Work chips (Slaughter, Processing, Custom-exempt, plus "<Halal|Kosher|Religious>
-  exemption" on religious lists and "Slaughter band n of 5" on largest), Phone (`tel:`), and a Distance cell that
-  list.js adds only after a location. Phones: cards (name, EST right, City · County County, chips, CSS chevron; the
-  name link covers the card). Rows carry only `data-i`, `data-size` (v|o), `data-work` (s, p), `data-custom`,
-  `data-rel`, `data-lat/lon`; the CSV is read from the cells.
-- **Aside** (right column from 1200px; on phones the notice sits above the list and the rest after it): the yellow
-  notice ("USDA lists who is inspected, not who has openings or what they charge. Call to check availability
-  and prices; many small plants book months out." + Booking checklist link; the hard-rule sentence wins over the
-  mockup's "Call ahead"), "Export this list as CSV" (rows shown,
-  made on the device) and "Print-friendly list" (`window.print()`; print CSS prints only the rows shown, no tools,
-  tiles or aside), recent changes (state page, desktop), "Nearby states": the 4 states (within 600 mi) whose plants'
-  average coordinates are closest, with their real plant counts.
-- **Left out:** the map (the repo has no map component with plant coordinates; `usmap.mjs` is a state tile map), the
-  mockup's example rows, phone numbers, "Distance from Fort Payne" and "Twin Oaks" changes (placeholders).
-- **Measured 2026-12-23** (headless Chrome, text made transparent, 5th percentile of the pixels under each text box):
-  light 4.71 or better (phone back link on the beef texture), dark 4.93 or better; hero text 5.80 or better. CLS 0
-  (Texas 1440: 0.002), no horizontal overflow at 320, 390, 1440. Sizes raw / gzip, before -> after: Alabama beef
-  44,800 / 7,265 -> 37,796 / 6,981; Alabama 72,854 / 12,674 -> 97,214 / 14,136; Texas 247,871 / 36,994 -> 327,343 /
-  39,956; California (largest) 338,092 / 48,167 -> 441,539 / 51,747 (state pages now carry the card list markup).
+- **Structure:** `.pp-list` children are `.st-head`, `figure.st-art`, `nav.st-tiles`, `.state-grid.mob-only` (state
+  page), `section.lst` and `.lst-aside` (`listBlock` returns the section and the aside as siblings). Below 1100px
+  `.pp-list` is a flex column and `.lst`, `.lst-main`, `.lst-aside` are `display: contents`, so every piece is placed
+  with `order`. From 1100px it is a grid: head and tiles across, the list left, the painting card (row 3) and the
+  aside (row 4) in a 280px right column.
+- **Title block** (`stHead`): no full-bleed hero any more. h1 and the summary left ("100 USDA-inspected meat and
+  poultry facilities", plus ". Pick an animal, then call the plant." from 900px), four number cards right (from
+  1100px; under the title below that). State page cards are the state's; list cards are that list's own (very small,
+  slaughter, process only, custom-exempt) and are hidden on phones (`phoneCards: false`, the phone mockup shows the
+  summary line only). Animal lists: h1 "Beef<span class=h1-tail> processors in Alabama</span>", the tail visually
+  hidden on phones (the h1 still says the whole thing).
+- **Painting card** (`.st-art`, rounded 14px, eager, high priority, width/height + `aspect-ratio`): the state
+  painting on the state page and special lists (field painting where the state has none), the animal painting on
+  animal lists (none for rabbit). Phones 16:9 (state page: after the cards; lists: after the notice), 900 to 1099px a
+  4:1 strip, 1100px+ 4:3 at the top of the right column. No "Open full map" link: the site has no map.
+- **Tile row** (`nav.st-tiles`, 900px+): count and label per animal, then Custom-exempt, Religious exempt., Largest
+  by volume; `auto-fit` so the row fills the width; the current list filled `--accent` / `--on-accent`. The 26px
+  painting thumbnails were dropped from the tiles (the mockup's tiles are text only and they looked busy).
+- **Phone state page rows** (`.state-grid`): animal rows keep the 48px painting thumbnails (12px radius), counts
+  note, Special cases, "Recent changes in <State>" only when the state has real changes in the past 90 days (the
+  whole section, desktop aside included, is left out otherwise), "All new & closed" inside it.
+- **List block** (`listBlock`): optional `intro` (special lists), then heading "Beef · 28 plants" (hidden on phones
+  for lists), segmented All / Slaughter / Processing only (only when both kinds exist), pills "Use my location"
+  (becomes "Nearest first"), "Very small only", "Custom-exempt", "Halal / kosher exemption" (each only when it
+  changes the list; 38px on desktop, 44px on phones). Table columns: Facility + EST (mono), City · County (plus the
+  animals on lists that are not one animal's), Size chip, Work chips, Phone (`tel:`), and a Distance cell list.js
+  adds only after a location. Phones: cards (name, EST right, City · County County, chips, distance under the EST
+  after a location, CSS chevron). Rows carry `data-i`, `data-size`, `data-work`, `data-custom`, `data-rel`,
+  `data-lat/lon`; the CSV is read from the cells.
+- **Aside:** the yellow notice (keeps "Call to check availability and prices"; phones: above the list), "Export this
+  list as CSV", "Print-friendly list" (print CSS prints only the rows shown, no tools, tiles, painting or aside),
+  recent changes (state page, desktop, only real rows), "Nearby states" (4 closest within 600 mi, real counts).
+- **Textures dropped:** the per-animal page textures (`body.tex-<slug>`) are no longer put on these pages: on the
+  clean v2 background they read as noise behind the table. The `body.tex*` rules in pages.css and `ANIMAL_TEX` in
+  art.mjs are now unused (left for the owner of those files to delete).
+- **Left out:** the map, the mockup's example rows, phone numbers, "Distance from Fort Payne", "Twin Oaks" /
+  "Piedmont" changes and its notes (placeholders).
+- **Measured 2026-12-23** (headless Chrome, text made transparent, 10th percentile of the pixels under each text
+  box, Alabama and Alabama beef, 390 and 1440, light and dark): light 4.86 or better (the shared back link), dark
+  4.93 or better (the notice link on its fixed yellow). CLS 0 at 320, 390, 1000, 1440 (Alabama, Alabama beef, Texas,
+  North Dakota custom); no horizontal overflow. Sizes raw / gzip: Alabama beef 37,796 / 6,981 -> 35,898 / 6,701;
+  Alabama 97,214 / 14,136 -> 95,344 / 14,023; Texas 327,343 / 39,956 -> 324,852 / 38,526; lay-state.css 6,292 ->
+  8,407 bytes (2,478 gzip).
 
 ## New plants, recall links, ZIP fix (2026-12-23, branch home-fixes)
 

@@ -1,35 +1,33 @@
 // State page, state + animal lists and the special lists (custom, religious, halal, kosher, largest).
-// Layout 2026-12-23 (owner mockups "State + beef list · wide", "State · Alabama", "Beef processors · Alabama"):
-// painting hero with the title on it and the number cards (on the painting's right from 1200px), a row of animal
-// tiles (desktop), then the list as a table (cards on phones) beside an aside: booking notice, CSV export, print,
-// recent changes (state page), nearby states. Page CSS: static/css/lay-state.css (only on these pages).
-// Every row stays in the HTML; static/js/list.js only hides, sorts, adds distance and exports CSV. Nothing invented.
+// Layout v2 2026-12-23 (owner mockups "State + beef list · wide", "State · Alabama", "Beef processors · Alabama-2"):
+// a clean title block (h1 + summary left, four number cards right), the painting as a rounded image card (right
+// column on desktop), a row of list tiles (desktop), then the list as a table (cards on phones) and an aside:
+// booking notice, CSV export, print, recent changes (state page, only real rows), nearby states.
+// .pp-list is a flex column on phones (pieces placed with `order`) and a two-column grid from 1100px.
+// Page CSS: static/css/lay-state.css (only on these pages). Every row stays in the HTML; static/js/list.js only
+// hides, sorts, adds distance and exports CSV. Nothing invented.
 import { esc, fmtPhone } from './util.mjs';
 import { icon, chev } from './icons.mjs';
 import { SIZE_CHIP } from './page-facility.mjs';
-import { ANIMAL_ART, thumbImg } from './art.mjs';
+import { animalArt } from './art.mjs';
 
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const PRINT_ICO = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
-const REL = { halal: 'Halal', kosher: 'Kosher', religious: 'Religious' };
 
-// Hero from an animal painting (state + animal pages), same box as stateHero (.ph.ph-state).
-export function animalHero(slug, titleHtml, subHtml) {
-  const a = ANIMAL_ART[slug];
-  const text = `<h1>${titleHtml}</h1><p class="ph-sub">${subHtml}</p>`;
-  if (!a) return `<div class="ph ph-state ph-plain"><div class="ph-text">${text}</div></div>`;
-  const src = (w) => `/img/animals/${a.file}-${w}.webp`;
-  return `<div class="ph ph-state ph-animal"><img src="${src(1344)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="(min-width: 900px) calc(100vw - 248px), 100vw" width="1344" height="538" alt="${esc(a.alt)}" style="object-position:${a.pos}" fetchpriority="high" decoding="async"><div class="ph-text">${text}</div></div>`;
+// Title block: h1 + summary left, number cards right (desktop). cards = [[n, label], ...]. phoneCards: false hides
+// the cards on phones (lists: the phone mockup has the summary line only).
+export function stHead({ titleHtml, subHtml, cards, phoneCards = true }) {
+  return `<header class="st-head">
+<div class="st-title"><h1>${titleHtml}</h1><p class="st-sub">${subHtml}</p></div>
+<div class="st-cards${phoneCards ? '' : ' st-cards-dt'}">${cards.map(([n, label]) => `<div class="st-card"><b>${fmt(n)}</b><span>${esc(label)}</span></div>`).join('')}</div>
+</header>`;
 }
-
-// Four number cards that sit on the hero (.ph-tiles).
-export const heroCards = (cards) => `<div class="tiles ph-tiles">${cards.map(([n, label]) => `<div class="tile"><b>${fmt(n)}</b><span>${esc(label)}</span></div>`).join('')}</div>`;
 
 // Desktop row of tiles: each animal, then Custom-exempt, Religious exempt., Largest by volume. cur = current slug.
 export function tileRow({ base, animalPages, custom, religious, largest, cur = '' }) {
-  const t = (slug, n, label, thumb = '') => `<a class="st-tile${cur === slug ? ' on' : ''}" href="${base}${slug}/"${cur === slug ? ' aria-current="page"' : ''}><b>${fmt(n)}</b><span>${label}</span>${thumb}</a>`;
+  const t = (slug, n, label) => `<a class="st-tile${cur === slug ? ' on' : ''}" href="${base}${slug}/"${cur === slug ? ' aria-current="page"' : ''}><b>${fmt(n)}</b><span>${label}</span></a>`;
   const tiles = [
-    ...animalPages.map((x) => t(x.g.slug, x.list.length, esc(x.g.label), thumbImg(x.g.slug, 'st-th') ?? '')),
+    ...animalPages.map((x) => t(x.g.slug, x.list.length, esc(x.g.label))),
     custom.length && t('custom', custom.length, 'Custom-exempt'),
     religious.length && t('religious-exemption', religious.length, 'Religious exempt.'),
     largest.length && t('largest', largest.length, 'Largest by volume'),
@@ -71,9 +69,10 @@ ${nearby.length ? `<h2 class="sec-h">Nearby states</h2>
 }
 
 // The list block: heading, segmented control, pills, count, table, aside, notes.
-// opt: { heading, caption, list, animal, ctx: { groupLabel, allGroups }, extra, nearby, asideExtra, foot, hideHeadOnPhones, noCustomPill, noRelPill, order }
+// Returns the list section and the aside as siblings (both direct children of .pp-list, placed by lay-state.css).
+// opt: { heading, caption, list, animal, ctx: { groupLabel, allGroups }, extra, nearby, asideExtra, intro, foot, hideHeadOnPhones, noCustomPill, noRelPill, order }
 export function listBlock(opt) {
-  const { heading, caption, list, animal = null, ctx = {}, extra, nearby = [], asideExtra = '', foot = '', order = 'smallest first' } = opt;
+  const { heading, caption, list, animal = null, ctx = {}, extra, nearby = [], asideExtra = '', intro = '', foot = '', order = 'smallest first' } = opt;
   const n = list.length;
   const vsmall = list.filter((f) => f.sizeRank === 0).length;
   const custom = list.filter((f) => f.exemptions.custom).length;
@@ -84,12 +83,12 @@ export function listBlock(opt) {
   const rows = list.map((f, i) => rowHtml(f, i, { animal, groupLabel: ctx.groupLabel, allGroups: ctx.allGroups, extra })).join('\n');
   return `<section class="lst" data-order="${esc(order)}" aria-labelledby="lst-h">
 <div class="lst-main">
+${intro}
 <div class="lst-tools">
 <h2 class="lst-h${opt.hideHeadOnPhones ? ' lst-h-dt' : ''}" id="lst-h">${heading}</h2>
 ${sCount && sCount < n ? `<div class="seg no-print" role="group" aria-label="Work"><button type="button" data-seg="" aria-pressed="true">All</button><button type="button" data-seg="s" aria-pressed="false">Slaughter</button><button type="button" data-seg="p" aria-pressed="false">Processing only</button></div>` : ''}
 <div class="pills no-print">${geo ? pill('near', 'Use my location', icon('pin')) : ''}${vsmall && vsmall < n ? pill('very-small', 'Very small only') : ''}${!opt.noCustomPill && custom && custom < n ? pill('custom', 'Custom-exempt') : ''}${!opt.noRelPill && rel && rel < n ? pill('rel', 'Halal / kosher exemption') : ''}</div>
 </div>
-${asideHtml({ nearby, extraHtml: asideExtra })}
 <p class="sec-h count-line" id="row-count" aria-live="polite">Showing ${fmt(n)} of ${fmt(n)} · ${esc(order)}</p>
 <p id="nearme-status" class="group-foot no-print" aria-live="polite"></p>
 <div class="group list-wrap"><table class="plist">
@@ -100,17 +99,22 @@ ${rows}
 </tbody></table></div>
 <div class="lst-foot">${foot}</div>
 </div>
-</section>`;
+</section>
+${asideHtml({ nearby, extraHtml: asideExtra })}`;
 }
 
-// State + animal list body (/state/<state>/<animal>/).
+// State + animal list body (/state/<state>/<animal>/). tiles = tileRow(...) for this animal.
 export function animalListPage({ g, name, sorted, nS, tiles, nearby }) {
   const n = sorted.length;
   const vsmall = sorted.filter((f) => f.sizeRank === 0).length;
   const custom = sorted.filter((f) => f.exemptions.custom).length;
-  return `<div class="pp pp-list" data-animal="${esc(g.slug)}" data-state="${esc(name)}">
-${animalHero(g.slug, `${esc(g.label)}<span class="h1-tail"> processors in ${esc(name)}</span>`, `${fmt(n)} inspected ${n === 1 ? 'plant' : 'plants'} in ${esc(name)} · ${fmt(nS)} slaughter`)}
-${heroCards([[vsmall, 'very small plants'], [nS, `slaughter ${g.noun}`], [n - nS, 'process only'], [custom, 'custom-exempt']])}
+  return `<div class="pp pp-list pp-sub" data-animal="${esc(g.slug)}" data-state="${esc(name)}">
+${stHead({
+    titleHtml: `${esc(g.label)}<span class="h1-tail"> processors in ${esc(name)}</span>`,
+    subHtml: `${fmt(n)} inspected ${n === 1 ? 'plant' : 'plants'} in ${esc(name)} · ${fmt(nS)} slaughter`,
+    cards: [[vsmall, 'very small plants'], [nS, `slaughter ${g.noun}`], [n - nS, 'process only'], [custom, 'custom-exempt']], phoneCards: false,
+  })}
+${animalArt(g.slug)}
 ${tiles}
 ${listBlock({
     heading: `${esc(g.label)} · ${fmt(n)} ${n === 1 ? 'plant' : 'plants'}`, caption: `${g.label} processors in ${name}`, list: sorted, animal: g.slug, nearby, hideHeadOnPhones: true,

@@ -8,8 +8,8 @@ import { p, readJSON, writeJSON, writeFile, loadConfig, esc, sha1, fmtDate, fmtP
 import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-facility.mjs';
-import { animalListPage, listBlock, tileRow, heroCards } from './lib/page-list.mjs';
-import { thumbImg, animalTile, farmBanner, stateHero, sectionHero, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
+import { animalListPage, listBlock, tileRow, stHead } from './lib/page-list.mjs';
+import { thumbImg, animalTile, farmBanner, stateArt, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { companyPages } from './lib/page-company.mjs';
@@ -384,37 +384,30 @@ for (const st of statesWithFacilities) {
   // Number cards for a sub-list: very small, slaughter, process only, custom-exempt (that list's own numbers).
   const subCards = (rows) => {
     const s = rows.filter((f) => f.animals.slaughter.length).length;
-    return heroCards([[rows.filter((f) => f.sizeRank === 0).length, 'very small plants'], [s, 'slaughter'], [rows.length - s, 'process only'], [rows.filter((f) => f.exemptions.custom).length, 'custom-exempt']]);
+    return [[rows.filter((f) => f.sizeRank === 0).length, 'very small plants'], [s, 'slaughter'], [rows.length - s, 'process only'], [rows.filter((f) => f.exemptions.custom).length, 'custom-exempt']];
   };
-
-  // Desktop sidebar sections shared by every page of this state: pass `cur` = the sub-page slug to mark it.
-  const stateSide = (cur = '') => sideSec(`${name} · by animal`, animalPages.map((x) => ({ name: x.g.label, url: `${base}${x.g.slug}/`, n: x.list.length, on: cur === x.g.slug })))
-    + sideSec('Special cases', [
-      custom.length && { name: 'Custom-exempt', url: `${base}custom/`, n: custom.length, on: cur === 'custom' },
-      religious.length && { name: 'Religious exemptions', url: `${base}religious-exemption/`, n: religious.length, on: cur === 'religious-exemption' },
-      largest.length && { name: 'Largest by volume', url: `${base}largest/`, on: cur === 'largest' },
-    ].filter(Boolean));
+  // No sidebar sections on these pages (v2 has a top nav): the tile row (desktop) and the phone rows cover them.
   const recentHere = [
     ...list.filter((f) => f.grantDate && f.grantDate >= RECENT_SINCE).map((f) => ({ f, date: f.grantDate, kind: 'new' })),
     ...inactive.filter((f) => f.state === st && f.inactiveDate && f.inactiveDate >= RECENT_SINCE).map((f) => ({ f, date: f.inactiveDate, kind: 'gone' })),
   ].sort((a, b) => b.date.localeCompare(a.date));
-  const recentHtml = `<h2 class="sec-h">Recent changes in ${esc(name)}</h2>
+  // Recent changes: real rows only; no section at all when this state had none in the past 90 days.
+  const recentHtml = recentHere.length ? `<h2 class="sec-h">Recent changes in ${esc(name)}</h2>
 <div class="group">${recentHere.slice(0, 5).map((x) => rowHtml({
   url: x.f.url, title: x.f.company, dot: x.kind === 'new' ? 'green' : 'grey',
   sub: `${x.kind === 'new' ? 'New grant of inspection' : 'No longer active'} · ${x.f.city ?? ''} · ${fmtShort(x.date)}`,
 })).join('')}${rowHtml({ url: '/changes/', title: 'All new & closed' })}</div>
-<p class="group-foot">${recentHere.length ? `${plural(recentHere.length, 'change')} in the past 90 days, from FSIS grant dates and FSIS's inactive establishment list.` : 'No new grants or closures here in the past 90 days, by FSIS grant dates and FSIS\'s inactive establishment list.'}</p>`;
+<p class="group-foot">${plural(recentHere.length, 'change')} in the past 90 days, from FSIS grant dates and FSIS's inactive establishment list.</p>` : '';
   const subPage = (url, { title, description, crumbName, cur, heroTitle, heroSub, list: rows, intro = '', heading, caption, extra, order, noCustomPill, noRelPill }) => page(url, {
     title, description,
     crumbs: [...crumbsBase, { name: crumbName, url }],
     jsonld: [itemList(caption, rows)],
-    scripts: ['list.js'], side: stateSide(cur), head: LAY_HEAD, bodyClass: 'lay-st',
-    body: `<div class="pp pp-list" data-animal="${esc(cur)}" data-state="${esc(name)}">
-${stateHero(slug, heroTitle, heroSub)}
-${subCards(rows)}
+    scripts: ['list.js'], head: LAY_HEAD, bodyClass: 'lay-st',
+    body: `<div class="pp pp-list pp-sub" data-animal="${esc(cur)}" data-state="${esc(name)}">
+${stHead({ titleHtml: esc(heroTitle), subHtml: heroSub, cards: subCards(rows), phoneCards: false })}
+${stateArt(slug, name)}
 ${tiles(cur)}
-${intro}
-${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby, order, noCustomPill, noRelPill, hideHeadOnPhones: true })}
+${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby, order, intro, noCustomPill, noRelPill, hideHeadOnPhones: true })}
 </div>`,
   });
 
@@ -423,13 +416,12 @@ ${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby, order, 
     description: `All ${list.length} USDA-inspected meat, poultry and egg product facilities in ${name}: who slaughters and processes beef, pork, lamb, goat, chicken and more, with phone numbers.`,
     crumbs: crumbsBase,
     action: { name: 'Change', url: '/state/' },
-    side: stateSide(),
     jsonld: [itemList(`USDA-inspected facilities in ${name}`, list)],
     scripts: ['list.js'], head: LAY_HEAD,
     bodyClass: 'state-page lay-st',
     body: `<div class="pp pp-list pp-state" data-animal="all" data-state="${esc(name)}">
-${stateHero(slug, name, `${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}<span class="dt-in">. Pick an animal, then call the plant.</span>`)}
-${heroCards([[counts.verySmall, 'very small plants'], [counts.meatSlaughter, 'slaughter livestock'], [counts.poultrySlaughter, 'slaughter poultry'], [counts.processOnly, 'process only']])}
+${stHead({ titleHtml: esc(name), subHtml: `${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}<span class="dt-in">. Pick an animal, then call the plant.</span>`, cards: [[counts.verySmall, 'very small plants'], [counts.meatSlaughter, 'slaughter livestock'], [counts.poultrySlaughter, 'slaughter poultry'], [counts.processOnly, 'process only']] })}
+${stateArt(slug, name)}
 ${tiles('')}
 <div class="state-grid mob-only">
 <div class="state-col">
@@ -452,7 +444,7 @@ ${recentHtml}
 </div>
 ${listBlock({
     heading: `All ${plural(list.length, 'facility', 'facilities')}`, caption: `USDA-inspected facilities in ${name}`, list, ctx: listCtx, nearby,
-    asideExtra: `<div class="desk-only">${recentHtml}</div>`,
+    asideExtra: recentHtml ? `<div class="desk-only">${recentHtml}</div>` : '',
     foot: `<p class="group-foot">Size bands and animal lists are from the FSIS MPI directory and supplement; animals are what FSIS recorded in the past 360 days. <span class="desk-only">Deer and wild game are mostly state-regulated and aren't in this USDA data (<a href="/help/deer-and-wild-game/">why</a>). </span>Distance is a straight line from your location, which stays on this device.</p>`,
   })}
 </div>`,
@@ -466,8 +458,7 @@ ${listBlock({
       description: `${al.length} USDA-inspected ${g.label.toLowerCase()} processors in ${name}; ${nS} slaughter ${g.noun}. Very small and small plants first, with phone numbers. Call to check availability and prices.`,
       crumbs: [...crumbsBase, { name: g.label, url: `${base}${g.slug}/` }],
       jsonld: [itemList(`USDA ${g.label.toLowerCase()} processors in ${name}`, sorted)],
-      scripts: ['list.js'], side: stateSide(g.slug), head: LAY_HEAD,
-      bodyClass: `lay-st${ANIMAL_TEX.has(g.slug) ? ` tex tex-${g.slug}` : ''}`,
+      scripts: ['list.js'], head: LAY_HEAD, bodyClass: 'lay-st',
       body: animalListPage({ g, name, sorted, nS, tiles: tiles(g.slug), nearby }),
     });
   }
