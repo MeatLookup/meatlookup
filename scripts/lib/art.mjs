@@ -96,12 +96,14 @@ const STATE_ALT = {
   oregon: 'Watercolor of a weathered wooden barn below forested hills in Oregon',
   pennsylvania: 'Watercolor of a stone barn, a silo and grazing cows on a green hillside in Pennsylvania',
 };
+// Desktop crop (4:1 box over the 3:1 strip, so phones show the whole strip and ignore it): object-position per state.
+const STATE_POS = { oklahoma: '50% 100%' };
 const hasStateArt = (slug) => [800, 1280].every((w) => fs.existsSync(new URL(`${slug}-${w}.webp`, STATE_DIR)));
 export function stateBanner(slug, name) {
   if (!hasStateArt(slug)) return farmBanner();
   const src = (w) => `/img/states/${slug}-${w}.webp`;
   const alt = STATE_ALT[slug] ?? `Watercolor of a farm landscape in ${name}`;
-  return `<figure class="art-banner art-farm"><img src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="${SIZES}" width="1280" height="427" alt="${esc(alt)}" fetchpriority="high" decoding="async"></figure>`;
+  return `<figure class="art-banner art-farm"><img src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="${SIZES}" width="1280" height="427" alt="${esc(alt)}"${STATE_POS[slug] ? ` style="object-position:${STATE_POS[slug]}"` : ''} fetchpriority="high" decoding="async"></figure>`;
 }
 
 // Home hero: the owner's field watercolour (1680x720), full width behind the headline and search. The page's first
