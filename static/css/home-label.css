@@ -1,0 +1,32 @@
+/* Home section "How to read a meat label" (scripts/lib/home/label.mjs, static/js/label.js). Tokens from ds.css only. */
+.hs-label .lbl-card { padding: 14px 14px 16px; }
+.lbl-intro { margin: 0 0 10px; color: var(--text2); font-size: 15px; }
+.lbl-fig { margin: 0; }
+.lbl-draw { position: relative; width: 100%; max-width: 620px; margin: 0 auto; }
+.lbl-svg { display: block; width: 100%; height: auto; }
+.lbl-pin { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: flex; align-items: center; justify-content: center; text-decoration: none; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.lbl-pin span[aria-hidden] { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 15px/28px var(--font); text-align: center; box-shadow: 0 0 0 2px var(--card), 0 1px 3px rgba(0, 0, 0, 0.3); }
+.lbl-pin:hover span[aria-hidden], .lbl-pin.on span[aria-hidden] { background: var(--accent-press); }
+.lbl-pin.on span[aria-hidden] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent-press); }
+.lbl-pin:focus-visible { outline: 3px solid var(--accent-press); outline-offset: -3px; }
+.lbl-fig figcaption { margin: 8px 2px 0; font-size: 13px; color: var(--text2); line-height: 1.4; }
+.lbl-list { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--sep); }
+.lbl-item { border-bottom: 1px solid var(--sep); }
+.lbl-t { margin: 0; font-size: 16px; font-weight: 400; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; }
+.lbl-n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 13px/24px var(--font); text-align: center; }
+.lbl-a { padding: 0 0 12px 34px; font-size: 15px; }
+.lbl-a p { margin: 0 0 6px; }
+.lbl-src { color: var(--text2); font-size: 13px; }
+.lbl-go { margin: 14px 0 0; }
+.lbl-go a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+/* With JS: titles become toggles, only the open explanation shows. */
+.lbl-js .lbl-t { padding: 0; }
+.lbl-q { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 0; cursor: pointer; color: var(--text); }
+.lbl-q::after { content: ""; margin-left: auto; flex: none; width: 7px; height: 7px; border: solid var(--text3); border-width: 0 2px 2px 0; transform: rotate(45deg); margin-right: 6px; }
+.lbl-q[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.lbl-q:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.lbl-js .lbl-item:not(.open) .lbl-a { display: none; }
+.lbl-js .lbl-item.open .lbl-n { background: var(--accent-press); }
+@media (min-width: 900px) {
+  .hs-label .lbl-card { padding: 18px 20px 20px; }
+}
