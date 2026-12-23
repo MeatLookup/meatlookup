@@ -675,14 +675,14 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
   illustrations: never caption one as a real place, plant or business (the chalkboard and poster text is made-up).
 
 **Per-state banners (2026-12-23).** The owner painted one watercolour per state (sources 1344x896 PNG, outside the
-repo; done so far: Alabama to Georgia alphabetically, 10 states; `alaska-cabin.png` is a spare Alaska view, unused).
+repo; done so far: Alabama to Massachusetts alphabetically, 21 states; `alaska-cabin.png` is a spare Alaska view, unused).
 `python3 -I scripts/state-images.py <src-dir> static/img/states` trims 16 px of paper border on every side and cuts a
 3:1 strip around a centre y per state (the `STATES` map in the script), writing `<slug>-800.webp` and
-`<slug>-1280.webp` (q74, 36 to 118 KB; no 1600 since the sources are 1344 wide). The centre y keeps painted words and
-signatures (Arkansas, California, Delaware names; Colorado, Connecticut, Georgia signatures, all below y 820) out of
+`<slug>-1280.webp` (q74, 32 to 118 KB; no 1600 since the sources are 1344 wide). The centre y keeps painted words and
+signatures (Arkansas, California, Delaware, Kansas names; Colorado, Connecticut, Georgia, Hawaii, Illinois, Maine, Maryland, Massachusetts signatures, all below y 820; Kentucky and Massachusetts paper edges at top and bottom also stay out) out of
 every size; check each output by eye after changing one. `stateBanner(slug, name)` in `scripts/lib/art.mjs` uses the
 painting when both files exist at build time, else `farmBanner()`; the figure keeps the `art-farm` box (3:1 phones,
-4:1 from 900px, cover), width/height 1280x427, eager, high priority. Alt text is in `STATE_ALT` (scene only, no
+4:1 from 900px, cover), width/height 1280x427, eager, high priority. Alaska and Colorado lose their peak tops at 4:1: peaks and houses are further apart than a 3:1 strip, so the houses win. Alt text is in `STATE_ALT` (scene only, no
 claims). `/state/` and the state animal pages are unchanged (farm land and animal banners). **Add a state:** put its
 PNG in the source folder, add `'<slug>': <centre y>` to `STATES`, run the script, look at both sizes, add a
 `STATE_ALT` line, rebuild.

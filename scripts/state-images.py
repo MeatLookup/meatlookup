@@ -8,10 +8,14 @@ from PIL import Image
 SRC, OUT = sys.argv[1], sys.argv[2]
 Q = 74
 EDGE = 16
-# slug: strip centre y in source px (of 1344x896). Lowest painted text/signature is at about y 820.
+# slug: strip centre y in source px (of 1344x896). Lowest painted text/signature is at about y 820
+# (Kansas name, Hawaii, Illinois, Maine, Maryland, Massachusetts signatures: all below y 820).
 STATES = {
   'alabama': 480, 'alaska': 520, 'arizona': 540, 'arkansas': 500, 'california': 450,
   'colorado': 475, 'connecticut': 420, 'delaware': 500, 'florida': 470, 'georgia': 460,
+  'hawaii': 500, 'idaho': 560, 'illinois': 500, 'indiana': 520, 'iowa': 500,
+  'kansas': 520, 'kentucky': 510, 'louisiana': 450, 'maine': 455, 'maryland': 450,
+  'massachusetts': 450,
 }
 os.makedirs(OUT, exist_ok=True)
 for slug, cy in STATES.items():
