@@ -8,6 +8,7 @@ import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody } from './lib/page-facility.mjs';
 import { animalListPage } from './lib/page-list.mjs';
+import { thumbImg, farmBanner, pastureImg, ANIMAL_TEX } from './lib/art.mjs';
 import { nearbyMap } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { companyPages } from './lib/page-company.mjs';
@@ -209,9 +210,9 @@ const RECALL_NOTE = '<p class="muted small">A recall notice that lists an establ
 function rowHtml({ url, title, sub = '', val = null, ico = '', dot = '', external = false, cls = '' }) {
   return `<a class="row${cls ? ` ${cls}` : ''}" href="${esc(url)}"${external ? ' rel="nofollow noopener" target="_blank"' : ''}>${dot ? `<span class="dot dot-${dot}" aria-hidden="true"></span>` : ''}${ico}<span class="row-main"><span class="row-title">${esc(title)}</span>${sub ? `<span class="row-sub">${esc(sub)}</span>` : ''}</span>${val != null && val !== '' ? `<span class="row-val">${typeof val === 'number' ? val.toLocaleString('en-US') : esc(val)}</span>` : ''}${chev()}</a>`;
 }
-// Coloured square per animal group (letter mark, decorative).
+// Animal row picture: the owner's painting (decorative, alt=""), else a coloured letter square (rabbit).
 const ANIMAL_COLORS = { beef: '#a63d26', pork: '#a8435a', lamb: '#5f5f66', goat: '#74502f', bison: '#5a4838', chicken: '#7d5c00', turkey: '#9a4a10', duck: '#28627b', rabbit: '#65558a' };
-const animalIco = (slug) => `<span class="row-ico" style="background:${ANIMAL_COLORS[slug] ?? '#5f5f66'}" aria-hidden="true">${esc((groupBySlug[slug]?.label ?? slug).charAt(0))}</span>`;
+const animalIco = (slug) => thumbImg(slug) ?? `<span class="row-ico" style="background:${ANIMAL_COLORS[slug] ?? '#5f5f66'}" aria-hidden="true">${esc((groupBySlug[slug]?.label ?? slug).charAt(0))}</span>`;
 const fmtShort = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 // "Recent" for new grants and closures: 90 days back from the data date.
 const RECENT_SINCE = new Date(new Date(`${meta.dataDate}T12:00:00Z`).getTime() - 90 * 864e5).toISOString().slice(0, 10);
@@ -366,7 +367,7 @@ for (const st of statesWithFacilities) {
     jsonld: [itemList(`USDA-inspected facilities in ${name}`, list)],
     scripts: ['filters.js', 'nearme.js'],
     bodyClass: 'state-page',
-    body: `<div class="pg-head"><h1>${esc(name)}</h1><p class="pg-sub">${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}</p></div>
+    body: `${farmBanner()}<div class="pg-head"><h1>${esc(name)}</h1><p class="pg-sub">${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}</p></div>
 <div class="tiles">
   <div class="tile"><b>${counts.verySmall}</b><span>very small plants</span></div>
   <div class="tile"><b>${counts.meatSlaughter}</b><span>slaughter livestock</span></div>
@@ -412,6 +413,7 @@ ${custom.length || religious.length || largest.length ? `<h2 class="sec-h">Speci
       crumbs: [...crumbsBase, { name: g.label, url: `${base}${g.slug}/` }],
       jsonld: [itemList(`USDA ${g.label.toLowerCase()} processors in ${name}`, sorted)],
       scripts: ['list.js'], side,
+      bodyClass: ANIMAL_TEX.has(g.slug) ? `tex tex-${g.slug}` : '',
       body: animalListPage({ g, name, sorted, nS }),
     });
   }
@@ -458,7 +460,7 @@ page('/state/', {
   title: 'USDA Meat & Poultry Processors by State',
   description: 'Find USDA-inspected meat, poultry and egg product facilities in every U.S. state and territory.',
   crumbs: [{ name: 'States', url: '/state/' }],
-  body: `<div class="pg-head"><h1>Processors by state</h1><p class="pg-sub">USDA-inspected meat, poultry and egg product facilities in ${stateIndexItems.length} states and territories.</p></div>
+  body: `${farmBanner()}<div class="pg-head"><h1>Processors by state</h1><p class="pg-sub">USDA-inspected meat, poultry and egg product facilities in ${stateIndexItems.length} states and territories.</p></div>
 <div class="group">${stateIndexItems.map((s) => rowHtml({ url: `/state/${s.slug}/`, title: s.name, val: s.n })).join('')}</div>`,
 });
 
@@ -595,7 +597,7 @@ page('/saved/', {
   scripts: ['saved.js'],
   body: `<div class="pg-head"><h1>Saved</h1><p class="pg-sub">Facilities you saved stay on this device. Nothing is sent anywhere.</p></div>
 <div id="saved-list" class="group" hidden></div>
-<div id="saved-empty" class="group group-pad"><p class="saved-empty">No saved facilities yet. Tap the bookmark on a facility page to keep it here.</p></div>
+<div id="saved-empty" class="group group-pad">${pastureImg()}<p class="saved-empty">No saved facilities yet. Tap the bookmark on a facility page to keep it here.</p></div>
 <noscript><p class="group-foot">Saving needs JavaScript.</p></noscript>`,
 });
 

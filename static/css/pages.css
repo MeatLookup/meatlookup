@@ -190,3 +190,29 @@ button.row-link:disabled { color: var(--text2); cursor: default; }
 .lg-key { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 0 0 8px; }
 .usmap g text { font-weight: 400; }
 .usmap-meat { max-width: 640px; }
+
+/* Owner's paintings and landscape banners (scripts/lib/art.mjs). The box ratio is set here, so nothing shifts. */
+.art-banner { margin: 4px 0 16px; aspect-ratio: 5 / 2; border-radius: var(--radius); overflow: hidden; background: #dfe6d8; }
+.art-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.art-farm { aspect-ratio: 3 / 1; }
+.art-home { margin-top: 12px; }
+@media (min-width: 900px) {
+  .art-banner { aspect-ratio: 3 / 1; }
+  .art-farm, .art-home { aspect-ratio: 4 / 1; }
+}
+img.ath { object-fit: cover; background: #e9e9ee; border-radius: 7px; }
+.art-saved { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+
+/* Animal page textures (body.tex-<slug>, state + animal list pages). A fixed full-viewport layer, so the texture
+   stays put while the page scrolls; no background-attachment: fixed (iOS), no will-change, no animation.
+   Every texture colour keeps --text2 and --accent at 4.5:1 or better (scripts/textures.py checks it). */
+body.tex::before { content: ""; position: fixed; inset: 0; z-index: -1; background-repeat: repeat; pointer-events: none; }
+body.tex-beef::before { background-image: url(/img/tex/beef.svg); }
+body.tex-pork::before { background-image: url(/img/tex/pork.svg); }
+body.tex-lamb::before { background-image: url(/img/tex/lamb.svg); }
+body.tex-goat::before { background-image: url(/img/tex/goat.svg); }
+body.tex-bison::before { background-image: url(/img/tex/bison.svg); }
+body.tex-chicken::before { background-image: url(/img/tex/chicken.svg); }
+body.tex-turkey::before { background-image: url(/img/tex/turkey.svg); }
+body.tex-duck::before { background-image: url(/img/tex/duck.svg); }
+@media print { body.tex::before { display: none; } }

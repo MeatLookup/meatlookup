@@ -2,6 +2,7 @@
 // Homepage Upgrade v3" plan, section 3, top to bottom. Every number and row comes from data/out; nothing is invented.
 // Helpers (rowHtml, sideSec, animalIco, fmtShort) are passed in from build-site.mjs so all pages share one look.
 // Sections live in scripts/lib/home/<name>.mjs, each exporting <name>Section(d) where d is the ctx passed to homePage.
+import { homeBand } from './art.mjs';
 import fs from 'node:fs';
 import { esc, sha1 } from './util.mjs';
 import { icon, chev } from './icons.mjs';
@@ -128,6 +129,7 @@ ${homeSearch('home-q', 'home-results', false)}
   <div id="home-results-d" class="results" aria-live="polite"></div>
 </div>
 </div>
+${homeBand()}
 ${Object.values(parts).filter(Boolean).join('\n')}
 ${faqSec}
 ${browseSec}`;

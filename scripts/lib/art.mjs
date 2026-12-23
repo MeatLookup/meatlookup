@@ -1,0 +1,63 @@
+// Owner's paintings (static/img/animals/, made by scripts/animal-images.py). See CLAUDE.md "Animal paintings".
+// Banners carry a plain alt; thumbnails sit next to a text label, so they are decorative (alt="").
+import { esc } from './util.mjs';
+
+const DIR = '/img/animals';
+// Animals with a page texture (static/img/tex/<slug>.svg, made by scripts/textures.py; CSS in pages.css).
+export const ANIMAL_TEX = new Set(['beef', 'pork', 'lamb', 'goat', 'bison', 'chicken', 'turkey', 'duck']);
+// Animal group slug (data/aliases.json groups) -> painting. pos = object-position for the 3:1 desktop crop.
+export const ANIMAL_ART = {
+  beef: { file: 'cattle', alt: 'Watercolour of three cows in a grassy field', pos: '50% 40%' },
+  pork: { file: 'pigs', alt: 'Watercolour of three piglets in the grass', pos: '50% 45%' },
+  lamb: { file: 'sheep', alt: 'Watercolour of three sheep grazing in a field', pos: '50% 80%' },
+  goat: { file: 'goats', alt: 'Watercolour of three white goats in a field', pos: '50% 45%' },
+  bison: { file: 'bison', alt: 'Watercolour of three bison grazing on a prairie', pos: '50% 60%' },
+  chicken: { file: 'chickens', alt: 'Watercolour of three chickens in a meadow', pos: '50% 50%' },
+  turkey: { file: 'turkeys', alt: 'Watercolour of three turkeys in a field', pos: '50% 45%' },
+  duck: { file: 'geese', alt: 'Watercolour of three white geese in a pond', pos: '50% 55%' },
+};
+// Thumbnails only (no banner): non-group species rows on facility pages.
+const THUMB_ONLY = { eggs: 'hen-eggs', catfish: 'catfish' };
+
+const thumbFile = (key) => ANIMAL_ART[key]?.file ?? THUMB_ONLY[key] ?? null;
+
+// Small square picture for a row; null when there is no painting (callers keep their letter square or dot).
+export function thumbImg(key, cls = 'row-ico ath') {
+  const f = thumbFile(key);
+  return f ? `<img class="${cls}" src="${DIR}/${f}-thumb.webp" width="30" height="30" alt="" loading="lazy" decoding="async">` : null;
+}
+
+// Facility species rows: the group slug, or the two non-group species that have a painting.
+export function speciesArtKey(group, label = '') {
+  if (group) return ANIMAL_ART[group] ? group : null;
+  if (/egg/i.test(label)) return 'eggs';
+  if (/catfish|siluriform/i.test(label)) return 'catfish';
+  return null;
+}
+
+const SIZES = '(min-width: 900px) 900px, calc(100vw - 32px)';
+
+// Top-of-page banner for an animal (5:2 strip, 3:1 from 900px). Eager + high priority: it is the page's first image.
+export function animalBanner(slug) {
+  const a = ANIMAL_ART[slug];
+  if (!a) return '';
+  const src = (w) => `${DIR}/${a.file}-${w}.webp`;
+  return `<figure class="art-banner"><img src="${src(960)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="${SIZES}" width="1344" height="538" alt="${esc(a.alt)}" style="object-position:${a.pos}" fetchpriority="high" decoding="async"></figure>`;
+}
+
+// Farm land banner (4:1 strip). Not a real US place: never caption it as one. First image of the page: high priority.
+export function farmBanner() {
+  const src = (w) => `${DIR}/farmland-${w}.webp`;
+  return `<figure class="art-banner art-farm"><img src="${src(1600)}" srcset="${src(800)} 800w, ${src(1600)} 1600w" sizes="${SIZES}" width="1600" height="400" alt="Green farm fields beside a river at sunrise" fetchpriority="high" decoding="async"></figure>`;
+}
+
+// Home band under the search: the pasture (2:1) on phones, the farm land (4:1) from 900px. Eager, normal priority
+// (the search stays the first thing on the page).
+export function homeBand() {
+  return `<figure class="art-banner art-home"><picture><source media="(min-width: 900px)" srcset="${DIR}/farmland-800.webp 800w, ${DIR}/farmland-1600.webp 1600w" sizes="900px"><img src="${DIR}/pasture-800.webp" srcset="${DIR}/pasture-480.webp 480w, ${DIR}/pasture-800.webp 800w" sizes="calc(100vw - 32px)" width="800" height="400" alt="Green pasture and farm fields under an open sky" decoding="async"></picture></figure>`;
+}
+
+// /saved/ empty state: the calm pasture, decorative.
+export function pastureImg() {
+  return `<img class="art-saved" src="${DIR}/pasture-480.webp" width="480" height="240" alt="" loading="lazy" decoding="async">`;
+}

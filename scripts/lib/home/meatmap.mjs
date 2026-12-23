@@ -6,6 +6,7 @@
 import { esc } from '../util.mjs';
 import { STATES, stateSlug } from '../states.mjs';
 import { usMap } from '../usmap.mjs';
+import { thumbImg } from '../art.mjs';
 import { mapData, num, plural, row } from './maputil.mjs';
 
 // ANIMAL_COLORS from build-site.mjs, except pork: its rose (#a8435a) is too close to beef's rust on a map, so the
@@ -77,7 +78,7 @@ export function meatmapSection(d) {
       title: `Most ${label[g].toLowerCase()} plants: ${lead.map(name).join(' and ')}`,
       sub: `${num(total)} plants nationwide`,
       val: `${num(max)}${lead.length > 1 ? ' each' : ''}`,
-      ico: `<span class="row-ico" style="background:${ANIMAL_COLORS[g] ?? NO_ANIMAL}" aria-hidden="true">${esc(label[g].charAt(0))}</span>`,
+      ico: thumbImg(g) ?? `<span class="row-ico" style="background:${ANIMAL_COLORS[g] ?? NO_ANIMAL}" aria-hidden="true">${esc(label[g].charAt(0))}</span>`,
     });
   }).join('');
 

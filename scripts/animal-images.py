@@ -1,0 +1,42 @@
+# MeatLookup paintings and farm land banner: owner's PNGs -> static/img/animals/.
+#   <name>-<w>.webp     animal banner, a 5:2 strip cropped on the animals, widths 480/960/1344
+#   <name>-thumb.webp   96x96 square crop on the animals (every painting)
+#   farmland-<w>.webp   4:1 landscape strip, widths 800/1600
+#   pasture-<w>.webp    2:1 strip of the portrait pasture (sky and grass), widths 480/800
+# Usage: python3 -I animal-images.py <src-dir> <out-dir>   (needs Pillow with WebP)
+import sys, os
+from PIL import Image
+SRC, OUT = sys.argv[1], sys.argv[2]
+Q = 72
+# name: (banner centre y or None, thumb centre x, thumb centre y, thumb side), source px of 1344x896
+ART = {
+  'cattle': (380, 672, 448, 896), 'pigs': (500, 640, 520, 820), 'sheep': (600, 650, 770, 400),
+  'goats': (470, 650, 470, 600), 'bison': (540, 660, 580, 440), 'chickens': (470, 640, 450, 620),
+  'turkeys': (460, 700, 470, 700), 'geese': (430, 660, 430, 560),
+  'hen-eggs': (None, 660, 470, 820), 'catfish': (None, 700, 480, 700),
+}
+def strip(im, ratio, cy):
+    W, H = im.size
+    h = round(W / ratio)
+    y0 = min(max(cy - h // 2, 0), H - h)
+    return im.crop((0, y0, W, y0 + h))
+def save(im, w, path, q=Q):
+    im.resize((w, round(im.size[1] * w / im.size[0])), Image.LANCZOS).save(path, 'WEBP', quality=q, method=6)
+os.makedirs(OUT, exist_ok=True)
+for name, (by, cx, cy, s) in ART.items():
+    im = Image.open(os.path.join(SRC, name + '.png')).convert('RGB')
+    W, H = im.size
+    if by is not None:
+        st = strip(im, 2.5, by)
+        for w in (480, 960, 1344):
+            save(st, w, os.path.join(OUT, f'{name}-{w}.webp'))
+    x0 = min(max(cx - s // 2, 0), W - s); y0 = min(max(cy - s // 2, 0), H - s)
+    save(im.crop((x0, y0, x0 + s, y0 + s)), 96, os.path.join(OUT, f'{name}-thumb.webp'), 80)
+farm = Image.open(os.path.join(SRC, 'farmland.png')).convert('RGB')
+st = strip(farm, 4, 560)
+for w in (800, 1600):
+    save(st, w, os.path.join(OUT, f'farmland-{w}.webp'), 74)
+pas = Image.open(os.path.join(SRC, 'pasture.png')).convert('RGB')
+st = strip(pas, 2, 800)
+for w in (480, 800):
+    save(st, w, os.path.join(OUT, f'pasture-{w}.webp'), 74)

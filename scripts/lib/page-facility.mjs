@@ -2,6 +2,7 @@
 // Every value comes from data/out; a block with no data behind it is left out.
 import { esc, fmtDate, fmtPhone } from './util.mjs';
 import { icon, chev } from './icons.mjs';
+import { thumbImg, speciesArtKey } from './art.mjs';
 
 const PREFIX = { M: 'Meat', P: 'Poultry', G: 'Egg products', I: 'Import', V: 'Voluntary' };
 export const SIZE_CHIP = { 'Very small': 'chip-vsmall', Small: 'chip-small', Large: 'chip-large' };
@@ -35,7 +36,7 @@ function animalRows(f, groupLabel) {
       if (s.group) r.kinds.add(s.label);
     }
   }
-  return [...rows.values()].map((r) => `<li class="row"><span class="dot" style="background:${DOT[r.group] ?? '#8e8e93'}" aria-hidden="true"></span><span class="row-main"><span class="row-title">${esc(r.label)}</span>${r.kinds.size > 1 ? `<span class="row-sub">${esc([...r.kinds].join(', '))}</span>` : ''}</span><span class="row-val">${['Slaughter', 'Processing'].filter((w) => r.work.has(w)).join(' · ')}</span></li>`).join('');
+  return [...rows.values()].map((r) => `<li class="row">${(speciesArtKey(r.group, r.label) && thumbImg(speciesArtKey(r.group, r.label))) || `<span class="dot" style="background:${DOT[r.group] ?? '#8e8e93'}" aria-hidden="true"></span>`}<span class="row-main"><span class="row-title">${esc(r.label)}</span>${r.kinds.size > 1 ? `<span class="row-sub">${esc([...r.kinds].join(', '))}</span>` : ''}</span><span class="row-val">${['Slaughter', 'Processing'].filter((w) => r.work.has(w)).join(' · ')}</span></li>`).join('');
 }
 
 const andList = (arr) => arr.length < 2 ? arr.join('') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`;

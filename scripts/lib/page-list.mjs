@@ -6,6 +6,7 @@
 import { esc, fmtPhone } from './util.mjs';
 import { icon, chev } from './icons.mjs';
 import { SIZE_CHIP } from './page-facility.mjs';
+import { animalBanner } from './art.mjs';
 
 export function animalListPage({ g, name, sorted, nS }) {
   const n = sorted.length;
@@ -33,6 +34,7 @@ export function animalListPage({ g, name, sorted, nS }) {
 
   const pill = (key, label, ic = '') => `<button type="button" class="pill" data-pill="${key}" aria-pressed="false">${ic}${label}</button>`;
   return `<div class="pp pp-list" data-animal="${esc(g.slug)}" data-state="${esc(name)}">
+${animalBanner(g.slug)}
 <div class="list-head pg-head">
   <div>
     <h1>${esc(g.label)} processors in ${esc(name)}</h1>

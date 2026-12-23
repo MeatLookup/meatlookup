@@ -476,7 +476,7 @@ written by the facility page bookmark; it stays on the device.
 **Left out on purpose (no real data or not allowed):** "Scan a label" (nothing reads a label), the microphone in the
 search field, "Or use your location" on the home finder (near-me works on list pages only), the round "U.S.
 INSPECTED ... USDA" seal (imitates the mark of inspection; never draw it), example rows and counts from the mockups.
-Animal squares use the group's first letter, not drawn animals.
+Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); rabbit, which has none, keeps its letter square.
 
 ---
 
@@ -622,3 +622,39 @@ field, desktop: H1 + a 46px field), then `numbers`, `meatmap`, `label`, `leaderb
   was raised) and the 2019 food product dating notice (2019-06988: except infant formula, dating not federally
   required; FSIS requires a pack date on poultry; "Sell By"/"Use By" describe quality). "EST." before meat numbers
   is in the CFR's legend figure (an image), so the text says "usually". Recheck when FSIS changes labeling rules.
+
+---
+
+## Animal paintings, landscape banners and page textures (2026-12-23)
+
+The owner's own pictures (watercolour animals, a farm land photo, a pasture photo), committed as WebP in
+`static/img/animals/` (about 1.4 MB for all 36 files). Sources are PNGs kept outside the repo (animals 1344x896,
+pasture 1904x2544, farmland 2944x1648); `python3 -I scripts/animal-images.py <src-dir> static/img/animals` (Pillow
+with WebP) remakes every file with the crop boxes written in that script. Never commit the PNGs.
+
+| Files | Shape, sizes | Used in |
+|---|---|---|
+| `<name>-480/960/1344.webp` (cattle, pigs, sheep, goats, bison, chickens, turkeys, geese) | 5:2 strip cropped on the animals, q72; 1344 is 61 to 115 KB | Top banner of every state + animal list page (`animalBanner(slug)`, first in `.pp-list`; eager, `fetchpriority="high"`) |
+| `<name>-thumb.webp` (all ten, also hen-eggs and catfish) | 96x96 square, 2 to 3 KB, shown at 30px | State page "Find a processor by animal" rows (`animalIco`), home meatmap "Most plants by animal" rows, facility page "Animals" rows in place of the dot (egg products use hen-eggs, about 89 plants; "Catfish (Siluriformes)" uses catfish, about 98) |
+| `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and every state page (`farmBanner()`, eager, high priority); home band from 900px |
+| `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | Home band under the search on phones (`homeBand()`, `<picture>`, eager, normal priority so the search stays first); `/saved/` empty state (`pastureImg()`, decorative, lazy) |
+
+- Code: `scripts/lib/art.mjs` (`ANIMAL_ART` maps group slug to file, alt and desktop `object-position`; `thumbImg`,
+  `speciesArtKey`, `animalBanner`, `farmBanner`, `homeBand`, `pastureImg`, `ANIMAL_TEX`). CSS: the "Owner's paintings"
+  and "Animal page textures" blocks at the end of `static/css/pages.css`. Boxes have a fixed `aspect-ratio` (animal
+  5:2, 3:1 from 900px; farm 3:1, 4:1 from 900px; home band 5:2 phones, 4:1 desktop) plus width/height on the img, so
+  nothing shifts.
+- Alt: banners say what the picture shows ("Watercolour of three cows in a grassy field"); thumbnails sit next to a
+  text label and are `alt=""`. The farm land and pasture pictures are not real US places: never caption them as one.
+  No text sits on any picture. Rabbit and species without a painting keep the letter square or dot.
+- **Page textures** (owner request): each state + animal list page has `body class="tex tex-<slug>"` and a tiling SVG
+  of its animal (`static/img/tex/<slug>.svg`, 0.5 to 1.7 KB: cow-hide patches, pink with bristle flecks, wool curls,
+  hair strokes, shaggy fur strokes, feather scallops, barred feather fans, water ripples) on a `position: fixed`
+  full-viewport `body.tex::before` layer, so it stays put while the page scrolls. Never `background-attachment:
+  fixed` (iOS), `will-change`, animation or `backdrop-filter`. `scripts/textures.py` writes them and lightens every
+  colour until `--text2` and `--accent` keep 4.5:1; measured on rendered pixels: worst 4.60:1 (accent on lamb). The
+  desktop sidebar keeps its own grey. Rabbit has no texture (no painting); catfish and eggs have no page of their own,
+  so no texture was made for them.
+- No og:image: the layout has no og:image slot today.
+- Dist growth on 2026-12-23: about 2.7 MB (images about 1.9 MB of disk blocks, the rest thumbnail tags in HTML).
+- Catfish has no animal group or page; its picture is used only on facility rows that FSIS lists as Siluriformes.
