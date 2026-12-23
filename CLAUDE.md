@@ -1117,3 +1117,30 @@ help loop in `build-site.mjs`); title and description stay in `templates/help/fi
 - **Sources line** links eCFR 9 CFR 312.2, 317.2, 381.96, 381.123, 590.413. Footer, version and dates are the layout's.
 - Measured 2026-12-23 (text made transparent, 10th percentile under each text box) at 390 and 1440, light and dark:
   4.82:1 or better ("Back of tray"). CLS 0, no overflow, no console errors at 320, 390, 1440; markers 44x44.
+
+## Help: How farmers book a processor (v2 2026-12-23, branch bookv2, owner mockup "book-processor-wide")
+
+`/help/book-a-usda-processor/` is built by `scripts/lib/page-book.mjs` (`bookBody(...)`, `BOOK_HEAD()`, called from
+the help loop in `build-site.mjs`); title and description stay in `templates/help/book-a-usda-processor.html` (its body
+is unused). CSS `static/css/lay-book.css` (`body.lay-bk`, prefix `bk-`, linked only here) plus `home-statepick.css`;
+JS `static/js/book.js` (in the `jsVersion` list) and `statepick.js` (it also picks up any `form[data-statepick]`).
+- **Hero:** farm painting full width (eager), white card: crumbs Home > Help > Book a processor (BreadcrumbList
+  JSON-LD: Help > Book a processor), plain chip "For farmers and ranchers" (the mockup's round stamp, flattened), H1,
+  intro with the selling rule, the finder (Beef, Pork, Lamb, Goat, Chicken: the site's real groups, "Poultry" in the
+  mockup is the Chicken list; the row slides sideways when narrow), the state picker and "Find <animal> plants".
+  Each `<option>` carries `data-a` (which of the five animals have a `/state/<slug>/<animal>/` page) and `data-c`
+  (a `/custom/` list exists), computed with the same rule as the state loop, so the button never links a missing
+  page: with no list for that animal it reads "See all <state> plants" and says so. Without JS the form submits to
+  `/state/`. Note line: no booking slots or prices, "Call to check availability and prices.", not affiliated.
+- **Checklist:** five real checkboxes, ticks in `localStorage.ml_book_checks` (this device only), "n of 5 done" live.
+- **Call sheet** (`#call-sheet`): six questions; "Print the call sheet" (hidden without JS) copies the sheet into
+  `.bk-printout` at the end of `<body>` and prints with `body.bk-print`, so only the sheet prints (one page, room to
+  write under each question). Ctrl+P prints the whole page without the painting and finder.
+- **Own freezer card:** custom-exempt ("Not for Sale", household, nonpaying guests, employees: 9 CFR 303.1(a)(2)),
+  link to `/state/<slug>/custom/` for the picked state (`/state/` when that state has none), and the note that those
+  lists are inspected plants with a custom exemption.
+- **Slaughter vs processing** cards ("Slaughter" chip is the one list rows show), **Labels** tile (a dashed
+  rectangle "EST. 1234", never a seal; generic vs submitted approval per 9 CFR 412.1/412.2), **Transport** tile,
+  sources line (eCFR 303.1, 317.2, Part 412, 321.3 for Cooperative Interstate Shipment).
+- Measured 2026-12-23 (text transparent, 10th percentile under each text box) at 390 and 1440, light and dark:
+  5.15:1 or better. CLS 0, no overflow, no console errors, no broken images at 320, 390, 1440; phone targets 44px.
