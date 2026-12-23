@@ -417,6 +417,20 @@ Chips (bg/fg): Very small butter `--chip-vsmall-*` #fcefc7/#6b5000, Slaughter pi
 #fbe0da/#8f2f1c, Processing grey `--chip-processing-*` #ebebf0/#48484d, Custom-exempt green `--chip-exempt-*`
 #dcf1e1/#1d6332, Small blue `--chip-small-*` #dde8fa/#21508a, Large purple `--chip-large-*` #ebe1f8/#5a378c.
 
+**Paper background (owner 2026-12-23, supersedes the grey values above).** `--bg` #f6f1e7, `--card` #fffdf8,
+`--sep` #e2d9ca, `--side-bg` #eee7da, `--accent` #aa4027 (was #b5452b; darkened so links pass on the grain),
+`--label` #72624c (`.sec-h`; the owner's #7a6a55 measured 4.35 on the grain), cards get `--shadow` (1px ring +
+soft drop). Washes (green top left, peach bottom right) on `html::before`, SVG-noise grain on `html::after`
+(`--grain-o` .06, dark .08), both fixed at z-index 0 with `main.wrap` at z-index 1; the animal textures
+(`body.tex::before`, z -1) stay under both. Dark mode (`prefers-color-scheme: dark`, first added here): `--bg`
+#1c1915, `--card` #26221d, `--text2` #bcb09e, `--label` #b3a48f, `--accent` #f0977b with `--on-accent` #1c1915
+(dark text on accent buttons); the home `.hero`, `.notice` and `.callout` keep light tokens. Hard-coded greys
+became tokens (`--field`, `--hover`, `--press`, `--side-hover`, `--tab-bg`, `--tab-fg`, `--ph`). Measured on the
+rendered pixels (text transparent, worst pixel of each text box, home, /state/alabama/, /state/alabama/beef/, 390
+and 1440): light 4.59 or better (back link on the beef texture), `.sec-h` 4.64, `--text2` 4.71, chips 6.14,
+notice 10.35; dark 4.79 or better (accent on the beef texture), `.sec-h` 5.50, `--text2` 4.83. Re-measure after
+changing a colour or the grain: the noise darkens single pixels, flat-colour math overstates contrast here.
+
 **Contrast (WCAG ratio, computed from these hex values, 2026-12-23).** Accent on white 5.45, on `--bg` 4.89, on
 `--side-bg` 4.51; white on accent 5.45; `--text2` on white 5.99, on `--bg` 5.37, on `--side-bg` 4.95, on the
 sidebar hover #e0e0e6 4.55; tab bar idle #6c6c70 4.97; placeholder #58585d on the grey field 5.53; chips 6.14
