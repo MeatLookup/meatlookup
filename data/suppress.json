@@ -1,0 +1,6 @@
+{
+  "_readme": "Removal requests. 'hideAddress': show city and county only. 'remove': leave the facility off the site entirely. Use EST numbers as listed (e.g. M1234, P1234A). Add a dated note for each request.",
+  "hideAddress": [],
+  "remove": [],
+  "notes": []
+}

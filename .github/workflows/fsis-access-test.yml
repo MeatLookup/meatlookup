@@ -1,0 +1,25 @@
+# Manual test: can GitHub's runners reach FSIS? Run it once from the Actions tab.
+# It only requests the directory page and the recall API and prints HTTP status codes.
+# It downloads nothing else and deploys nothing.
+name: fsis-access-test
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Request FSIS directory page and recall API
+        run: |
+          UA=$(node -p "require('./site.config.json').userAgent")
+          echo "User-Agent: $UA"
+          for url in \
+            "https://www.fsis.usda.gov/inspection/establishments/meat-poultry-and-egg-product-inspection-directory" \
+            "https://www.fsis.usda.gov/fsis/api/establishments/mpi" \
+            "https://www.fsis.usda.gov/fsis/api/recall/v/1" \
+            "https://www.fsis.usda.gov/fsis/api/fsis_directive7120_1/table/2"; do
+            code=$(curl -sS -o /tmp/body -w "%{http_code}" -m 60 -A "$UA" "$url" || echo "curl-error")
+            echo "$code  $url  ($(wc -c < /tmp/body 2>/dev/null || echo 0) bytes)"
+            head -c 600 /tmp/body; echo; echo
+          done
+          echo "Runner IP: $(curl -s -m 10 https://api.ipify.org || echo unknown)"

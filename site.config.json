@@ -1,0 +1,15 @@
+{
+  "siteName": "MeatLookup",
+  "siteUrl": "https://meatlookup.com",
+  "contactEmail": "contact@meatlookup.com",
+  "ga4Id": "",
+  "fsis": {
+    "directoryPage": "https://www.fsis.usda.gov/inspection/establishments/meat-poultry-and-egg-product-inspection-directory",
+    "recallApi": "https://www.fsis.usda.gov/fsis/api/recall/v/1",
+    "recallsPage": "https://www.fsis.usda.gov/recalls",
+    "mpiSearch": "https://www.fsis.usda.gov/inspection/establishments/meat-poultry-and-egg-product-inspection-directory",
+    "mpiApi": "https://www.fsis.usda.gov/fsis/api/establishments/mpi"
+  },
+  "userAgent": "MeatLookupBot/1.0 (+https://meatlookup.com/about/methodology/)",
+  "maxFiles": 19000
+}

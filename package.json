@@ -1,0 +1,23 @@
+{
+  "name": "meatlookup",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MeatLookup.com: static site built weekly from public USDA FSIS data.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "build:data": "node scripts/build-data.mjs",
+    "check": "node scripts/check.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "build": "node scripts/fetch.mjs && node scripts/build-data.mjs && node scripts/check.mjs && node scripts/build-site.mjs",
+    "trial:ga": "node scripts/fetch.mjs && node scripts/build-data.mjs --state GA && node scripts/check.mjs",
+    "fixtures": "node scripts/make-fixtures.mjs && node scripts/build-data.mjs --raw data/fixtures && node scripts/check.mjs --allow-test && node scripts/build-site.mjs",
+    "test": "node scripts/test-est.mjs",
+    "serve": "node scripts/serve.mjs",
+    "build:local": "node scripts/build-data.mjs && node scripts/check.mjs && node scripts/build-site.mjs",
+    "trial:local": "node scripts/build-data.mjs --state GA && node scripts/check.mjs"
+  }
+}

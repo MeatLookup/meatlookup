@@ -1,0 +1,384 @@
+{
+  "_readme": "Maps FSIS species column names (lowercased, slaughter/processing word removed) to plain English and to the animal groups used for farmer pages. Unknown species fall back to groupPatterns, then show with a cleaned-up label.",
+  "groups": [
+    {
+      "slug": "beef",
+      "label": "Beef",
+      "noun": "beef cattle"
+    },
+    {
+      "slug": "pork",
+      "label": "Pork",
+      "noun": "hogs"
+    },
+    {
+      "slug": "lamb",
+      "label": "Lamb & sheep",
+      "noun": "sheep and lambs"
+    },
+    {
+      "slug": "goat",
+      "label": "Goat",
+      "noun": "goats"
+    },
+    {
+      "slug": "bison",
+      "label": "Bison",
+      "noun": "bison"
+    },
+    {
+      "slug": "chicken",
+      "label": "Chicken",
+      "noun": "chickens"
+    },
+    {
+      "slug": "turkey",
+      "label": "Turkey",
+      "noun": "turkeys"
+    },
+    {
+      "slug": "duck",
+      "label": "Duck & goose",
+      "noun": "ducks and geese"
+    },
+    {
+      "slug": "rabbit",
+      "label": "Rabbit",
+      "noun": "rabbits"
+    }
+  ],
+  "species": {
+    "beef_cow": {
+      "label": "Beef cows",
+      "group": "beef"
+    },
+    "steer": {
+      "label": "Steers",
+      "group": "beef"
+    },
+    "heifer": {
+      "label": "Heifers",
+      "group": "beef"
+    },
+    "bull_stag": {
+      "label": "Bulls and stags",
+      "group": "beef"
+    },
+    "dairy_cow": {
+      "label": "Dairy cows",
+      "group": "beef"
+    },
+    "heavy_calf": {
+      "label": "Heavy calves",
+      "group": "beef"
+    },
+    "bob_veal": {
+      "label": "Bob veal",
+      "group": "beef"
+    },
+    "formula_fed_veal": {
+      "label": "Formula-fed veal",
+      "group": "beef"
+    },
+    "non_formula_fed_veal": {
+      "label": "Non-formula-fed veal",
+      "group": "beef"
+    },
+    "beef": {
+      "label": "Beef",
+      "group": "beef"
+    },
+    "cattle": {
+      "label": "Cattle",
+      "group": "beef"
+    },
+    "veal": {
+      "label": "Veal",
+      "group": "beef"
+    },
+    "cattalo": {
+      "label": "Cattalo",
+      "group": "beef"
+    },
+    "market_swine": {
+      "label": "Market hogs",
+      "group": "pork"
+    },
+    "sow": {
+      "label": "Sows",
+      "group": "pork"
+    },
+    "roaster_swine": {
+      "label": "Roaster pigs",
+      "group": "pork"
+    },
+    "boar_stag_swine": {
+      "label": "Boars and stags",
+      "group": "pork"
+    },
+    "stag_swine": {
+      "label": "Stag hogs",
+      "group": "pork"
+    },
+    "feral_swine": {
+      "label": "Feral swine",
+      "group": "pork"
+    },
+    "swine": {
+      "label": "Hogs",
+      "group": "pork"
+    },
+    "pork": {
+      "label": "Pork",
+      "group": "pork"
+    },
+    "sheep": {
+      "label": "Sheep",
+      "group": "lamb"
+    },
+    "lamb": {
+      "label": "Lambs",
+      "group": "lamb"
+    },
+    "goat": {
+      "label": "Goats",
+      "group": "goat"
+    },
+    "young_goat": {
+      "label": "Young goats",
+      "group": "goat"
+    },
+    "adult_goat": {
+      "label": "Adult goats",
+      "group": "goat"
+    },
+    "bison": {
+      "label": "Bison",
+      "group": "bison"
+    },
+    "buffalo": {
+      "label": "Buffalo",
+      "group": "bison"
+    },
+    "water_buffalo": {
+      "label": "Water buffalo",
+      "group": "bison"
+    },
+    "chicken": {
+      "label": "Chickens",
+      "group": "chicken"
+    },
+    "young_chicken": {
+      "label": "Young chickens (broilers)",
+      "group": "chicken"
+    },
+    "mature_chicken": {
+      "label": "Mature chickens (hens)",
+      "group": "chicken"
+    },
+    "turkey": {
+      "label": "Turkeys",
+      "group": "turkey"
+    },
+    "young_turkey": {
+      "label": "Young turkeys",
+      "group": "turkey"
+    },
+    "duck": {
+      "label": "Ducks",
+      "group": "duck"
+    },
+    "goose": {
+      "label": "Geese",
+      "group": "duck"
+    },
+    "rabbit": {
+      "label": "Rabbits",
+      "group": "rabbit"
+    },
+    "deer_reindeer": {
+      "label": "Farm-raised deer and reindeer (voluntary)",
+      "group": null
+    },
+    "deer": {
+      "label": "Farm-raised deer (voluntary)",
+      "group": null
+    },
+    "reindeer": {
+      "label": "Reindeer (voluntary)",
+      "group": null
+    },
+    "elk": {
+      "label": "Farm-raised elk (voluntary)",
+      "group": null
+    },
+    "antelope": {
+      "label": "Antelope (voluntary)",
+      "group": null
+    },
+    "yak": {
+      "label": "Yak (voluntary)",
+      "group": null
+    },
+    "ratite": {
+      "label": "Ratites: ostrich, emu, rhea",
+      "group": null
+    },
+    "pigeon": {
+      "label": "Pigeons (squab)",
+      "group": null
+    },
+    "exotic_poultry": {
+      "label": "Other poultry",
+      "group": null
+    },
+    "egg_product": {
+      "label": "Egg products",
+      "group": null
+    },
+    "egg": {
+      "label": "Egg products",
+      "group": null
+    },
+    "siluriformes": {
+      "label": "Catfish (Siluriformes)",
+      "group": null
+    },
+    "catfish": {
+      "label": "Catfish (Siluriformes)",
+      "group": null
+    },
+    "other_voluntary_livestock": {
+      "label": "Other livestock (voluntary)",
+      "group": null
+    },
+    "other_voluntary_poultry": {
+      "label": "Other poultry (voluntary)",
+      "group": null
+    },
+    "light_fowl": {
+      "label": "Light fowl (hens)",
+      "group": "chicken"
+    },
+    "heavy_fowl": {
+      "label": "Heavy fowl (hens)",
+      "group": "chicken"
+    },
+    "capon": {
+      "label": "Capons",
+      "group": "chicken"
+    },
+    "young_breeder_turkey": {
+      "label": "Young breeder turkeys",
+      "group": "turkey"
+    },
+    "old_breeder_turkey": {
+      "label": "Old breeder turkeys",
+      "group": "turkey"
+    },
+    "fryer_roaster_turkey": {
+      "label": "Fryer-roaster turkeys",
+      "group": "turkey"
+    },
+    "pheasant": {
+      "label": "Pheasants",
+      "group": null
+    },
+    "quail": {
+      "label": "Quail",
+      "group": null
+    },
+    "guinea": {
+      "label": "Guinea fowl",
+      "group": null
+    },
+    "ostrich": {
+      "label": "Ostriches",
+      "group": null
+    },
+    "emu": {
+      "label": "Emus",
+      "group": null
+    },
+    "rhea": {
+      "label": "Rheas",
+      "group": null
+    },
+    "squab": {
+      "label": "Squab (young pigeons)",
+      "group": null
+    }
+  },
+  "groupPatterns": [
+    [
+      "veal|calf|steer|heifer|bull|cow|cattle|beef",
+      "beef"
+    ],
+    [
+      "swine|hog|pig|sow|boar|pork",
+      "pork"
+    ],
+    [
+      "sheep|lamb|ovine",
+      "lamb"
+    ],
+    [
+      "goat|kid|caprine",
+      "goat"
+    ],
+    [
+      "bison|buffalo",
+      "bison"
+    ],
+    [
+      "chicken|broiler|fowl|hen|roaster_chicken|capon",
+      "chicken"
+    ],
+    [
+      "turkey",
+      "turkey"
+    ],
+    [
+      "duck|goose|geese",
+      "duck"
+    ],
+    [
+      "rabbit",
+      "rabbit"
+    ]
+  ],
+  "activities": {
+    "meat slaughter": "Slaughters livestock",
+    "meat processing": "Processes meat",
+    "poultry slaughter": "Slaughters poultry",
+    "poultry processing": "Processes poultry",
+    "egg product": "Egg products",
+    "egg products": "Egg products",
+    "egg product processing": "Processes egg products",
+    "voluntary processing": "Voluntary inspection (processing)",
+    "voluntary slaughter": "Voluntary inspection (slaughter)",
+    "import": "Import inspection",
+    "identification - meat": "Meat identification (species testing)",
+    "identification - poultry": "Poultry identification (species testing)",
+    "certification - export": "Export certification",
+    "siluriformes processing": "Processes catfish",
+    "siluriformes slaughter": "Slaughters catfish"
+  },
+  "sizes": {
+    "very small": {
+      "label": "Very small",
+      "rank": 0,
+      "note": "Fewer than 10 employees or under $2.5 million in yearly sales"
+    },
+    "small": {
+      "label": "Small",
+      "rank": 1,
+      "note": "10 to 499 employees"
+    },
+    "large": {
+      "label": "Large",
+      "rank": 2,
+      "note": "500 or more employees"
+    }
+  }
+}

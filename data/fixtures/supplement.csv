@@ -1,0 +1,13 @@
+establishment_id,establishment_number,establishment_name,state,size,county,fips_code,latitude,longitude,slaughter_volume_category,processing_volume_category,beef_cow_slaughter,steer_slaughter,heifer_slaughter,market_swine_slaughter,sow_slaughter,sheep_slaughter,lamb_slaughter,goat_slaughter,bison_slaughter,chicken_slaughter,turkey_slaughter,duck_slaughter,rabbit_slaughter,beef_processing,pork_processing,sheep_processing,goat_processing,bison_processing,chicken_processing,turkey_processing,duck_processing,rabbit_processing,meat_exemption_custom_slaughter,poultry_exemption_custom_slaughter,religious_exemption_halal,religious_exemption_kosher,cell_cultured_grant,rte,nrte,raw_intact
+9001,M1234+P1234,Sample Creek Meats LLC (TEST),GA,Very Small,Clarke,13059,33.96,-83.38,1.0,2.0,Yes,Yes,Yes,Yes,,Yes,,Yes,,,,,,Yes,Yes,Yes,Yes,,Yes,,,,Yes,,,,,,Yes,Yes
+9002,M17798+P17798+V17798,Peach Valley Processing Inc (TEST),GA,Small,Bibb,13021,32.84,-83.63,,3.0,,,,,,,,,,,,,,Yes,Yes,,,,Yes,Yes,,,,,,,,Yes,Yes,
+9003,P2001,Red Clay Poultry Co (TEST),GA,Large,Hall,13139,34.3,-83.82,5.0,5.0,,,,,,,,,,Yes,,,,,,,,,Yes,,,,,,,,,Yes,,Yes
+9004,M3456A,Hilltop Sausage Company (TEST),GA,Very Small,Lumpkin,13187,34.53,-83.98,,1.0,,,,,,,,,,,,,,Yes,Yes,,,,,,,,,,,,,Yes,,
+9005,M3456,Hilltop Packing (TEST),GA,Small,Lumpkin,13187,34.53,-83.99,2.0,2.0,,Yes,Yes,Yes,,,,,,,,,,Yes,Yes,,,,,,,,Yes,,,,,,,
+9006,M5150,John and Mary Doe (TEST),GA,Very Small,Bulloch,13031,32.45,-81.78,1.0,1.0,,,,,,Yes,Yes,Yes,,,,,,,,Yes,Yes,,,,,,Yes,,Yes,,,,,
+9007,P6060,Coastal Bird Works (TEST),GA,Very Small,Chatham,13051,32.08,-81.09,1.0,1.0,,,,,,,,,,Yes,,Yes,Yes,,,,,,Yes,,Yes,Yes,,Yes,,Yes,,,,
+9008,M7777+P7777,Southern Bison Ranch Meats LLC (TEST),GA,Very Small,Lowndes,13185,30.83,-83.28,1.0,1.0,,Yes,,,,,,,Yes,,,,,Yes,,,,Yes,,,,,,,,,,,,
+9009,V9100,Future Protein Labs (TEST),GA,Small,Fulton,13121,33.78,-84.41,,1.0,,,,,,,,,,,,,,,,,,,Yes,,,,,,,,Yes,,,
+9010,G1632,Golden Yolk Egg Products (TEST),GA,Large,Whitfield,13313,34.77,-84.97,,4.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+9011,M8800+P8800,Lowcountry Turkey & Pork Inc (TEST),SC,Small,Charleston,45019,32.78,-79.93,3.0,3.0,,,,Yes,Yes,,,,,,Yes,,,,Yes,,,,,Yes,,,,,,,,,,
+9012,M4321,Prairie Beef Packers Corp (TEST),TX,Large,Potter,48375,35.2,-101.83,5.0,5.0,Yes,Yes,Yes,,,,,,,,,,,Yes,,,,,,,,,,,,,,,,Yes

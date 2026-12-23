@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
+{{{robots}}}
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:type" content="website">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css?v={{cssVersion}}">
+{{{jsonld}}}
+{{{analytics}}}
+</head>
+<body class="{{bodyClass}}">
+{{{fixtureBanner}}}
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">◆</span> MeatLookup</a>
+    <form class="header-search" action="/search/" method="get" role="search" data-est-search>
+      <label class="sr-only" for="hq">EST number</label>
+      <input id="hq" name="q" type="search" inputmode="text" autocomplete="off" placeholder="EST number, e.g. P-1234">
+      <button type="submit">Look up</button>
+    </form>
+  </div>
+  <div class="wrap notice">Independent site. Not affiliated with USDA or FSIS.</div>
+</header>
+{{{breadcrumbs}}}
+<main id="main" class="wrap">
+{{{body}}}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="updated"><!--stamp-->USDA data updated {{dataDateLong}}<!--/stamp--> · Source: USDA FSIS public data</p>
+    <nav aria-label="Footer">
+      <a href="/state/">Processors by state</a> · <a href="/recalls/">Recalls</a> · <a href="/changes/">New &amp; closed</a> · <a href="/cell-cultured/">Cell-cultured</a> · <a href="/help/">Help</a> · <a href="/about/methodology/">Methodology</a> · <a href="/about/disclaimer/">Disclaimer</a> · <a href="/about/privacy/">Privacy</a> · <a href="/about/contact/">Contact</a>
+    </nav>
+    <p class="fineprint">MeatLookup is an independent site. Not affiliated with USDA or FSIS. Information comes from public FSIS datasets and can be out of date. Call a facility to check availability and prices.</p>
+  </div>
+</footer>
+<script src="/js/search.js?v={{jsVersion}}" defer></script>
+{{{scripts}}}
+</body>
+</html>

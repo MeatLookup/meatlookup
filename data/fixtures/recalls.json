@@ -1,0 +1,62 @@
+[
+  {
+    "field_title": "Sample Creek Meats LLC (TEST) Recalls Ground Beef Products Due to Possible Foreign Matter Contamination",
+    "field_recall_number": "901-2026",
+    "field_recall_date": "2026-11-20",
+    "field_recall_type": "Active Recall",
+    "field_recall_classification": "Class II",
+    "field_recall_reason": "Product Contamination",
+    "field_risk_level": "Low - Class II",
+    "field_states": "Georgia, South Carolina",
+    "field_active_notice": "True",
+    "field_establishment": "Sample Creek Meats LLC (TEST)",
+    "field_summary": "<p>TEST DATA. The products bear establishment number “EST. 1234” inside the USDA mark of inspection.</p>",
+    "langcode": "English"
+  },
+  {
+    "field_title": "Hilltop Sausage Company (TEST) Recalls Smoked Sausage Due to Misbranding",
+    "field_recall_number": "902-2026",
+    "field_recall_date": "2026-08-02",
+    "field_recall_type": "Closed Recall",
+    "field_recall_classification": "Class III",
+    "field_recall_reason": "Misbranding",
+    "field_states": "Georgia",
+    "field_active_notice": "False",
+    "field_establishment": "Hilltop Sausage Company (TEST)",
+    "field_summary": "<p>TEST DATA. The products bear establishment number “EST. 3456A” inside the USDA mark of inspection.</p>",
+    "langcode": "English"
+  },
+  {
+    "field_title": "FSIS Issues Public Health Alert for Chicken Products (TEST)",
+    "field_recall_number": "PHA-09012025-01",
+    "field_recall_date": "2025-09-01",
+    "field_recall_type": "Public Health Alert",
+    "field_recall_classification": "Public Health Alert",
+    "field_recall_reason": "Misbranding, Unreported Allergens",
+    "field_states": "Nationwide",
+    "field_active_notice": "False",
+    "field_establishment": "Red Clay Poultry Co (TEST)",
+    "field_summary": "<p>TEST DATA. No establishment number listed in this notice.</p>",
+    "langcode": "English"
+  },
+  {
+    "field_title": "Prairie Beef Packers (TEST) Recalls Beef Products Due to Possible E. coli O157:H7",
+    "field_recall_number": "903-2025",
+    "field_recall_date": "2025-05-15",
+    "field_recall_type": "Closed Recall",
+    "field_recall_classification": "Class I",
+    "field_recall_reason": "Product Contamination",
+    "field_states": "Texas, Oklahoma",
+    "field_active_notice": "False",
+    "field_establishment": "Prairie Beef Packers Corp (TEST)",
+    "field_summary": "<p>TEST DATA. The products bear establishment number “EST. M-4321” inside the USDA mark of inspection.</p>",
+    "langcode": "English"
+  },
+  {
+    "field_title": "Spanish duplicate (TEST)",
+    "field_recall_number": "901-2026",
+    "field_recall_date": "2026-11-20",
+    "langcode": "Spanish",
+    "field_summary": "EST. 1234"
+  }
+]

@@ -1,0 +1,13 @@
+EstNumber,Establishment ID,Company,Street,City,State,Zip,Phone,GrantDate,Activities,DBAs,District,Size,LatestMPIActiveDate,County,FIPS Code
+M1234+P1234,9001,Sample Creek Meats LLC (TEST),100 Industrial Blvd,Athens,GA,30601,7065550101,03/14/2011,Meat Processing; Meat Slaughter; Poultry Processing,Sample Creek Butcher Shop,Test,Very Small,2026-12-18,Clarke,13059
+M17798+P17798+V17798,9002,Peach Valley Processing Inc (TEST),2200 Commerce Dr,Macon,GA,31201,4785550102,1998-06-01,Meat Processing; Poultry Processing; Voluntary Processing,,Test,Small,2026-12-18,Bibb,13021
+P2001,9003,Red Clay Poultry Co (TEST),45 Plant Rd,Gainesville,GA,30501,7705550103,2005-02-11,Poultry Slaughter; Poultry Processing,Red Clay Farms,Test,Large,2026-12-18,Hall,13139
+M3456A,9004,Hilltop Sausage Company (TEST),9 Main St,Dahlonega,GA,30533,7065550104,2015-09-30,Meat Processing,,Test,Very Small,2026-12-18,Lumpkin,13187
+M3456,9005,Hilltop Packing (TEST),11 Main St,Dahlonega,GA,30533,7065550105,2001-01-12,Meat Slaughter; Meat Processing,,Test,Small,2026-12-18,Lumpkin,13187
+M5150,9006,John and Mary Doe (TEST),418 Pinewood Lane,Statesboro,GA,30458,9125550106,2020-04-20,Meat Slaughter; Meat Processing,,Test,Very Small,2026-12-18,Bulloch,13031
+P6060,9007,Coastal Bird Works (TEST),7 Dock St,Savannah,GA,31401,9125550107,2019-08-08,Poultry Slaughter; Poultry Processing,,Test,Very Small,2026-12-18,Chatham,13051
+M7777+P7777,9008,Southern Bison Ranch Meats LLC (TEST),600 Ranch Rd,Valdosta,GA,31601,2295550108,2017-11-03,Meat Slaughter; Meat Processing; Voluntary Slaughter,,Test,Very Small,2026-12-18,Lowndes,13185
+V9100,9009,Future Protein Labs (TEST),1 Science Pkwy,Atlanta,GA,30318,4045550109,2024-02-01,Voluntary Processing,,Test,Small,2026-12-18,Fulton,13121
+G1632,9010,Golden Yolk Egg Products (TEST),88 Hen House Rd,Dalton,GA,30720,7065550110,1995-05-05,Egg Products,,Test,Large,2026-12-18,Whitfield,13313
+M8800+P8800,9011,Lowcountry Turkey & Pork Inc (TEST),5 Mill Rd,Charleston,SC,29401,8435550111,2010-07-07,Meat Slaughter; Poultry Slaughter; Meat Processing; Poultry Processing,,Test,Small,2026-12-18,Charleston,45019
+M4321,9012,Prairie Beef Packers Corp (TEST),1 Packer Way,Amarillo,TX,79101,8065550112,1985-03-03,Meat Slaughter; Meat Processing,,Test,Large,2026-12-18,Potter,48375
