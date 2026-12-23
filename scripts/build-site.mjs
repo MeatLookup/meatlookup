@@ -122,7 +122,7 @@ function crumbTrail(trail) {
   return `<nav class="crumbs" aria-label="Breadcrumb"><ol>${trail.map((c, i) => `<li>${i === trail.length - 1 ? `<span aria-current="page">${esc(c.name)}</span>` : `<a href="${c.url}">${esc(c.name)}</a>`}</li>`).join('')}</ol></nav>`;
 }
 
-function page(url, { title, description, body, crumbs = [], jsonld = [], scripts = [], noindex = false, canonical, bodyClass = '', inSitemap = true, side = '', action = null }) {
+function page(url, { title, description, body, crumbs = [], jsonld = [], scripts = [], noindex = false, canonical, bodyClass = '', inSitemap = true, side = '', action = null, head = '' }) {
   const fullTitle = /\| MeatLookup$/.test(title) ? title : `${title} | MeatLookup`;
   // Crumb trail starts at the section (no "Home": the sidebar logo and Look up are home). Shown, and sent as
   // BreadcrumbList JSON-LD, only when it has two or more steps; phones get a back link to the parent instead.
@@ -146,6 +146,7 @@ ${action ? `<a class="pg-act" href="${action.url}">${esc(action.name)}</a>` : ''
     analytics: url === '/search/' ? '' : analytics,
     fixtureBanner: meta.fixture ? '<div class="fixture-banner">TEST DATA: built from fake fixtures, not real USDA data. Do not deploy.</div>' : '',
     breadcrumbs,
+    head,
     body,
     side,
     ...navHtml(url),
@@ -574,7 +575,7 @@ page('/search/', {
   page('/', {
     title: 'MeatLookup: Who Made My Meat? Look Up a USDA EST Number',
     description: 'Type the EST number from a meat, poultry or egg package to see which plant made it. Farmers: find USDA-inspected processors near you for beef, pork, lamb, goat, chicken and more.',
-    jsonld: home.jsonld, bodyClass: 'home', side: home.side, body: home.body,
+    jsonld: home.jsonld, bodyClass: 'home', side: home.side, body: home.body, head: home.head,
   });
 }
 
