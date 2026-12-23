@@ -232,6 +232,12 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
 | `scripts/lib/nearby.mjs` | Nearest 3 active plants by FSIS coordinates (build time, 1-degree grid, within 150 mi), for the facility sidebar |
 | `static/js/facility.js` | Share (share sheet, else copy link) and Save (`localStorage.ml_saved` = `[{k, n, c, u}]`, newest first, read by `/saved/`) |
 | `static/js/list.js` | All / Slaughter / Processing only, pills (Use my location then Nearest first, Very small only, Custom-exempt, Halal / kosher exemption), "Showing N of M", distance column, Export CSV of the rows shown (made on the device), Print |
+| `scripts/lib/page-facility.mjs` | Facility body + sidebar (`facilityPage(f, ctx)` returns `{ body, side }`) and the inactive page body (`inactiveFacilityPage`); exports `SIZE_CHIP` |
+| `static/css/lay-facility.css` | Facility page CSS (prefix `fx-`), linked only on `/est/` pages through `page({ head })` (`facHead` in `build-site.mjs`) |
+| `scripts/lib/page-list.mjs` | State + animal list body (`animalListPage`) |
+| `scripts/lib/nearby.mjs` | `nearbyByGroup`: nearest 4 active plants that handle the facility's main animal (any plant when it has none), by FSIS coordinates (build time, 1-degree grid, within 150 mi), for the facility page "Other <animal> plants near <city>" cards. `nearbyMap` (any animal) is kept but unused |
+| `static/js/facility.js` | Share (share sheet, else copy link) and Save (`localStorage.ml_saved` = `[{k, n, c, u}]`, newest first, read by `/saved/`; a `[data-save-label]` inside a save button reads Save / Saved). Loaded on active and inactive facility pages |
+| `static/js/list.js` | All / Slaughter / Processing only, pills (Nearest first, Very small only, Custom-exempt, Religious exemption), "Showing N of M", distance column, Export CSV of the rows shown (made on the device) |
 
 - **List page** (`/state/<state>/<animal>/`): one `<table class="plist">`, a real table from 900px and card rows on
   phones (the name link's `::after` covers the row). Rows stay in the HTML; filters only hide. "Processing only" means
@@ -239,14 +245,30 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
   only after "Use my location" and a location; the location never leaves the device. Desktop sidebar: "<State> · by
   animal" (counts, current one `.on`) and "Special cases". The four number cards are this animal's numbers, not the state's.
   The notice keeps the hard-rule sentence "Call to check availability and prices". No Map button: the site has no map.
-- **Facility page** (`/est/<primary>/`): round badge with "EST." and the number only. **Never add "U.S. INSPECTED",
-  "USDA" or any department wording to it**: that would imitate the USDA mark of inspection (hard rule); the owner's
-  mockup showed it and it was left out on purpose. Number cards and four action tiles on phones; header buttons
-  (phone, Directions, share, save) on desktop. Grid areas on desktop: Contact | Inspection, Animals | Activities +
-  Recalls, Help | Recalls. "FSIS district" shows the directory's district number (`district`, added to
-  build-data 2026-12-23); FSIS publishes no district names in these files, so none are shown. "Since <year>" is the
-  earliest recall date in the loaded recall data. Report buttons keep the `report_problem` reasons; "I own this
-  facility" links to `/about/contact/` (no event). Inactive facility pages keep the older layout.
+- **Facility page** (`/est/<primary>/`, layout 2026-12-23, owner mockups "Facility · wide" and "Facility · Barry's
+  Barbeque"): header picture is the owner's painting of the plant's main animal (`mainGroup` in `build-site.mjs`:
+  first slaughtered group, else first processed), else a plain rounded-square tile with "EST." and the number. **Never
+  draw a round seal, "U.S. INSPECTED", "USDA" or any department wording there**: that imitates the USDA mark of
+  inspection (hard rule); the owner's mockup showed one and it was left out on purpose. Then the name (h1), "City,
+  State · County County" (desktop adds "Meat <mono>M1234</mono> · Poultry ..."), chips (size, Active, New, and on
+  desktop the recall status and Custom-exempt). Desktop buttons: Call (accent filled, the phone number), Directions
+  (Google Maps search of company + street, or company + city when the street is hidden), Save (labelled), Share.
+  Phones: back link (crumb parent), share and save icons, number cards, tiles Call / Directions / Recalls / Report.
+  Body: three column wrappers (`.fx-col`: Contact + Approved activities | Inspection details + Recalls | Animals +
+  Help us keep it right) laid out as a 3-column grid when the page is 840px or wider (container query on `.fx`); below
+  that the wrappers are `display: contents` and the sections follow the phone mockup order with `order`. Then
+  "Other <animal> plants near <city>" cards (`nearbyByGroup`, real straight-line miles, size, primary EST) and the
+  "More <State> processors" links. Trail: States > State > <Animal> > company (animal step only with a main group;
+  the BreadcrumbList follows). "FSIS district" and "FSIS circuit" show the directory's codes (`district`, `circuit`
+  from build-data; FSIS publishes no names in these files, so the mockup's "Jackson, MS" / "Huntsville" are not
+  shown). "Since <year>" is the earliest recall date in the loaded recall data. Help box: Report closed or not
+  answering, Wrong number or details (`report_problem` reasons), I own this facility (link to `/about/contact/`, no
+  event). Inactive pages (`inactiveFacilityPage`) use the same look: EST tile, "No longer active" chip, the callout,
+  Inspection details (size, first inspected, inactive since, city, county), activities when it closed, recalls,
+  Save and Share. The old `.pp-fac` / `.fac-*` / `.num-card` / `.acts` rules in `pages.css` are no longer used by any
+  page (left for the frame/list helpers' merge; delete them afterwards). Measured 2026-12-23 on the real pixels (text
+  transparent, 10th percentile under each text box, fixed bars hidden) on M669, M20434, M2793, M952, M45860 at 320,
+  390, 1440: light 4.86 or better (the shared `.pg-back`), dark 5.90 or better; CLS 0; no overflow; phone targets 44px.
 - Header chips: "Recall notice lists this number" (number match), "Possibly related recall" (name match only), or
   "No recalls matched". Never a stronger word.
 
@@ -617,7 +639,7 @@ No consent banner. The 404 page loads the tag too.
 
 | Event | Sent from | Params |
 |---|---|---|
-| `report_problem` | `static/js/report.js`, a tap on a reason in "Report a problem" on a facility page (once; buttons then disable) | `est` (the facility's primary EST number), `reason` (`closed`, `no_outside_animals`, `wrong_info`) |
+| `report_problem` | `static/js/report.js`, a tap on a reason in "Report a problem" on a facility page (once; buttons then disable) | `est` (the facility's primary EST number), `reason` (`closed`, `wrong_info`; `no_outside_animals` was dropped with the 2026-12-23 facility layout, the owner's mockup has no such button) |
 
 That is the only custom event (grep `gtag(` and `dataLayer` in `static/` and `scripts/` after adding one, and add
 its row here). Page views come from the tag itself. Never send search text, location, names or emails. The

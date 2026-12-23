@@ -23,6 +23,8 @@
     btns.forEach(function (b) {
       b.setAttribute('aria-pressed', String(on));
       b.setAttribute('aria-label', on ? 'Saved on this device. Tap to remove.' : 'Save this facility on this device');
+      var l = b.querySelector('[data-save-label]');
+      if (l) l.textContent = on ? 'Saved' : 'Save';
     });
   }
   btns.forEach(function (b) {

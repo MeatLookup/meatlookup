@@ -1,0 +1,102 @@
+/* Facility page (/est/<id>/), layout 2026-12-23 (owner mockups "Facility · wide" and "Facility · Barry's Barbeque").
+   Linked only on facility pages (page({ head }) in build-site.mjs). Tokens and shared parts (.group, .row, .chip,
+   .sec-h, .group-foot, .pg-nav, .crumbs, .recall-list, .callout) come from ds.css / site.css; nothing here redefines
+   them. Viewport breakpoint 900px = ds.css sidebar; the column grid follows the page width (container query). */
+.fx { container: fx / inline-size; }
+.fx .no-m { margin: 0; }
+.fx-dt { display: none; }
+.fx-tools { display: inline-flex; gap: 2px; }
+.fx-ibtn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--accent); cursor: pointer; border-radius: 10px; }
+.fx-ibtn .ico { width: 22px; height: 22px; }
+.fx-ibtn:hover { background: var(--press); }
+.fx [aria-pressed="true"] .ico path { fill: currentColor; }
+
+/* header */
+.fx-head { display: flex; gap: 14px; align-items: flex-start; margin: 4px 0 12px; }
+.fx-art { flex: none; width: 64px; height: 64px; border-radius: 14px; object-fit: cover; box-shadow: var(--shadow); background: var(--card); }
+.fx-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text); line-height: 1.1; }
+.fx-tile small { font-size: 11px; font-weight: 600; color: var(--text2); letter-spacing: .04em; }
+.fx-tile b { font-size: 12px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+.fx-id { flex: 1; min-width: 0; }
+.fx-id h1 { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 3px; }
+.fx-place { margin: 0; color: var(--text2); font-size: 15px; }
+.fx-place .mono { color: var(--text); }
+.fx-dba { margin: 4px 0 0; color: var(--text2); font-size: 13px; }
+.fx-chips { margin-top: 8px; }
+.fx-chips .chip { font-size: 14px; padding: 4px 10px; border-radius: 999px; }
+.fx-live { display: inline-block; width: 7px; height: 7px; margin: 0 6px 1px 0; border-radius: 50%; vertical-align: middle; background: currentColor; }
+.fx-btns { display: none; }
+.fx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--sep); background: var(--card); color: var(--accent); font: inherit; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.fx-btn:hover { background: var(--hover); }
+.fx-btn .ico { width: 18px; height: 18px; }
+.fx-btn-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.fx-btn-main:hover { background: var(--accent-press); }
+.fx-btn-ico { width: 44px; padding: 0; }
+.fx-status { margin: 0 0 6px; font-size: 13px; color: var(--text2); }
+.fx-status:empty { display: none; }
+
+/* phone number cards and action tiles */
+.fx-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.fx-num { background: var(--card); border-radius: var(--radius); padding: 9px 12px 10px; box-shadow: var(--shadow); }
+.fx-num span { display: block; font-size: 13px; color: var(--text2); }
+.fx-num b { font-size: 18px; font-weight: 600; }
+.fx-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 10px 0 0; }
+.fx-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 62px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 500; }
+.fx-act .ico { width: 22px; height: 22px; }
+.fx-act:hover { background: var(--hover); }
+.fx-callout { margin-top: 14px; }
+
+/* sections: one column on phones in the mockup's order (the column wrappers dissolve) */
+.fx-grid { display: flex; flex-direction: column; }
+.fx-col { display: contents; }
+.fx-sec { min-width: 0; }
+.fx .g-contact { order: 1; } .fx .g-insp { order: 2; } .fx .g-act { order: 3; }
+.fx .g-animals { order: 4; } .fx .g-recalls { order: 5; } .fx .g-help { order: 6; }
+.fx .row-main { flex: 1 1 45%; }
+.fx .row-val { flex: 0 1 auto; max-width: 62%; }
+.fx-acc { color: var(--accent); text-decoration: none; display: inline-block; padding: 10px 0; margin: -10px 0; }
+.fx-bandrow { flex-wrap: wrap; }
+.fx-band { display: flex; gap: 4px; flex-basis: 100%; padding: 2px 0; }
+.fx-band i { flex: 1; height: 6px; border-radius: 3px; background: var(--sep); }
+.fx-band i.on { background: var(--accent); }
+.fx-ok { color: var(--chip-exempt-fg); display: inline-flex; }
+.fx-ok .ico { width: 22px; height: 22px; }
+.fx-grp-h { font-size: 15px; margin: 0 0 4px; }
+.fx .recall-list { border-radius: 0; background: none; }
+.fx .recall-list li { padding: 10px 0; }
+.fx .group-pad + .group-pad { margin-top: 12px; }
+.fx .group-foot p { margin: 0; font-size: 13px; color: var(--text2); }
+.fx .report-thanks { color: var(--text); font-weight: 500; }
+.fx button.row-link:disabled { color: var(--text2); cursor: default; }
+
+/* nearby plant cards */
+.fx-near { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.fx-card { display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: 11px 14px 12px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--text); text-decoration: none; height: 100%; }
+.fx-card:hover { background: var(--hover); }
+.fx-card b { font-size: 15px; font-weight: 600; }
+.fx-card span { font-size: 13px; color: var(--text2); }
+.fx-card .mono { color: var(--text); margin-top: 4px; }
+
+@media (min-width: 900px) {
+  .fx-tools { display: none; }
+  .fx-dt { display: inline; }
+  .fx-head { align-items: center; flex-wrap: wrap; gap: 12px 20px; margin: 6px 0 10px; }
+  .fx-art { width: 96px; height: 96px; border-radius: 20px; }
+  .fx-tile small { font-size: 13px; }
+  .fx-tile b { font-size: 16px; }
+  .fx-id { flex: 1 1 300px; }
+  .fx-id h1 { font-size: 36px; }
+  .fx-place { font-size: 17px; }
+  .fx-btns { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; padding-left: 116px; }
+  .fx-nums, .fx-acts { display: none; }
+}
+@container fx (min-width: 1100px) {
+  .fx-btns { flex-basis: auto; padding-left: 0; margin-left: auto; }
+}
+@container fx (min-width: 840px) {
+  .fx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 22px; align-items: start; }
+  .fx-col { display: block; }
+  .fx-gone .fx-grid { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+}
+@media print { .fx-btns, .fx-tools, .fx-acts { display: none !important; } }
+.fx .report { margin-top: 0; }

@@ -34,3 +34,34 @@ export function nearbyMap(list, n = 3, maxMi = 150) {
   }
   return out;
 }
+
+// Facility page "Other <animal> plants near <city>" (layout 2026-12-23): for each facility, the nearest active plants
+// that handle its main animal group (mainGroup(f); null = any plant). groupsOf(o) = the groups a plant handles.
+// Returns Map key -> [{ url, company, city, state, size, primary, mi }] (up to n, within maxMi).
+export function nearbyByGroup(list, { mainGroup, groupsOf, n = 4, maxMi = 150 }) {
+  const withGeo = list.filter((f) => f.geo && Number.isFinite(f.geo.lat) && Number.isFinite(f.geo.lon));
+  const grids = new Map();
+  const add = (g, f) => {
+    if (!grids.has(g)) grids.set(g, new Map());
+    const grid = grids.get(g), k = `${Math.floor(f.geo.lat)},${Math.floor(f.geo.lon)}`;
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push(f);
+  };
+  for (const f of withGeo) { add('*', f); for (const g of groupsOf(f)) add(g, f); }
+  const out = new Map();
+  for (const f of withGeo) {
+    const grid = grids.get(mainGroup(f) ?? '*');
+    const la = Math.floor(f.geo.lat), lo = Math.floor(f.geo.lon);
+    const cands = [];
+    for (let r = 1; r <= 3 && cands.length < n * 4; r++) {
+      cands.length = 0;
+      for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (const o of grid.get(`${la + i},${lo + j}`) ?? []) {
+        if (o.key !== f.key) cands.push(o);
+      }
+    }
+    const best = cands.map((o) => ({ o, mi: miles(f.geo, o.geo) })).filter((x) => x.mi <= maxMi)
+      .sort((a, b) => a.mi - b.mi || a.o.company.localeCompare(b.o.company)).slice(0, n);
+    out.set(f.key, best.map(({ o, mi }) => ({ url: o.url, company: o.company, city: o.city, state: o.state, size: o.size, primary: o.primary, mi })));
+  }
+  return out;
+}
