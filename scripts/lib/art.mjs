@@ -58,14 +58,14 @@ export function farmBanner() {
 const STATE_DIR = new URL('../../static/img/states/', import.meta.url);
 const STATE_ALT = {
   alabama: 'Watercolor of a white farmhouse with chickens and planted rows in Alabama',
-  alaska: 'Watercolor of a farmhouse and red barns by a lake below snowy mountains in Alaska',
+  alaska: 'Watercolor of a log cabin with a blue roof and caribou in a meadow below snowy peaks and a glacier in Alaska',
   arizona: 'Watercolor of saguaro cactus, a windmill and a small ranch house below red cliffs in Arizona',
   arkansas: 'Watercolor of a red barn and farmhouse beside a pond in Arkansas',
   california: 'Watercolor of a farmhouse with a red tile roof and golden hills in California',
   colorado: 'Watercolor of a ranch house and wooden barns below snowy peaks in Colorado',
   connecticut: 'Watercolor of a white farmhouse, a church steeple and autumn trees in Connecticut',
   delaware: 'Watercolor of a farmhouse on a green rise above a pond in Delaware',
-  florida: 'Watercolor of a white farmhouse with palm trees, cows and a pond in Florida',
+  florida: 'Watercolor of a white farmhouse among palms and orange trees with egrets beside a pond in Florida',
   georgia: 'Watercolor of a white farmhouse on a dirt road with blossoming peach trees in Georgia',
   hawaii: 'Watercolor of a white farmhouse above the ocean with palm trees in Hawaii',
   idaho: 'Watercolor of green crop fields and a white barn below mountains in Idaho',
@@ -77,14 +77,45 @@ const STATE_ALT = {
   louisiana: 'Watercolor of a white house among oak trees beside a lily pond in Louisiana',
   maine: 'Watercolor of a lighthouse and white houses with red roofs above a harbor in Maine',
   maryland: 'Watercolor of a brick farmhouse on a dirt lane above a bay with sailboats in Maryland',
-  massachusetts: 'Watercolor of a white farmhouse among tall trees and rolling hills in Massachusetts',
+  massachusetts: 'Watercolor of a white colonial house among autumn trees above a stone wall and a gate in Massachusetts',
+  michigan: 'Watercolor of a red barn beside blossoming trees and a pond with grazing cows in Michigan',
+  minnesota: 'Watercolor of a red barn and a lake framed by birch trees in Minnesota',
+  mississippi: 'Watercolor of a white farmhouse with a rusty tin roof beyond cotton rows and a pond in Mississippi',
+  missouri: 'Watercolor of a farmhouse and a red barn on rolling green hills with grazing cattle in Missouri',
+  montana: 'Watercolor of a log cabin on a wildflower prairie with bison below rugged mountains in Montana',
+  nebraska: 'Watercolor of a white farmhouse and a windmill on the open plains in Nebraska',
+  nevada: 'Watercolor of a white ranch house with wooden corrals and sagebrush below mountains in Nevada',
+  'new-hampshire': 'Watercolor of a covered bridge and a white farmhouse among autumn trees in New Hampshire',
+  'new-jersey': 'Watercolor of a stone farmhouse behind rows of vegetables and chickens in New Jersey',
+  'new-mexico': 'Watercolor of an adobe house with red chiles and cactus below a red mesa in New Mexico',
+  'new-york': 'Watercolor of a white farmhouse and a silo among apple orchards below green mountains in New York',
+  'north-carolina': 'Watercolor of a white farmhouse with a red roof among wooded hills and garden rows in North Carolina',
+  'north-dakota': 'Watercolor of a white farmhouse beyond a wide field of sunflowers in North Dakota',
+  ohio: 'Watercolor of a red barn with a painted star and pigs on a green hillside in Ohio',
+  oklahoma: 'Watercolor of a white farmhouse with a red roof and a windmill on the open prairie in Oklahoma',
+  oregon: 'Watercolor of a weathered wooden barn below forested hills in Oregon',
+  pennsylvania: 'Watercolor of a stone barn, a silo and grazing cows on a green hillside in Pennsylvania',
+  'rhode-island': 'Watercolor of a shingled cottage above the sea with a sailboat and grazing cows in Rhode Island',
+  'south-carolina': 'Watercolor of a white farmhouse with a wide porch under spreading oak trees in South Carolina',
+  'south-dakota': 'Watercolor of bison grazing near a red barn below dark wooded hills at sunset in South Dakota',
+  tennessee: 'Watercolor of a log cabin among wildflowers and rolling green hills in Tennessee',
+  texas: 'Watercolor of a white farmhouse, a windmill and a longhorn steer at dusk in Texas',
+  utah: 'Watercolor of a red brick farmhouse below towering red rock buttes in Utah',
+  vermont: 'Watercolor of a red barn and a white farmhouse on a hill among autumn maples in Vermont',
+  virginia: 'Watercolor of a brick manor house behind a white fence among rolling hills in Virginia',
+  washington: 'Watercolor of a weathered barn and grazing cows below a snowy volcano in Washington',
+  'west-virginia': 'Watercolor of a wooden cabin in a green mountain valley with grazing cattle and sheep in West Virginia',
+  wisconsin: 'Watercolor of red barns, blue silos and a white farmhouse on rolling green fields in Wisconsin',
+  wyoming: 'Watercolor of a log ranch house and an antler gate with bison below jagged mountains in Wyoming',
 };
+// Desktop crop (4:1 box over the 3:1 strip, so phones show the whole strip and ignore it): object-position per state.
+const STATE_POS = { oklahoma: '50% 100%' };
 const hasStateArt = (slug) => [800, 1280].every((w) => fs.existsSync(new URL(`${slug}-${w}.webp`, STATE_DIR)));
 export function stateBanner(slug, name) {
   if (!hasStateArt(slug)) return farmBanner();
   const src = (w) => `/img/states/${slug}-${w}.webp`;
   const alt = STATE_ALT[slug] ?? `Watercolor of a farm landscape in ${name}`;
-  return `<figure class="art-banner art-farm"><img src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="${SIZES}" width="1280" height="427" alt="${esc(alt)}" fetchpriority="high" decoding="async"></figure>`;
+  return `<figure class="art-banner art-farm"><img src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="${SIZES}" width="1280" height="427" alt="${esc(alt)}"${STATE_POS[slug] ? ` style="object-position:${STATE_POS[slug]}"` : ''} fetchpriority="high" decoding="async"></figure>`;
 }
 
 // Home hero: the owner's field watercolour (1680x720), full width behind the headline and search. The page's first
@@ -119,6 +150,7 @@ const SCENES = {
   processing: { alt: 'Watercolor painting of a bright processing room with workers in hairnets at steel tables', pos: '50% 60%' },
   butcher: { alt: 'Watercolor painting of a butcher counter with sausages in a glass case', pos: '50% 70%' },
   family: { alt: 'Watercolor painting of a family sharing a meal at an outdoor table', pos: '50% 40%' },
+  port: { alt: 'Watercolor of a container ship at a port with cranes and stacked shipping containers', pos: '50% 60%' },
 };
 // eager = the page's first image (help pages); home sections are further down, so lazy.
 export function sceneBanner(name, eager = false) {

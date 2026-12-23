@@ -6,6 +6,7 @@ import { esc, loadConfig } from '../util.mjs';
 import { STATES, stateSlug } from '../states.mjs';
 import { usMap } from '../usmap.mjs';
 import { mapData, num, plural, row, hasI } from './maputil.mjs';
+import { sceneBanner } from '../art.mjs';
 
 // URL found in a web search of fsis.usda.gov on 2026-12-23 (page title "FSIS Import Procedures for Meat, Poultry
 // & Egg Products"); not fetched, FSIS blocks scripts.
@@ -51,6 +52,7 @@ export function importsSection(d) {
   const nStates = Object.keys(data.byState).length;
   return `<section class="hs hs-imports" id="imports">
 <h2 class="sec-h">Where imported meat is checked</h2>
+${sceneBanner('port')}
 <div class="group group-pad im-card">
 <p class="im-count"><b>${num(data.list.length)}</b> official import inspection plants in ${plural(nStates, 'state or territory', 'states and territories')}. Their EST numbers start with I.</p>
 ${importMap(data, (code) => `/imports/#${stateSlug(code)}`)}
@@ -64,7 +66,7 @@ export function importsPages(d) {
   const data = importData(d);
   const SITE = loadConfig().siteUrl.replace(/\/$/, '');
   const codes = Object.keys(data.byState).sort((a, b) => STATES[a].localeCompare(STATES[b]));
-  const body = `<div class="pg-head"><h1>Import inspection plants</h1><p class="pg-sub">${plural(data.list.length, 'official import inspection plant')} in ${plural(codes.length, 'state or territory', 'states and territories')}, from FSIS's directory.</p></div>
+  const body = `${sceneBanner('port', true)}<div class="pg-head"><h1>Import inspection plants</h1><p class="pg-sub">${plural(data.list.length, 'official import inspection plant')} in ${plural(codes.length, 'state or territory', 'states and territories')}, from FSIS's directory.</p></div>
 <div class="notice"><p>${EXPLAIN} These plants hold an EST number that starts with I. <a href="${FSIS_IMPORT_URL}" rel="nofollow noopener" target="_blank">FSIS import procedures</a>.</p></div>
 <div class="group group-pad im-card">${importMap(data, (code) => `#${stateSlug(code)}`)}</div>
 <nav class="im-jump" aria-label="States">${codes.map((c) => `<a class="pill" href="#${stateSlug(c)}">${esc(STATES[c])} <span class="mm-n">${data.byState[c].length}</span></a>`).join('')}</nav>
