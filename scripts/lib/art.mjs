@@ -67,6 +67,17 @@ const STATE_ALT = {
   delaware: 'Watercolor of a farmhouse on a green rise above a pond in Delaware',
   florida: 'Watercolor of a white farmhouse with palm trees, cows and a pond in Florida',
   georgia: 'Watercolor of a white farmhouse on a dirt road with blossoming peach trees in Georgia',
+  hawaii: 'Watercolor of a white farmhouse above the ocean with palm trees in Hawaii',
+  idaho: 'Watercolor of green crop fields and a white barn below mountains in Idaho',
+  illinois: 'Watercolor of a red barn, a silo and a white farmhouse beyond a cornfield in Illinois',
+  indiana: 'Watercolor of a round red barn beyond a cornfield in Indiana',
+  iowa: 'Watercolor of a red barn, silos and a white farmhouse above a cornfield in Iowa',
+  kansas: 'Watercolor of a white farmhouse, a grain elevator and a cow beside a wheat field in Kansas',
+  kentucky: 'Watercolor of a barn on rolling green pastures with wooden fences in Kentucky',
+  louisiana: 'Watercolor of a white house among oak trees beside a lily pond in Louisiana',
+  maine: 'Watercolor of a lighthouse and white houses with red roofs above a harbor in Maine',
+  maryland: 'Watercolor of a brick farmhouse on a dirt lane above a bay with sailboats in Maryland',
+  massachusetts: 'Watercolor of a white farmhouse among tall trees and rolling hills in Massachusetts',
 };
 const hasStateArt = (slug) => [800, 1280].every((w) => fs.existsSync(new URL(`${slug}-${w}.webp`, STATE_DIR)));
 export function stateBanner(slug, name) {
