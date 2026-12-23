@@ -1,0 +1,42 @@
+/* Home top part under the hero (owner's layout "Home · wide" / "Home", 2026-12-23): three columns (finder, recent
+   recalls, this week in the directory), Browse by state (desktop), the farm painting divider. Phones: one column,
+   the directory column and the state grid hidden (the phone Browse rows carry those links). Tokens from ds.css. */
+.hc3 { margin-top: 6px; }
+.hc-col > .sec-h, .hc3 > .home-sec > .sec-h { margin-top: 26px; }
+.hc3 .finder-text { font-size: 15px; color: var(--text); }
+.hc3 .finder-desk .btn { flex: none; padding: 0 20px; }
+.hc-tips { list-style: none; margin: 16px 0 2px; padding: 14px 0 0; border-top: 1px solid var(--sep); display: grid; gap: 10px; font-size: 14px; line-height: 1.4; }
+.hc-tips li { display: flex; gap: 10px; align-items: flex-start; }
+.hc-n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: -1px; }
+.hc-recalls .row-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 15px; line-height: 1.3; }
+.hc3 .row-title { font-size: 15px; }
+.dot-purple { background: #6b4bb0; }
+@media (prefers-color-scheme: dark) { .dot-purple { background: #a58ae0; } }
+
+/* Browse by state: name and count in small cards, 6 across. */
+.hb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.hb-head .sec-h { margin-left: 4px; }
+.hb-note { margin: 0; font-size: 13px; color: var(--text2); }
+.hb-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.hb-grid a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; height: 100%; padding: 8px 12px; background: var(--card); border-radius: 10px; box-shadow: var(--shadow); color: var(--text); text-decoration: none; font-size: 14px; line-height: 1.25; }
+.hb-grid b { font-weight: 400; color: var(--text2); font-variant-numeric: tabular-nums; }
+.hb-grid a:hover { background: var(--hover); }
+.hb-grid a:hover span { color: var(--accent); }
+
+.hs-art { margin-top: 28px; }
+.hs-art .art-banner { margin-bottom: 0; }
+
+@media (min-width: 900px) {
+  .hc3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; margin-top: 4px; }
+  .hc3 > #finder { grid-column: 1 / -1; }
+  .hc3 .finder-desk { margin-top: 12px; }
+  .hc3 .seg > label { font-size: 13px; }
+}
+/* Three columns once each gets about 290px (1200px wide with the sidebar); below that the finder spans the row. */
+@media (min-width: 1200px) {
+  .hc3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hc3 > #finder { grid-column: auto; }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .hb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
