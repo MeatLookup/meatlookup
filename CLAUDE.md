@@ -57,6 +57,9 @@ Break none of these. They protect visitors, small farms and the owner.
 - **"USDA data updated [date]" on every page.** It is in the layout footer, wrapped in `<!--stamp-->` comments so
   the sitemap hash ignores it. Exception: the tiny alias-number redirect pages (`/est/<alias>/`, noindex, meta
   refresh) are written without the layout and do not carry it.
+- **Credit line "Created and managed by Artivico Lab" (owner 2026-12-23).** Plain text, no link (no URL for it),
+  at the end of the footer fine print in `templates/layout.html` (`span.credit`, fine-print style), in the
+  disclaimer's first item, and as `publisher` (Organization, name only) in the methodology Dataset JSON-LD.
 - **Test fixtures can never deploy.** See "Test data" below. Never add more fake facilities.
 - **FSIS blocks scripts; never route around it.** See next section.
 

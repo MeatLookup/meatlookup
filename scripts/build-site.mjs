@@ -611,6 +611,7 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
     description: 'Weekly compilation of USDA FSIS establishment directory, establishment demographic data and recall notices.',
     url: `${SITE}/about/methodology/`, dateModified: meta.dataDate, isAccessibleForFree: true,
     creator: { '@type': 'Organization', name: 'MeatLookup' },
+    publisher: { '@type': 'Organization', name: 'Artivico Lab' },
     isBasedOn: [cfg.fsis.directoryPage, cfg.fsis.recallApi],
     license: 'https://www.usa.gov/government-works',
     spatialCoverage: 'United States',
