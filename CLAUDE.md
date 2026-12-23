@@ -500,6 +500,20 @@ Animal squares use the group's first letter, not drawn animals.
   Small, Large and "Size not listed" (FSIS "N / A" or blank), one stacked bar, FSIS's definitions quoted from
   `docs/Data-Documentation-MPI-Directory-Documentation.pdf` (size field), link to `#finder`. CSS `static/css/home-sizes.css`.
 
+## Home maps, lab-grown box and /imports/ (plan v3 sections 2, 6b, 6d; added 2026-12-23)
+
+| File | Job |
+|---|---|
+| `scripts/lib/usmap.mjs` | `usMap({ label, cls, tile(code) })`: one inline-SVG tile map (equal squares, the owner's EBTNearby `TILE_MAP` layout plus PR, MP, AS). A tile with `href` is an `<a>` with `aria-label` and `<title>`; `fill2` colours the lower-right half (a tie). Callers always print the meaning as text too (legend, lists): colour is never the only cue. |
+| `scripts/lib/home/maputil.mjs` | `mapData(d)` (uses `d.facilities`, `d.GROUPS`, `d.meta` from page-home's ctx, else reads `data/out`), `row()`, `num`, `plural`, `fmtLong`, `hasI`. |
+| `scripts/lib/home/meatmap.mjs` | `meatmapSection(d)`: plants per state per animal (`animals.slaughter` + `animals.processing`, one count per plant per animal), each state coloured by its top animal, ties split, legend with state counts, fact rows "Most <animal> plants: <State>" for animals with 50+ plants nationwide, and a closed details list of every state's top animal. Labelled "Number of USDA plants, not pounds of meat". Pork is violet #6b4bb0 here (its rose is too close to beef on a map). |
+| `scripts/lib/home/labgrown.mjs` | `labgrownSection(d)` and `cellExplainerHtml()` (also on `/cell-cultured/`): neutral explainer checked on FDA's "Human Food Made with Cultured Animal Cells" page, plus the one line "Some states restrict the sale of lab-grown meat. Check your state's laws." Never name states. |
+| `scripts/lib/home/imports.mjs` | `importsSection(d)` and `importsPages(d)` (`/imports/`, one call in build-site): plants with an I number, map shaded in three count bands cut from the data (terciles), list by state. Links FSIS's "FSIS Import Procedures for Meat, Poultry & Egg Products" page (URL from a web search, not fetched). |
+
+- **Cell-cultured data:** the supplement has four grant columns (`meat|poultry_harvest|further_process_cell_cultured`), each with its own `<column>_last_edit_date` ("most recent date the grant was edited or changed", FSIS demographic documentation). build-data now writes `f.cellGrants = [{ type, edited }]`; pages say "Cell-cultured grant last changed <date>", and only fall back to "Plant's USDA grant date" when that is blank. On 2026-12-23 all four columns are blank for every row (checked in the raw CSV, not a parsing bug), so the box says 0 and shows no map. Upside's plant (M47807) is listed as ordinary meat and poultry processing; Mission Barns and Believer Meats are in the inactive file, which has no cell-cultured fields.
+- CSS: the map, legend and `/imports/` rules are in `pages.css` (every page); section-only rules in `static/css/home-meatmap.css`, `home-labgrown.css`, `home-imports.css` (home page only). Tile text contrast: white on every animal colour 5.81+, band inks 5.96+ (`#d9826b` with `#1c1c1e`), empty tiles `#636366` on `#e9e9ee` 4.95.
+- Phone tap size: map tiles are about 28px wide at 390px (12 columns); every state link is also in the lists under the map (fact rows, top states rows, the details list, `/imports/` state pills).
+
 ---
 
 ## Analytics

@@ -1,0 +1,8 @@
+/* Home section "Where your meat comes from" (scripts/lib/home/meatmap.mjs). Tokens from ds.css only;
+   the map, legend and swatches are in pages.css (shared with /imports/). */
+.hs-meatmap .mm-lede { margin: 0 0 6px; font-size: 15px; }
+.hs-meatmap .mm-note { margin: 10px 0 0; font-size: 13px; color: var(--text2); }
+.hs-meatmap .mm-all { margin: 12px 0 0; background: var(--card); border-radius: var(--radius); }
+.hs-meatmap .mm-all summary { min-height: 44px; display: flex; align-items: center; padding: 0 16px; cursor: pointer; color: var(--accent); font-weight: 600; }
+.hs-meatmap .mm-lists { padding: 0 16px 12px; font-size: 15px; }
+.hs-meatmap .mm-lists p { margin: 0 0 8px; }

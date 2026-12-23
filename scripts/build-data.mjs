@@ -256,6 +256,7 @@ for (const f of facilities) {
     onlyNote: null,
     exemptions: { custom: false, religious: [] },
     cellCultured: false,
+    cellGrants: [],
     supplementJoined: !!srows,
     recalls: [],
   };
@@ -291,7 +292,14 @@ for (const f of facilities) {
       }
     }
     if (fac.exemptions.religious.length > 1) fac.exemptions.religious = fac.exemptions.religious.filter((k) => k !== 'religious');
-    for (const col of cellCols) if (anyRow(col)) fac.cellCultured = true;
+    // Each cell-cultured grant column has its own "<col>_last_edit_date" (supplement documentation: the most recent
+    // date that grant was edited or changed). Kept per grant so pages never show the plant's grant date for it.
+    for (const col of cellCols) {
+      if (!anyRow(col)) continue;
+      fac.cellCultured = true;
+      const m = col.match(/^(meat|poultry)_(harvest|further_process)/);
+      fac.cellGrants.push({ type: m ? `${m[1] === 'meat' ? 'Meat' : 'Poultry'} ${m[2] === 'harvest' ? 'harvest' : 'further processing'}` : prettify(col), edited: isoDate(srows.map((x) => x[`${col}_last_edit_date`]).find((v) => truthy(v))) ?? null });
+    }
     for (const col of productCols) if (anyRow(col)) fac.productTypes.push(PRODUCT_LABELS[col] ?? prettify(col));
     for (const col of onlyCols) { const v = srows.map((x) => x[col]).find((v) => truthy(v)); if (/^processing$/i.test(v)) fac.onlyNote = 'Processing only: this plant does not slaughter.'; else if (/^slaughter$/i.test(v)) fac.onlyNote = 'Slaughter only: this plant does not process.'; }
   }
