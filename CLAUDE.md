@@ -426,12 +426,15 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
   labeled "Contact us"), the independence fine print and the analytics note. The top line of every page is
   `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
 
-**Pages drawn by this system.** Home (`/`): phone = brand title, search, door card with label drawing and help rows,
-finder (animal `.seg` Beef/Pork/Lamb/Goat/Chicken, state row with an invisible native select, find button whose
-text `search-main.js` keeps in step), 3 latest real recalls (dot red Class I, orange Class II, grey otherwise; each
-opens the FSIS notice), Browse rows. Desktop = sidebar Top states (6 largest by count) and About, title, lead, wide
-search, two-column grid (Where's the number? | Find a USDA processor, Recent recalls | Past 90 days in the
-directory). State (`/state/<slug>/`): back "States", "Change" to `/state/`, tiles, animals with coloured letter
+**Pages drawn by this system.** Home (`/`): body, sidebar and JSON-LD in `scripts/lib/page-home.mjs` (one call
+site in `build-site.mjs`, which passes the shared helpers). Sections: search, label card with help rows, finder
+(animal `.seg`: Beef, Pork, Lamb, Goat, Chicken shown; the other groups are hidden radios that appear when
+`/?animal=<slug>#finder` preselects them, `search-main.js`), national stat tiles, the 6 latest recalls plus this
+year's counts by class and open count, the 5 newest grants of inspection and 3 newest inactive plants (90 days
+before the data date), every animal with national counts (links to the finder), special cases (custom-exempt,
+religious exemptions with "exemption, not certification", cell-cultured), "How to read the label" (EST letters),
+all states (top 6 plus All on phones, a 4-column grid on desktop), a visible FAQ whose text is also the FAQPage
+JSON-LD (keep them identical), and Browse rows on phones. Desktop sidebar: Top states and About. State (`/state/<slug>/`): back "States", "Change" to `/state/`, tiles, animals with coloured letter
 squares (`ANIMAL_COLORS`), special cases (custom, religious, halal, kosher, largest), recent changes in the state
 (new grants and plants gone inactive in the 90 days before the data date, `RECENT_SINCE`), then every facility in
 `facilityTable`. States index (`/state/`) is one grouped list. `/changes/` lists new grants of inspection
