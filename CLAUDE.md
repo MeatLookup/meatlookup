@@ -339,6 +339,47 @@ sidebar: these pages pass no `side` (the tile row and the phone rows replace the
   Alabama 97,214 / 14,136 -> 95,344 / 14,023; Texas 327,343 / 39,956 -> 324,852 / 38,526; lay-state.css 6,292 ->
   8,407 bytes (2,478 gzip).
 
+## List pages v3 (2026-12-23, branch listv3, owner mockup "Beef processors · Alabama · wide")
+
+Every state + animal list and the special lists (custom, religious-exemption, halal-exemption, kosher-exemption,
+largest). The state page (`/state/<slug>/`) keeps the v2 title block and painting card above; it shares only the new
+table. Code: `listHero`, `listTools`, `listBlock`, `animalListPage` in `scripts/lib/page-list.mjs`, `stateHero` and
+`animalArt(slug, lazy)` in `scripts/lib/art.mjs`, `subPage` / `nearbyStates` in `build-site.mjs`, `static/js/list.js`,
+`static/css/lay-state.css` (sections "v3 hero", "Size band rows", "Phone pill and Save button").
+- **Hero (`section.lh`, before `.pp-list`):** the state painting full width (`img.lh-img`, eager, high priority,
+  width/height; the home field painting where the state has none, North Dakota and territories), a white card over
+  its lower edge: a plain chip ("Alabama · 28 beef plants"; the mockup's round stamp is not drawn), the crumb trail
+  (the body carries `class="crumbs"`, so `page()` writes no `.pg-nav`; the BreadcrumbList JSON-LD is unchanged),
+  h1 "Beef processors in Alabama", the lede with real counts ("N USDA-inspected plants handle <noun> in <State>: X
+  slaughter, the rest process only", reworded when none or all slaughter; process only = handles that animal
+  without slaughtering it, as the Processing only filter), then the filters. Four number cards beside the card from
+  1100px (2 x 2), 4 across at 900 to 1099px, hidden on phones. Special lists put their explanation in the lede
+  (custom, largest); the religious pages keep the "Exemption, not certification" callout above the list.
+- **Table:** one `tbody.bd` per FSIS size band when the list is in size order (every list but largest), headed by a
+  `tr.band` row: size chip, "N plants" (list.js keeps it in step with the filters and hides an empty band; bands are
+  hidden while sorted nearest first) and the FSIS definition as the site states it ("Fewer than 10 employees or
+  under $2.5 million in yearly sales", "10 to 499 employees", "500 or more employees", "FSIS lists no size for these
+  plants"). The mockup's "Most likely to take outside animals" band note was not used. Columns: Facility + EST,
+  City · County, Work (size chip here on the largest list), Phone (`a.tel` pill, `tel:` link), Save. The Size column
+  is gone (the band says it). Phones: stacked cards, the name link covers the card, the phone pill and Save (44px)
+  sit above it on the last line.
+- **Save:** list.js adds a `button.sv` per row (so no JS, no button; the empty cell keeps its size, no shift) that
+  writes the same `localStorage.ml_saved` entries as the facility page (`{k, n, c: "City, ST", u}`; `data-st` on
+  `.pp-list`), read by `/saved/`. Icons are CSS masks (`--ico-tel`, `--ico-bm`), so rows carry no SVG.
+- **Aside:** the animal painting (lazy, 1100px+ only; none for rabbit and the special lists), the yellow notice
+  (keeps "Call to check availability and prices"), Export this list as CSV (made on the device from the rows shown,
+  size from the band), Print-friendly list (prints title, lede, count and the rows shown), "Nearby states · <list>"
+  (the 5 closest states within 600 mi by the average location of their plants that have that list, with their own
+  count and a link to their same list; largest links the state pages with all plants).
+- **Left out:** "Open the map of these N plants" (the site has no map of a state's plants), the mockup's example
+  rows, numbers and footer version (the footer stamp comes from the build).
+- **Measured 2026-12-23** (headless Chrome): no overflow, no console errors or broken images, CLS 0 to 0.002 at
+  320, 390, 1440, light and dark (Alabama beef, custom, religious, largest, Texas beef, Rhode Island goat, North
+  Dakota bison, Alabama); text on real pixels 4.93:1 or better (the notice link on its yellow, dark), 5.32 light;
+  targets 44px on phones (inline text links excepted). Sizes raw / gzip: Alabama beef 35,133 / 6,849 -> 35,297 /
+  7,025; Texas beef 142,679 / 19,940 -> 137,028 / 20,039; California pork (largest list page) 196,606 / 25,326 ->
+  186,971 / 25,327; Texas 324,088 / 40,037 -> 308,790 / 40,021.
+
 ## New plants, recall links, ZIP fix (2026-12-23, branch home-fixes)
 
 - **New = grant date in the past 90 days** (`RECENT_SINCE` in `build-site.mjs`, 90 days before the data date). No
