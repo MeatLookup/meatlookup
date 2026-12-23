@@ -17,7 +17,7 @@ import { homePage } from './lib/page-home.mjs';
 import { recallsPages } from './lib/page-recalls.mjs';
 import { companyPages } from './lib/page-company.mjs';
 import { importsPages } from './lib/home/imports.mjs';
-import { cellExplainerHtml } from './lib/home/labgrown.mjs';
+import { cellPage } from './lib/page-cell.mjs';
 
 const cfg = loadConfig();
 const SITE = cfg.siteUrl.replace(/\/$/, '');
@@ -527,18 +527,17 @@ ${stateHubMap({ stateIndexItems, rowHtml })}
 ${stateHubList({ stateIndexItems, facilities, rowHtml })}`,
 });
 
-// ---------- cell-cultured ----------
-const cell = facilities.filter((f) => f.cellCultured).sort((a, b) => a.company.localeCompare(b.company));
+// ---------- cell-cultured (design v2 tracker, scripts/lib/page-cell.mjs) ----------
+const cellPg = cellPage({ facilities, inactive, meta });
+const cell = cellPg.cell;
 page('/cell-cultured/', {
-  title: `Cell-Cultured (Lab-Grown) Meat Facilities (${cell.length})`,
-  description: 'USDA-inspected facilities with a grant of inspection for cell-cultured (cultivated) meat or poultry products.',
+  title: cellPg.title,
+  description: cellPg.description,
   crumbs: [{ name: 'Cell-cultured', url: '/cell-cultured/' }],
   jsonld: cell.length ? [itemList('Cell-cultured facilities', cell)] : [],
-  scripts: cell.length ? ['filters.js'] : [],
-  body: `${sectionHero('cell-cultured', 'Cell-cultured meat and poultry facilities')}
-<p class="lede">Facilities with a USDA grant of inspection for cell-cultured (sometimes called lab-grown or cultivated) products.</p>
-${cellExplainerHtml()}
-${cell.length ? facilityTable(cell, { filters: false }) : '<p>No facilities with a cell-cultured grant appear in this week\'s FSIS data.</p>'}`,
+  bodyClass: 'cell-pg',
+  head: `\n<link rel="stylesheet" href="/css/cell.css?v=${cssStamp('cell.css')}">`,
+  body: cellPg.body,
 });
 
 // ---------- imports (scripts/lib/home/imports.mjs) ----------

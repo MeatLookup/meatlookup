@@ -713,7 +713,7 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
 | `scripts/lib/usmap.mjs` | `usMap({ label, cls, tile(code) })`: one inline-SVG tile map (equal squares, the owner's EBTNearby `TILE_MAP` layout plus PR, MP, AS). A tile with `href` is an `<a>` with `aria-label` and `<title>`; `fill2` colours the lower-right half (a tie). Callers always print the meaning as text too (legend, lists): colour is never the only cue. |
 | `scripts/lib/home/maputil.mjs` | `mapData(d)` (uses `d.facilities`, `d.GROUPS`, `d.meta` from page-home's ctx, else reads `data/out`), `row()`, `num`, `plural`, `fmtLong`, `hasI`. |
 | `scripts/lib/home/meatmap.mjs` | `meatmapSection(d)`: plants per state per animal (`animals.slaughter` + `animals.processing`, one count per plant per animal), each state coloured by its top animal, ties split, legend with state counts, fact rows "Most <animal> plants: <State>" for animals with 50+ plants nationwide, and a closed details list of every state's top animal. Labelled "Number of USDA plants, not pounds of meat". Pork is violet #6b4bb0 here (its rose is too close to beef on a map). |
-| `scripts/lib/home/labgrown.mjs` | `labgrownSection(d)` and `cellExplainerHtml()` (also on `/cell-cultured/`): neutral explainer checked on FDA's "Human Food Made with Cultured Animal Cells" page, plus the one line "Some states restrict the sale of lab-grown meat. Check your state's laws." Never name states. |
+| `scripts/lib/home/labgrown.mjs` | `labgrownSection(d)` and `cellExplainerHtml()` (home only since the 2026-12-23 v2 `/cell-cultured/` page): neutral explainer checked on FDA's "Human Food Made with Cultured Animal Cells" page, plus the one line "Some states restrict the sale of lab-grown meat. Check your state's laws." Never name states. |
 | `scripts/lib/home/imports.mjs` | `importsSection(d)` and `importsPages(d)` (`/imports/`, one call in build-site): plants with an I number, map shaded in three count bands cut from the data (terciles), list by state. Links FSIS's "FSIS Import Procedures for Meat, Poultry & Egg Products" page (URL from a web search, not fetched). |
 
 - **Cell-cultured data:** the supplement has four grant columns (`meat|poultry_harvest|further_process_cell_cultured`), each with its own `<column>_last_edit_date` ("most recent date the grant was edited or changed", FSIS demographic documentation). build-data now writes `f.cellGrants = [{ type, edited }]`; pages say "Cell-cultured grant last changed <date>", and only fall back to "Plant's USDA grant date" when that is blank. On 2026-12-23 all four columns are blank for every row (checked in the raw CSV, not a parsing bug), so the box says 0 and shows no map. Upside's plant (M47807) is listed as ordinary meat and poultry processing; Mission Barns and Believer Meats are in the inactive file, which has no cell-cultured fields.
@@ -1059,4 +1059,36 @@ scene banners and the porch and desk scene files were removed.
 - Measured 2026-12-23 on the real pixels (text made transparent, 10th percentile under each text box; fixed overlays
   hidden) at 390 and 1440, light and dark, /recalls/ and /recalls/2025/: 5.19:1 or better. CLS 0, no overflow at
   320, 390, 1440. Sizes: /recalls/ 76 KB raw, /recalls/2019/ (largest year, 131 rows) 172 KB raw.
+
+---
+
+## Cell-cultured page (design v2, 2026-12-23)
+
+`scripts/lib/page-cell.mjs` (`cellPage({ facilities, inactive, meta })`, one call in build-site) and `static/css/cell.css`
+(page only, `body.cell-pg`). Owner mockup "Cell-cultured · wide". Layout: full-bleed section painting
+(`sections/cell-cultured-800/-1344`, 160px phones, 300px from 900px) with the white card (chip "N active cell-cultured
+grants this week" from `f.cellCultured`, TRACKER kicker, H1, intro, "How it's regulated" button to `#regulated`, last
+checked line); then "This week in the FSIS directory" (empty notice at 0, else rows with EST, city, grant types and date)
+and "Grants on record" beside "States that restrict sale" (two columns from 900px); four "How it's regulated" cards;
+three FAQ cards. Phones: one column. No email signup or "Notify me" (no email service); no RSS exists.
+- **Every fact is from an official page, checked 2026-12-23.** Grants on record (`COMPANIES`): FDA inventory of
+  completed consultations (hfpappexternal.fda.gov, updated 2026-02-19) for company, food and FDA date; status and
+  grant date looked up in this week's data by EST number (active directory, then the inactive file). UPSIDE = The
+  Upside Group Inc. M47807+P47807 (active, grant Mar 14, 2024, cell columns blank); Mission Barns M3498 and Believer
+  Meats (Future Meat Technologies) P2816 are inactive; GOOD Meat M1744+P1744 (Alameda, grant Jun 21, 2023) is from
+  FSIS's establishment page and is in neither of our files. Joinn Biologics P47328 (granted Jun 21, 2023, inactive
+  Mar 19, 2024) is left out: no official page ties it to cell-cultured product. The page says the directory does not
+  mark which grants covered cell-cultured products. The June 2023 UPSIDE grant date is not shown (only news sources).
+- **States (`LAWS`)**: only laws read on the legislature's or governor's own page: FL (Fla. Stat. 500.452, ch.
+  2024-137, Jul 1, 2024), AL (SB 23 enrolled, Oct 1, 2024), MS (HB 1006, Jul 1, 2025), TX (SB 261, Sep 1, 2025,
+  expires Sep 1, 2027), NE (LB 246, Sep 3, 2025 per the governor), MT (HB 401, Oct 1, 2025 per the governor), SD (SB 124
+  session law, Jul 1, 2026 to Jun 30, 2031). Indiana's 2025 moratorium (HEA 1425) is left out because iga.in.gov
+  would not open; add it after reading the enrolled act there. Recheck each legislative season (`CELL_CHECKED`).
+- **Regulation wording**: FDA and USDA formal agreement (Mar 7, 2019, fda.gov), FDA "Human Food Made with Cultured
+  Animal Cells", FSIS labeling ANPR (86 FR 49491, Sep 3, 2021) and the reginfo agenda for RIN 0583-AD89 (Fall 2025:
+  long-term, NPRM to be determined). So the page says labels need FSIS approval before use, and no naming rule exists
+  yet. Recheck the agenda; when FSIS publishes a proposed or final rule, update card 4 and the label FAQ.
+- fsis.usda.gov returns 403 to fetches; FSIS facts came from our own FSIS files or search-indexed FSIS pages.
+- Measured 2026-12-23: text contrast on real pixels 5.08:1 or better (light) and 6.47:1 (dark) at 390 and 1440; CLS 0
+  and no overflow at 320, 390, 1440. Page 19.7 KB HTML, cell.css about 8 KB.
 
