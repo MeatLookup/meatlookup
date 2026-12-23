@@ -698,46 +698,68 @@ From README and the blueprint's section 14. Details and status in `TODO.md`.
 
 ---
 
-## Home page layout (Homepage Upgrade v3, 2026-12-23)
+## Home page layout (design v2, 2026-12-23; below the top part still Homepage Upgrade v3)
 
-Owner plan "MeatLookup Homepage Upgrade v3", section 3, then the owner's layout mockups "Home · wide", "Home ·
-wide-2" (desktop) and "Home" (phone), 2026-12-23, for the top of the page. This supersedes the home sections listed
-under "Design system" above. `scripts/lib/page-home.mjs` draws, top to bottom: the hero row (`#lookup`, see "Home
-hero" below), the three columns (`section.hc3`: finder `#finder`, recent recalls `#recent-recalls`, this week in the
-directory `#directory`; plus the phone Browse rows `#browse`), Browse by state (`#states`, desktop), the farm painting
-as a divider (`.hs-art`, `sceneBanner('farm')`), then `numbers`, `animals`, `meatmap`, `label`, `leaderboard`,
-`labgrown`, `sizes`, `imports`, `thisweek` (heading now "Recalls and plant changes", the detailed lists),
-`statetable`, and the FAQ (same text as the FAQPage JSON-LD). Desktop sidebar: "On this page" jump links (only
-sections present, the three new ones first), Top states, About.
+Owner's design v2 mockups "Home · wide" (desktop, 2 pages) and "Home" (phone), 2026-12-23, for the top of the page;
+the plan "MeatLookup Homepage Upgrade v3", section 3, for the sections under it. `scripts/lib/page-home.mjs` draws, top
+to bottom: the hero (`#lookup`), the "Where's the number?" strip (`.hw`), Start here (`#start`), the three column cards
+(`section.hc3`: finder `#finder`, recent recalls `#recent-recalls`, this week in the directory `#directory`), Browse by
+state (`#states`, with the phone Browse rows `#browse` inside it), then `numbers`, `animals`, `meatmap`, `label`,
+`leaderboard`, `labgrown`, `sizes`, `imports`, `thisweek` (heading "Recalls and plant changes", the detailed lists),
+`statetable`, and the FAQ (same text as the FAQPage JSON-LD). Hero, strip, Start here and the arch helper are
+`scripts/lib/home/top.mjs`; the state map is `scripts/lib/home/statemap.mjs`. CSS: `home-hero.css` (hero, strip, Start
+here, animal cards), `home-top.css` (columns, map; also `body.home .wrap { max-width: 1260px }` from 900px, so the
+home content runs to 1180px). Designed for the top nav with no sidebar: the hero band uses `var(--side-w, 0px)`, so it
+is full bleed whether or not a sidebar exists.
 
-- **Top part (mockups, `home-top.css` + `home-hero.css`).** Every row and count is computed in `page-home.mjs` from
-  data/out, never the mockups' example rows. Finder: `.seg` Beef, Pork, Lamb, Goat, Chicken (the mockup's "Poultry"
-  is labelled Chicken because the route is `/state/<slug>/chicken/`, which does not include turkey or duck; the other
-  groups stay hidden radios for `/?animal=<slug>#finder`), state select starting on the first state (Alabama, as
-  drawn), accent "Find beef" (desktop) / "Find beef processors in Alabama" row (phones), three booking tips (desktop),
-  foot "USDA doesn't publish openings or prices. Full booking checklist" (`/help/book-a-usda-processor/`); the
-  markup keeps `#processor-finder`, `data-finder-*`, so `search-main.js` is unchanged. Recent recalls: the 3 newest,
-  dot by class (I red, II orange, alerts grey), title clamped to 2 lines with "FSIS Issues Public Health Alert for"
-  dropped (the class line says it), sub = class · reason · first EST in the notice · date. This week in the
-  directory (desktop only): new grants and no longer listed in the 90 days before the data date (same as
-  `/changes/`), top 3 states of the new grants (states with 2 or more), active cell-cultured grants ("None with an
-  active grant in this data" when 0, as on 2026-12-23), "New & closed, all states". Browse by state: every state
-  and territory with its active plant count, 6 across from 1100px, 4 from 900px. The three columns are 3 across
-  from 1200px; 900 to 1199px the finder spans the row and recalls/directory sit side by side. Phones: one column,
-  directory and state grid hidden; the Browse rows (owner's 48px thumbnails, "New & no longer listed" = grants +
-  inactive in 90 days) follow the recalls.
-- **Removed as straight duplicates (2026-12-23):** the old bottom `finder` block (smaller finder + "Where's the
-  number?" card with "Where's the EST number?" and "What the letters mean" rows; that help page stays linked from
-  the FAQ) and the old Browse rows at the bottom (moved up). The farm painting that headed the old finder is kept as
-  the divider.
-- **Left out of the mockups:** "Scan a label" and "Or use your location" (no such feature on the home page), the
-  round mark next to "EST. 1234" in the label drawing (the label section is the only place a legend-like circle may
-  appear), the phone mockup's top search bar and microphone (the hero carries the one search).
-- Measured 2026-12-23 (text made transparent, text line boxes from Range rects, worst pixel / 10th percentile):
-  every text in the hero, the three columns and the state grid 4.86:1 or better (light, 390/1024/1440; lowest the
-  `--label` section headers and `--text2` foot lines on the grain), dark 5.36:1 or better; CLS 0 at 320, 390, 768,
-  1440; no horizontal overflow at 320, 390, 1024, 1440; hero image eager, the rest lazy. Home page 117,782 bytes
-  (21,101 gzipped) before, 126,633 (22,719) after; home CSS 15,443 to about 19,100 bytes.
+- **Hero** (`heroTop()`): the field painting (`hero-field-800/1200/1600`, eager, `fetchpriority="high"`, `sizes="100vw"`)
+  in a full-bleed band (270px phones, 440px from 900px), and a card (`.hv-card`, `--card`, 18px radius) pulled up over
+  its bottom (-96px / -220px, max 620px wide): kicker "Establishment lookup", H1, intro, the one EST search `#home-q`
+  (grey field + separate Look up button; `data-est-search`, `search-main.js` unchanged), "Works with EST. 1234 ·
+  P-1234 · 01632 G · m17798 · 1234A" and "Independent site, not affiliated with USDA or FSIS." (the layout's top
+  `.disclaimer` is hidden on home). Phones: the slim bar (`.home-bar`: logo pill, info icon) lies over the painting.
+  The card follows dark mode (no `.hero` light-token class any more). **No round stamp** on the card (the mockup's
+  "U.S. INSPECTED / EST. / USDA" seal imitates the mark of inspection).
+- **"Where's the number?" strip** (`whereStrip()`): our package-corner drawing in CSS (three grey lines and a yellow
+  "EST. 1234" tag, no round mark), the text, and "What the letters mean" to `/help/est-prefixes/`: a pill on desktop,
+  a row with the letter icon on phones. No "Scan a label" (the site has no scanner).
+- **Start here** (`startHere()`): four tilted polaroids with a red tag (`--accent` / `--on-accent`): Shoppers "Read the
+  label" `/help/find-est-number/` (butcher painting), Farmers "Book a processor" `/help/book-a-usda-processor/` (farm),
+  Safety "Recalls, explained" `/recalls/` (kitchen), Weekly "New & closed plants" `/changes/` (ribbon). The Safety
+  line says "The latest FSIS recalls and how we match them to plants" (not the mockup's "Class I to III": `/recalls/`
+  does not explain the classes). Phones: a sideways scroller of 214px cards; 4 across from 900px; they straighten on
+  hover only with `prefers-reduced-motion: no-preference`.
+- **Column cards** (`card()` in page-home): each `.group.hx` has a tall arched painting (`archImg()`, decorative,
+  lazy: finder = processing room, recalls = kitchen, directory = ribbon), the H2 and lead beside it, then the rows.
+  Phones: the arch (84x134) sits beside the heading only and the rows run full width. Desktop: arch 120x270 at the
+  left, body beside it; three across from 1200px, 900 to 1199px the finder spans the row. Finder, recalls and
+  directory rows are as before (real data: 3 newest recalls, new grants and no longer listed in the 90 days before
+  the data date, active cell-cultured grants). The directory card is desktop only.
+- **Browse by state** (`stateMapSection()`): the shared `TILE_MAP` from `usmap.mjs` drawn as an HTML grid of links (12 x
+  9, Puerto Rico and the Virgin Islands moved to the bottom row with Guam, the N. Mariana Islands and American Samoa),
+  each tile shaded by active plant count: under 60 / 60 to 150 / 150 to 300 / over 300 (`hm-1` to `hm-4`; light
+  #f8ebe5, #efc9bb, #dc967e with dark text, #a63d26 with white; dark mode #3a2d25, #5c3a2d, #8c4632 with light text,
+  #f0977b with dark text), a text legend, and aria-labels "California, 743 facilities". Counts show inside the tiles
+  once the map box is 520px wide (container query); phones show the codes only (tiles about 28px at 390, 21px at 320:
+  smaller than 44px, the Browse rows under the map are the full-size way in). From 1100px the 10 states with the most
+  plants and "All N states & territories, A to Z" sit beside the map, with the territories note. Phones: the map,
+  then Browse rows (Processors by state N, New & no-longer-listed N, Cell-cultured facilities, Methodology & data
+  sources, with the owner's 48px thumbnails).
+- **Pictures:** `static/img/home/card-<label|book|recalls|weekly>-320/480.webp` (4:3) and
+  `arch-<finder|recalls|dir>-200/300.webp` (5:8), made by `python3 -I scripts/home-images.py ~/Pictures/MeatLookup/scenes`
+  from the butcher, farm and processing PNGs and the repo's kitchen and ribbon section heroes (crops in the script, q76,
+  10 to 40 KB each). All lazy with width/height.
+- **Removed as straight duplicates (v2):** the old hero `.ht-card` (replaced by the strip), the 6-across state name grid
+  (`.hb-grid`, replaced by the tile map and top 10), the farm painting divider (`.hs-art`; the farm painting is now the
+  "Book a processor" polaroid), and the phone Browse rows "Recalls and alerts" and "Help" (the tab bar has Recalls, the
+  footer has Help; the mockup's four rows stay). Earlier (v3): the old bottom finder block and the old bottom Browse rows.
+- **Left out of the mockups:** the round seal on the hero card and in the label drawing, "Scan a label", "Or use your
+  location", the mockup's example rows and counts and its note lines ("Example rows...", "Counts for 15 states...").
+- Measured 2026-12-23 (text made transparent, every pixel under each text line box, 10th percentile; hero card, strip,
+  Start here, columns, map; 390 and 1440, light and dark): light 4.88:1 or better (the accent "What the letters mean" on
+  the pill; the `--label` "Start here" 5.05), dark 5.52:1 or better; white on the darkest tiles 5.3 or better. CLS 0 at
+  320, 390, 1024, 1440; no horizontal overflow at 320, 390, 1440. Home page 127,134 bytes (22,869 gzipped) before,
+  137,704 (24,221) after (the 56 tile links and the top 10 list); home CSS about 19,500 to 26,300 bytes.
 
 - **Sections are modules** in `scripts/lib/home/<name>.mjs`, each `export function <name>Section(d)` returning one
   `<section class="hs hs-<name>" id="<name>">`; `d` is the ctx `build-site.mjs` passes to `homePage` (facilities,
@@ -748,18 +770,6 @@ sections present, the three new ones first), Top states, About.
   content stamp), through `page({ head })` and `{{{head}}}` in `layout.html` (on the pages.css line, so other pages'
   bytes and sitemap lastmod do not change). The layout's own rules are `home-layout.css`. Old home rules in
   `site.css` (`.home-tiles`, `.state-grid-all`, `.label-row`, `.home-stack`, ...) are unused now.
-- **Home hero** (`home-hero.css`): phones get a slim top bar (`.home-bar`: small logo, info icon to
-  `/about/methodology/`); desktop has no bar (the sidebar carries the logo). `section.hero#lookup` is full bleed
-  (phones `margin-inline: calc(50% - 50vw)`; from 900px `width: calc(100vw - var(--side-w))` with a matching negative
-  left margin; `body.home { overflow-x: clip }`), background `heroImg()` (the owner's field watercolour, eager,
-  `fetchpriority="high"`, `object-fit: cover`, `object-position` 22% 0 phones / 50% 0 desktop). Inside `.ht-row`:
-  `.hero-in` (H1 "Who made my meat?", the intro line, the one EST search `#home-q` with Look up inside, and
-  `.ht-meta`, a near-opaque paper pill with "Works with any format: EST. 1234 · P-1234 · 01632 G · m17798 · 1234A"
-  and "Independent site. Not affiliated with USDA or FSIS."; the layout's top `.disclaimer` is hidden on home) and
-  `.ht-card` "Where's the number?" (the `.mini-label` package drawing with an "EST. 1234" tag, no round mark; text
-  and a "What the letters mean" link to `/help/est-prefixes/`). Desktop: text left, card right (grid 1.35fr / 1fr,
-  label hidden 900 to 1199px), 120px of field below; phones: the card under the search. A white radial glow sits
-  behind the text (no dark overlay); the hero keeps light tokens in dark mode (ds.css).
 - **Animal cards** (`animals.mjs`, `.ha-*`): beef, pork, chicken, turkey, eggs, lamb, goat, duck & goose, bison,
   catfish; each the 320x240 `<file>-card.webp` (lazy, width/height set), name and plant count. Groups count like the
   meatmap rows (slaughter or process the group: 3,073 / 3,050 / 2,109 / 518 / 1,172 / 703 / 99 / 123 on 2026-12-23)
@@ -820,7 +830,7 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and of every state page without its own painting (`farmBanner()`, eager, high priority) |
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
 | `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Full-bleed background of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, absolutely positioned behind the footer text under a 55% black overlay, `object-position: center bottom`, so nothing shifts when it loads; hidden in print |
-| `../hero-field-800/1200/1600.webp` (in `static/img/`) | the whole field watercolour (source `field.png`, 1680x720) at 800/1200/1600 wide, q76, 58 / 114 / 169 KB (every image stays under 200 KB) | Home hero (`heroImg()`) and the hero of state pages without a painting (`stateHero`) |
+| `../hero-field-800/1200/1600.webp` (in `static/img/`) | the whole field watercolour (source `field.png`, 1680x720) at 800/1200/1600 wide, q76, 58 / 114 / 169 KB (every image stays under 200 KB) | Home hero (`heroArt()` in `scripts/lib/home/top.mjs`; `heroImg()` in art.mjs is no longer used) and the hero of state pages without a painting (`stateHero`) |
 
 - **Scene paintings** (owner, 2026-12-23): `static/img/scenes/<farm|processing|butcher|family|port>-480/960/1344.webp`,
   5:2 strips (47 to 123 KB at 1344), made by `python3 -I scripts/scene-images.py <src-dir> static/img/scenes` from the
