@@ -8,9 +8,9 @@ import { p, readJSON, writeJSON, writeFile, loadConfig, esc, sha1, fmtDate, fmtP
 import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody } from './lib/page-facility.mjs';
-import { animalListPage } from './lib/page-list.mjs';
+import { animalListPage, listBlock, tileRow, heroCards } from './lib/page-list.mjs';
 import { thumbImg, animalTile, farmBanner, stateHero, sectionHero, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
-import { nearbyMap } from './lib/nearby.mjs';
+import { nearbyMap, miles } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { companyPages } from './lib/page-company.mjs';
 import { importsPages } from './lib/home/imports.mjs';
@@ -351,6 +351,23 @@ ${f.stateSlug ? `<p><a href="/state/${f.stateSlug}/">Active USDA facilities in $
 for (const f of inactive) inactivePage(f);
 
 // ---------- state pages ----------
+// Layout and list blocks: scripts/lib/page-list.mjs; CSS: static/css/lay-state.css (only on these pages).
+const layStateCss = sha1(fs.readFileSync(p('static', 'css', 'lay-state.css'), 'utf8')).slice(0, 8);
+const LAY_HEAD = `\n<link rel="stylesheet" href="/css/lay-state.css?v=${layStateCss}">`;
+// Nearby states: the 4 closest by the average location of their active plants (real coordinates only).
+const stateCentre = new Map();
+for (const st of statesWithFacilities) {
+  const g = facilities.filter((f) => f.state === st && f.geo && Number.isFinite(f.geo.lat) && Number.isFinite(f.geo.lon));
+  if (g.length) stateCentre.set(st, { lat: g.reduce((s, f) => s + f.geo.lat, 0) / g.length, lon: g.reduce((s, f) => s + f.geo.lon, 0) / g.length });
+}
+const stateCount = new Map(statesWithFacilities.map((st) => [st, facilities.filter((f) => f.state === st).length]));
+const nearbyStates = (st) => {
+  const c = stateCentre.get(st);
+  if (!c) return [];
+  return [...stateCentre].filter(([s]) => s !== st).map(([s, o]) => ({ s, mi: miles(c, o) })).filter((x) => x.mi <= 600)
+    .sort((a, b) => a.mi - b.mi).slice(0, 4).map(({ s }) => ({ slug: stateSlug(s), name: STATES[s], n: stateCount.get(s) }));
+};
+const listCtx = { groupLabel, allGroups };
 const stateIndexItems = [];
 for (const st of statesWithFacilities) {
   const name = STATES[st], slug = stateSlug(st);
@@ -370,6 +387,13 @@ for (const st of statesWithFacilities) {
   const kosher = list.filter((f) => f.exemptions.religious.includes('kosher'));
   const largest = list.filter((f) => f.volume.slaughter || f.volume.processing).sort((a, b) => Math.max(b.volume.slaughter ?? 0, b.volume.processing ?? 0) - Math.max(a.volume.slaughter ?? 0, a.volume.processing ?? 0) || a.company.localeCompare(b.company)).slice(0, 100);
   stateIndexItems.push({ st, name, slug, n: list.length });
+  const nearby = nearbyStates(st);
+  const tiles = (cur) => tileRow({ base, animalPages, custom, religious, largest, cur });
+  // Number cards for a sub-list: very small, slaughter, process only, custom-exempt (that list's own numbers).
+  const subCards = (rows) => {
+    const s = rows.filter((f) => f.animals.slaughter.length).length;
+    return heroCards([[rows.filter((f) => f.sizeRank === 0).length, 'very small plants'], [s, 'slaughter'], [rows.length - s, 'process only'], [rows.filter((f) => f.exemptions.custom).length, 'custom-exempt']]);
+  };
 
   // Desktop sidebar sections shared by every page of this state: pass `cur` = the sub-page slug to mark it.
   const stateSide = (cur = '') => sideSec(`${name} · by animal`, animalPages.map((x) => ({ name: x.g.label, url: `${base}${x.g.slug}/`, n: x.list.length, on: cur === x.g.slug })))
@@ -382,6 +406,25 @@ for (const st of statesWithFacilities) {
     ...list.filter((f) => f.grantDate && f.grantDate >= RECENT_SINCE).map((f) => ({ f, date: f.grantDate, kind: 'new' })),
     ...inactive.filter((f) => f.state === st && f.inactiveDate && f.inactiveDate >= RECENT_SINCE).map((f) => ({ f, date: f.inactiveDate, kind: 'gone' })),
   ].sort((a, b) => b.date.localeCompare(a.date));
+  const recentHtml = `<h2 class="sec-h">Recent changes in ${esc(name)}</h2>
+<div class="group">${recentHere.slice(0, 5).map((x) => rowHtml({
+  url: x.f.url, title: x.f.company, dot: x.kind === 'new' ? 'green' : 'grey',
+  sub: `${x.kind === 'new' ? 'New grant of inspection' : 'No longer active'} · ${x.f.city ?? ''} · ${fmtShort(x.date)}`,
+})).join('')}${rowHtml({ url: '/changes/', title: 'All new & closed' })}</div>
+<p class="group-foot">${recentHere.length ? `${plural(recentHere.length, 'change')} in the past 90 days, from FSIS grant dates and FSIS's inactive establishment list.` : 'No new grants or closures here in the past 90 days, by FSIS grant dates and FSIS\'s inactive establishment list.'}</p>`;
+  const subPage = (url, { title, description, crumbName, cur, heroTitle, heroSub, list: rows, intro = '', heading, caption, extra, order, noCustomPill, noRelPill }) => page(url, {
+    title, description,
+    crumbs: [...crumbsBase, { name: crumbName, url }],
+    jsonld: [itemList(caption, rows)],
+    scripts: ['list.js'], side: stateSide(cur), head: LAY_HEAD, bodyClass: 'lay-st',
+    body: `<div class="pp pp-list" data-animal="${esc(cur)}" data-state="${esc(name)}">
+${stateHero(slug, heroTitle, heroSub)}
+${subCards(rows)}
+${tiles(cur)}
+${intro}
+${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby, order, noCustomPill, noRelPill, hideHeadOnPhones: true })}
+</div>`,
+  });
 
   page(base, {
     title: `USDA Meat & Poultry Facilities in ${name} (${list.length})`,
@@ -390,16 +433,13 @@ for (const st of statesWithFacilities) {
     action: { name: 'Change', url: '/state/' },
     side: stateSide(),
     jsonld: [itemList(`USDA-inspected facilities in ${name}`, list)],
-    scripts: ['filters.js', 'nearme.js'],
-    bodyClass: 'state-page',
-    body: `${stateHero(slug, name, plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities'))}
-<div class="tiles ph-tiles">
-  <div class="tile"><b>${counts.verySmall}</b><span>very small plants</span></div>
-  <div class="tile"><b>${counts.meatSlaughter}</b><span>slaughter livestock</span></div>
-  <div class="tile"><b>${counts.poultrySlaughter}</b><span>slaughter poultry</span></div>
-  <div class="tile"><b>${counts.processOnly}</b><span>process only</span></div>
-</div>
-<div class="state-grid">
+    scripts: ['list.js'], head: LAY_HEAD,
+    bodyClass: 'state-page lay-st',
+    body: `<div class="pp pp-list pp-state" data-animal="all" data-state="${esc(name)}">
+${stateHero(slug, name, `${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}<span class="dt-in">. Pick an animal, then call the plant.</span>`)}
+${heroCards([[counts.verySmall, 'very small plants'], [counts.meatSlaughter, 'slaughter livestock'], [counts.poultrySlaughter, 'slaughter poultry'], [counts.processOnly, 'process only']])}
+${tiles('')}
+<div class="state-grid mob-only">
 <div class="state-col">
 <h2 class="sec-h">Find a processor by animal</h2>
 <div class="group">${animalPages.map((x) => rowHtml({ url: `${base}${x.g.slug}/`, title: x.g.label, val: x.list.length, ico: animalIco(x.g.slug) })).join('')}</div>
@@ -415,69 +455,61 @@ ${custom.length || religious.length || largest.length ? `<h2 class="sec-h">Speci
   largest.length && rowHtml({ url: `${base}largest/`, title: 'Largest by volume band' }),
 ].filter(Boolean).join('')}</div>
 <p class="group-foot">${custom.length ? 'Custom-exempt plants may also process your own animal for your own household use; that meat can\'t be sold. ' : ''}${religious.length ? 'A religious slaughter exemption is an exemption, not a certification.' : ''}</p>` : ''}
-<h2 class="sec-h">Recent changes in ${esc(name)}</h2>
-<div class="group">${recentHere.slice(0, 5).map((x) => rowHtml({
-  url: x.f.url, title: x.f.company, dot: x.kind === 'new' ? 'green' : 'grey',
-  sub: `${x.kind === 'new' ? 'New grant of inspection' : 'No longer active'} · ${x.f.city ?? ''} · ${fmtShort(x.date)}`,
-})).join('')}${rowHtml({ url: '/changes/', title: 'All new & closed' })}</div>
-<p class="group-foot">${recentHere.length ? `${plural(recentHere.length, 'change')} in the past 90 days, from FSIS grant dates and FSIS's inactive establishment list.` : 'No new grants or closures here in the past 90 days, by FSIS grant dates and FSIS\'s inactive establishment list.'}</p>
+${recentHtml}
 </div>
 </div>
-<h2 class="sec-h">All ${plural(list.length, 'facility', 'facilities')}</h2>
-<div class="state-all">${facilityTable(list)}</div>`,
+${listBlock({
+    heading: `All ${plural(list.length, 'facility', 'facilities')}`, caption: `USDA-inspected facilities in ${name}`, list, ctx: listCtx, nearby,
+    asideExtra: `<div class="desk-only">${recentHtml}</div>`,
+    foot: `<p class="group-foot">Size bands and animal lists are from the FSIS MPI directory and supplement; animals are what FSIS recorded in the past 360 days. <span class="desk-only">Deer and wild game are mostly state-regulated and aren't in this USDA data (<a href="/help/deer-and-wild-game/">why</a>). </span>Distance is a straight line from your location, which stays on this device.</p>`,
+  })}
+</div>`,
   });
 
   for (const { g, list: al } of animalPages) {
     const sorted = [...al].sort((a, b) => a.sizeRank - b.sizeRank || (b.animals.slaughter.includes(g.slug) - a.animals.slaughter.includes(g.slug)) || a.company.localeCompare(b.company));
     const nS = al.filter((f) => f.animals.slaughter.includes(g.slug)).length;
-    const side = sideSec(`${name} · by animal`, animalPages.map((x) => ({ name: x.g.label, url: `${base}${x.g.slug}/`, n: x.list.length, on: x.g.slug === g.slug })))
-      + sideSec('Special cases', [custom.length && { name: 'Custom-exempt', url: `${base}custom/`, n: custom.length }, religious.length && { name: 'Religious exemptions', url: `${base}religious-exemption/`, n: religious.length }, largest.length && { name: 'Largest by volume', url: `${base}largest/` }].filter(Boolean));
     page(`${base}${g.slug}/`, {
       title: `USDA ${g.label} Processors in ${name} (${al.length})`,
       description: `${al.length} USDA-inspected ${g.label.toLowerCase()} processors in ${name}; ${nS} slaughter ${g.noun}. Very small and small plants first, with phone numbers. Call to check availability and prices.`,
       crumbs: [...crumbsBase, { name: g.label, url: `${base}${g.slug}/` }],
       jsonld: [itemList(`USDA ${g.label.toLowerCase()} processors in ${name}`, sorted)],
-      scripts: ['list.js'], side,
-      bodyClass: ANIMAL_TEX.has(g.slug) ? `tex tex-${g.slug}` : '',
-      body: animalListPage({ g, name, sorted, nS }),
+      scripts: ['list.js'], side: stateSide(g.slug), head: LAY_HEAD,
+      bodyClass: `lay-st${ANIMAL_TEX.has(g.slug) ? ` tex tex-${g.slug}` : ''}`,
+      body: animalListPage({ g, name, sorted, nS, tiles: tiles(g.slug), nearby }),
     });
   }
 
-  if (custom.length) page(`${base}custom/`, {
+  if (custom.length) subPage(`${base}custom/`, {
     title: `Custom-Exempt Processing in ${name} (${custom.length})`,
     description: `${custom.length} USDA-inspected facilities in ${name} that also hold a custom exemption: processing animals for the owner's own household use.`,
-    crumbs: [...crumbsBase, { name: 'Custom exempt', url: `${base}custom/` }],
-    jsonld: [itemList(`Custom-exempt processing in ${name}`, custom)],
-    scripts: ['filters.js', 'nearme.js'],
-    body: `<h1>Custom-exempt processing in ${esc(name)}</h1>
-<p class="lede">These USDA-inspected facilities also hold a custom exemption, so they may process an animal for its owner's own household use (packages marked "Not for Sale").</p>
-<p><a href="/help/inspected-vs-custom-exempt/">Inspected vs custom-exempt: which you need</a>. Call to check availability and prices.</p>
-${facilityTable(custom)}
-<p class="small muted">Custom-only plants with no USDA inspection aren't in USDA's directory, so they aren't listed here.</p>`,
+    crumbName: 'Custom exempt', cur: 'custom', list: custom, noCustomPill: true,
+    heroTitle: `Custom-exempt processing in ${name}`, heroSub: `${plural(custom.length, 'inspected plant')} with a custom exemption`,
+    heading: `Custom-exempt · ${plural(custom.length, 'plant')}`, caption: `Custom-exempt processing in ${name}`,
+    intro: `<p class="lst-intro">These USDA-inspected facilities also hold a custom exemption, so they may process an animal for its owner's own household use (packages marked "Not for Sale"). <a href="/help/inspected-vs-custom-exempt/">Inspected vs custom-exempt: which you need</a>. Custom-only plants with no USDA inspection aren't in USDA's directory, so they aren't listed here.</p>`,
   });
 
-  const relPage = (slugPart, label, rows) => page(`${base}${slugPart}/`, {
+  const relChips = (f) => f.exemptions.religious.map((k) => `<span class="chip chip-small">${({ halal: 'Halal', kosher: 'Kosher', religious: 'Religious' })[k]} exemption</span>`).join('');
+  const relPage = (slugPart, label, rows) => subPage(`${base}${slugPart}/`, {
     title: `${label} in ${name} (${rows.length})`,
     description: `${rows.length} USDA-inspected facilities in ${name} with a ${label.toLowerCase()} on file. This is an exemption, not a certification.`,
-    crumbs: [...crumbsBase, { name: label, url: `${base}${slugPart}/` }],
-    jsonld: [itemList(`${label} in ${name}`, rows)],
-    scripts: ['filters.js', 'nearme.js'],
-    body: `<h1>Facilities with a ${esc(label.toLowerCase())} on file in ${esc(name)}</h1>
-<p class="callout"><strong>Exemption, not certification.</strong> These facilities have a religious slaughter exemption on file with FSIS. That is not a halal or kosher certification. Ask the facility about certification.</p>
-${facilityTable(rows, { extraCol: (f) => f.exemptions.religious.map((k) => ({ halal: 'Halal', kosher: 'Kosher', religious: 'Religious' }[k])).join(', ') })}`,
+    crumbName: label, cur: slugPart === 'religious-exemption' ? 'religious-exemption' : slugPart, list: rows, extra: relChips, noRelPill: slugPart !== 'religious-exemption',
+    heroTitle: `${label}s in ${name}`, heroSub: `${plural(rows.length, 'inspected plant')} with this exemption on file`,
+    heading: `${label}s · ${plural(rows.length, 'plant')}`, caption: `${label} in ${name}`,
+    intro: `<p class="callout"><strong>Exemption, not certification.</strong> These facilities have a religious slaughter exemption on file with FSIS. That is not a halal or kosher certification. Ask the facility about certification.</p>`,
   });
   if (religious.length) relPage('religious-exemption', 'Religious slaughter exemption', religious);
   if (halal.length) relPage('halal-exemption', 'Halal slaughter exemption', halal);
   if (kosher.length) relPage('kosher-exemption', 'Kosher slaughter exemption', kosher);
 
-  if (largest.length) page(`${base}largest/`, {
+  const bandChips = (f) => `${f.volume.slaughter ? `<span class="chip chip-large">Slaughter band ${f.volume.slaughter} of 5</span>` : ''}${f.volume.processing ? `<span class="chip chip-large">Processing band ${f.volume.processing} of 5</span>` : ''}`;
+  if (largest.length) subPage(`${base}largest/`, {
     title: `Largest USDA Meat & Poultry Plants in ${name}`,
     description: `The largest USDA-inspected facilities in ${name} by FSIS volume band (1 to 5). Bands are categories, not exact amounts.`,
-    crumbs: [...crumbsBase, { name: 'Largest', url: `${base}largest/` }],
-    jsonld: [itemList(`Largest facilities in ${name}`, largest)],
-    body: `<h1>Largest USDA-inspected facilities in ${esc(name)}</h1>
-<p class="lede">Ranked by FSIS volume band: 5 is the largest category, 1 the smallest. Bands are categories, not exact amounts.</p>
-${facilityTable(largest, { showVolume: true, filters: false })}`,
+    crumbName: 'Largest', cur: 'largest', list: largest, extra: bandChips, order: 'largest band first',
+    heroTitle: `Largest plants in ${name}`, heroSub: 'Ranked by FSIS volume band',
+    heading: `Largest by volume · ${plural(largest.length, 'plant')}`, caption: `Largest facilities in ${name}`,
+    intro: `<p class="lst-intro">Ranked by FSIS volume band: 5 is the largest category, 1 the smallest. Bands are categories, not exact amounts.</p>`,
   });
 }
 

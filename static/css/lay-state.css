@@ -1,0 +1,95 @@
+/* State pages, state + animal lists and special lists (body.lay-st; scripts/lib/page-list.mjs). Loaded only on
+   these pages, after ds.css, site.css and pages.css. Tokens only (paper light and the dark scheme come from ds.css).
+   Owner mockups 2026-12-23: "State + beef list · wide", "State · Alabama", "Beef processors · Alabama". */
+
+/* Hero: the state or animal painting with the title on it (pages.css .ph). Animal pages: "Beef" big, the rest small. */
+.lay-st .ph h1 .h1-tail { display: block; font-size: 20px; font-weight: 600; letter-spacing: 0; margin-top: 2px; }
+.lay-st .ph-sub .dt-in { display: none; }
+.lay-st .ph-plain { background: var(--side-bg); }
+.lay-st .ph-tiles { margin-bottom: 4px; }
+.lay-st .lst-intro { font-size: 15px; color: var(--text2); margin: 14px 4px 0; }
+.lay-st .callout { margin-top: 14px; }
+
+/* Desktop tile row: each animal, then the special lists. The current one is filled with the accent. */
+.st-tiles { display: none; }
+.st-tile { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 72px; padding: 10px 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--text); text-decoration: none; line-height: 1.2; }
+.st-tile b { font-size: 22px; line-height: 1.1; font-weight: 700; }
+.st-tile span { font-size: 14px; margin-top: 2px; }
+.st-tile b { padding-right: 28px; }
+.st-tile .st-th { position: absolute; top: 9px; right: 9px; width: 26px; height: 26px; border-radius: 8px; object-fit: cover; }
+.st-tile:hover { background: var(--hover); }
+.st-tile.on, .st-tile.on:hover { background: var(--accent); color: var(--on-accent); }
+.st-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* List block. Phones: tools, notice, count, list, notes, then export/print and nearby states. */
+.lst { margin-top: 8px; }
+.lst-main { display: flex; flex-direction: column; }
+.lst-tools { order: 1; }
+.lst-aside { display: contents; }
+.lst-notice { order: 2; }
+.lst-main > .count-line { order: 3; }
+#nearme-status { order: 4; }
+.lst-main > .list-wrap { order: 5; }
+.lst-foot { order: 6; }
+.lst-more { order: 7; }
+.lst-h { font-size: 22px; font-weight: 700; margin: 22px 4px 10px; letter-spacing: -0.01em; }
+.lst-h-dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+.lst-tools .seg { margin-top: 12px; }
+.lst-tools .pills { margin: 10px -16px 0; padding-inline: 16px; }
+.lay-st .pp-list .sec-h.count-line { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 18px 16px 7px; }
+.lst-acts { margin-top: 18px; }
+.lst-acts .row { width: 100%; border: 0; background: none; font: inherit; text-align: left; color: var(--accent); cursor: pointer; }
+.lst-acts .row .ico { width: 20px; height: 20px; flex: none; color: var(--accent); }
+.lst-acts .row-title { color: var(--accent); }
+.lst-acts .row + .row { border-top: 1px solid var(--sep); }
+table.plist .c-an { display: block; font-size: 14px; color: var(--text2); margin-top: 2px; }
+table.plist td.c-work .chip-small, table.plist td.c-work .chip-large { white-space: nowrap; }
+
+@media (max-width: 899.98px) {
+  /* card rows: name, City · County (animals), chips; EST number mono on the right of the name, chevron */
+  table.plist .c-an { font-size: 14px; }
+  table.plist .co::after { content: " County"; }
+  table.plist tr::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border: solid var(--text3); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+}
+
+@media (min-width: 900px) {
+  body.lay-st .wrap { max-width: 1180px; }
+  .lay-st .ph-text { padding-inline: max(40px, calc((100% - 1100px) / 2)); }
+  .lay-st .ph h1 .h1-tail { font-size: 24px; }
+  .lay-st .ph-sub .dt-in { display: inline; }
+  .st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin: 18px 0 6px; }
+  .lst-h-dt { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+  .lst-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .lst-h { margin: 0 8px 0 0; }
+  .lst-tools .seg { margin: 0; flex: none; }
+  .lst-tools .seg > button { padding: 0 14px; white-space: nowrap; flex: 0 0 auto; }
+  .lst-tools .pills { margin: 0; padding: 0; overflow: visible; flex-wrap: wrap; }
+  .lay-st .pp-list .sec-h.count-line { margin: 10px 4px 8px; text-align: right; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text2); }
+  .lay-st .pp-list .notice { margin: 0 0 14px; }
+  .lst-acts { margin-top: 0; }
+  .lst-more .sec-h { margin-top: 22px; }
+  .lay-st table.plist th:nth-child(1) { width: auto; } .lay-st table.plist th:nth-child(2) { width: 20%; } .lay-st table.plist th:nth-child(3) { width: 96px; }
+  .lay-st table.plist th:nth-child(4) { width: 27%; } .lay-st table.plist th:nth-child(5) { width: 140px; }
+  .lay-st table.plist td.c-phone { white-space: nowrap; }
+}
+
+/* Two columns from 1200px: list left, aside right. The aside spans every row; the empty last row takes its slack. */
+@media (min-width: 1200px) {
+  .lay-st .ph-text { padding-right: calc((100% - min(1100px, 100% - 80px)) / 2 + 544px); }
+  .lay-st .ph-state .ph-text { padding-bottom: 28px; }
+  .lay-st .ph-state + .ph-tiles { width: 520px; margin: -124px 0 40px auto; position: relative; z-index: 1; }
+  .lay-st .ph-state + .ph-tiles .tile { min-height: 84px; }
+  .lst-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto auto auto auto auto 1fr; column-gap: 24px; align-items: start; }
+  .lst-main > * { grid-column: 1; }
+  .lst-aside { display: block; grid-column: 2; grid-row: 1 / 7; }
+  .lst-tools { grid-row: 1; } .lst-main > .count-line { grid-row: 2; } #nearme-status { grid-row: 3; } .lst-main > .list-wrap { grid-row: 4; } .lst-foot { grid-row: 5; }
+}
+
+@media print {
+  .st-tiles, .lst-more, .lst-notice, .lst-tools .seg, .lst-tools .pills { display: none !important; }
+  .lay-st table.plist tr[hidden] { display: none !important; }
+  .lst-main { display: block; }
+  .lay-st .ph-state + .ph-tiles { width: auto; margin: 8px 0 0; }
+  .lay-st .ph-text { padding: 0; }
+  table.plist .c-chev { display: none !important; }
+}
