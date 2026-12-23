@@ -54,7 +54,7 @@ writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const facCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-facility.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'trail.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
 // Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
 // phone tab bar and a round play button with a progress ring in the desktop top bar. One <audio> (songScript) for
@@ -173,7 +173,7 @@ function page(url, { title, description, body, crumbs = [], jsonld = [], scripts
   const showTrail = trail.length >= 2;
   const parent = showTrail ? trail[trail.length - 2] : { name: 'Home', url: '/' };
   const ownNav = /class="(pg-nav|crumbs)\b/.test(body);
-  const breadcrumbs = url === '/' || ownNav ? '' : `<div class="pg-nav${showTrail || action ? '' : ' pg-nav-ph'}">
+  const breadcrumbs = url === '/' || ownNav ? '' : `<div class="pg-nav${showTrail || action ? '' : ' pg-nav-ph'}"${trail.length ? ` data-tn="${esc(trail[trail.length - 1].name)}"` : ''}>
 ${showTrail ? crumbTrail(trail) : ''}
 <a class="pg-back" href="${parent.url}">${icon('back')}${esc(parent.name)}</a>
 ${action ? `<a class="pg-act" href="${action.url}">${esc(action.name)}</a>` : ''}
