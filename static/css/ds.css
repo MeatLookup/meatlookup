@@ -80,6 +80,9 @@ a { color: var(--accent); text-underline-offset: 2px; }
 .crumbs a { color: var(--accent); text-decoration: none; }
 .crumbs [aria-current] { color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
 .crumbs a:hover { text-decoration: underline; }
+.crumbs.trail ol { flex-wrap: nowrap; overflow: hidden; } /* trail.js: visitor trail, one line, long names clipped */
+.crumbs.trail li { flex: 0 1 auto; }
+.crumbs.trail a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28ch; }
 .pg-head h1, h1.pg-title { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 4px; }
 .pg-sub { color: var(--text2); font-size: 15px; margin: 0 0 14px; }
 
@@ -315,3 +318,24 @@ a.row:active, button.row:active { background: var(--press); }
   a { color: #000; text-decoration: none; }
   .site-footer, .site-footer a, .footer-in { color: #000; background: none; }
 }
+
+/* PricePrint pull tab (pptab.js): left edge, vertically centred; the drawer slides out from behind it */
+.ppt { --ppt-pw: min(272px, calc(100vw - 44px)); position: fixed; left: 0; top: 50%; z-index: 44; display: flex; align-items: center; transform: translate(calc(-1 * var(--ppt-pw)), -50%); }
+.ppt.ppt-open { transform: translate(0, -50%); }
+.ppt-panel { position: relative; box-sizing: border-box; width: var(--ppt-pw); padding: 14px 16px 16px; background: var(--card); color: var(--text); border: 1px solid var(--sep); border-left: 0; border-radius: 0 14px 14px 0; visibility: hidden; }
+.ppt-open .ppt-panel { visibility: visible; box-shadow: var(--shadow), 0 6px 24px rgba(0,0,0,.18); }
+.ppt-name { display: flex; align-items: center; gap: 10px; margin: 2px 44px 8px 0; font-size: 18px; font-weight: 700; }
+.ppt-name img { width: 32px; height: 32px; border-radius: 8px; flex: none; }
+.ppt-desc { margin: 0 0 12px; font-size: 15px; line-height: 1.4; color: var(--text2); }
+.ppt-go { width: 100%; box-sizing: border-box; }
+.ppt-by { margin: 10px 0 0; font-size: 13px; color: var(--text2); }
+.ppt-x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text2); display: grid; place-items: center; cursor: pointer; }
+.ppt-x:hover { color: var(--text); background: var(--hover, rgba(0,0,0,.05)); }
+.ppt-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.ppt-tab { position: relative; flex: none; align-self: center; width: 30px; min-height: 112px; padding: 12px 0; border: 0; border-radius: 0 10px 10px 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .02em; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.16); }
+.ppt-tab span { display: block; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 auto; }
+.ppt-tab::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 44px; }
+.ppt-tab:hover { background: var(--accent-press); }
+.ppt-tab:focus-visible, .ppt-x:focus-visible, .ppt-go:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .ppt { transition: transform .25s ease; } .ppt-panel { transition: visibility .25s; } }
+@media (min-width: 900px) { .ppt-tab { width: 32px; font-size: 14px; } }

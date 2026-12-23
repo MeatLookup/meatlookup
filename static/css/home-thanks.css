@@ -2,7 +2,7 @@
    the text never sits on the painting. Tokens from ds.css only. */
 .hs-thanks { margin-top: 26px; }
 .ht { display: grid; }
-.ht-img { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 426; object-fit: cover; background: var(--field); }
+.ht-img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 60%; background: var(--field); }
 .ht-body { padding: 16px 16px 18px; min-width: 0; }
 .ht-body h2 { margin: 0 0 8px; font-size: 21px; line-height: 1.2; color: var(--text); }
 .ht-body p { margin: 0 0 10px; font-size: 16px; line-height: 1.5; color: var(--text); }

@@ -620,6 +620,20 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
   5.89 / 6.98, tab bar idle 5.23 / 6.94. CLS under 0.01 and no overflow at 320, 390, 1024, 1440 on /, /state/alabama/,
   /state/alabama/beef/, /est/m20434/, /recalls/, /changes/, /help/, /saved/, /search/, /imports/.
 
+- **Visitor trail** (owner 2026-12-23: "the breadcrumb shows Help, not how we navigated"): `static/js/trail.js` (about
+  1.7 KB, deferred, one `<script>` line in `layout.html`, in the `jsVersion` hash list) keeps the pages opened in this
+  tab in `sessionStorage.ml-trail` (`[{u: path, n: short name}]`, last 6). Name: the `.pg-nav` `data-tn` (the last
+  crumb name, written by `page()`), else the `.crumbs [aria-current]` text, else the `h1`, "Home" for `/`. A page
+  already in the trail cuts the trail after it (back, crumb tap, reload, hash or query change: never a duplicate); a
+  `navigate` with no same-origin referrer, or a new tab (`history.length` 1), starts a new trail; a referrer that is
+  in the trail cuts after it and appends. With 2+ entries every `a.pg-back` gets the previous page's name and href
+  (and uses `history.back()` when the referrer is that page, so scroll comes back), and every `nav.crumbs ol` is
+  redrawn as the trail ("Home > Alabama > Beef > plant", last item `aria-current="page"`; more than 5 shows the
+  first, "...", the last 3; class `.trail` keeps it on one line and clips names at 28ch). Re-runs on a bfcache
+  `pageshow`. The static HTML and the BreadcrumbList JSON-LD are unchanged (search engines, no JS, direct landings);
+  pages without a crumb trail get none. Measured 2026-12-23 (headless Chrome, 320, 390, 1440): no overflow, CLS the
+  same with and without the script, no console errors.
+
 - **Go to top / bottom** (owner 2026-12-23): `static/js/scrollbtn.js` (1,012 bytes, deferred, one `<script>` line in
   `layout.html`, in the `jsVersion` hash list) adds `.sbw` with two 44px round `<button class="sb">`s (aria-label "Go
   to top" / "Go to bottom", inline SVG arrows, `--card` with `--sep` border and `--shadow`, `--accent` arrow). Top shows
@@ -630,6 +644,8 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
   `.no-print`. CSS is the "Go to top / bottom" block in ds.css. Measured 2026-12-23 (/, /state/alabama/beef/,
   /state/texas/, /est/m20434/, /recalls/ at 320, 390, 1440, light and dark): no overflow, CLS unchanged, never over the
   tab bar, arrow on its card 6.05:1 light / 7.09:1 dark on the real pixels.
+
+- **PricePrint pull tab** (owner 2026-12-23: "add a left pull for priceprint"; PricePrint is the owner's sister site, also by Artivico Lab): `static/js/pptab.js` (about 2.2 KB, deferred, one `<script>` line in `layout.html`, in the `jsVersion` hash list) adds `.ppt.no-print` on the LEFT edge, vertically centred (the Go to top/bottom buttons are on the right): a 30px (32px from 900px) `--accent` tab with the rotated label "PricePrint" in `--on-accent` (44px hit area via `::after`), and a 272px drawer (`--card`, PricePrint icon `static/img/priceprint-48.webp` (2.2 KB, from ~/PricePrint/android-icon-96x96.png), our own one-line description, "Open PricePrint" `.btn` to `https://priceprint.artivicolab.com/?utm_source=meatlookup&utm_medium=referral&utm_campaign=side_tab` in a new tab, "From Artivico Lab", a 44px Close). Opens on mouse hover (closes on leave unless clicked), tap, or keyboard focus (`:focus-visible` only); Escape, outside tap and Close tuck it (focus back on the tab without reopening). No automatic peek. Closed drawer is `visibility: hidden` (not focusable); slide only with no-preference motion. CSS: "PricePrint pull tab" block at the end of ds.css. Measured 2026-12-23 (/, /state/alabama/beef/ at 320, 390, 1440, light and dark, real pixels): label 6.05:1 light / 7.85:1 dark, drawer secondary text 5.99 / 7.41, button 6.05 / 7.85; no overflow, CLS 0 from it, clear of the top bar and the phone tab bar.
 
 ### Build watermark (owner request 2026-12-23: "see at a glance which build is live")
 - `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` draws `.tb-ver` inside the desktop top bar and returns `phoneVer` (placed just before `<main>`).
@@ -740,7 +756,7 @@ to bottom: the hero (`#lookup`), the "Where's the number?" strip (`.hw`), Start 
 (`section.hc3`: finder `#finder`, recent recalls `#recent-recalls`, this week in the directory `#directory`), Browse by
 state (`#states`, with the phone Browse rows `#browse` inside it), then `numbers`, `animals`, `meatmap`, `label`,
 `leaderboard`, `labgrown`, `sizes`, `imports`, `thisweek` (heading "Recalls and plant changes", the detailed lists),
-`statetable`, and the FAQ (same text as the FAQPage JSON-LD). Hero, strip, Start here and the arch helper are
+and the FAQ (same text as the FAQPage JSON-LD). Hero, strip, Start here and the arch helper are
 `scripts/lib/home/top.mjs`; the state map is `scripts/lib/home/statemap.mjs`. CSS: `home-hero.css` (hero, strip, Start
 here, animal cards), `home-top.css` (columns, map; also `body.home .wrap { max-width: 1260px }` from 900px, so the
 home content runs to 1180px). Designed for the top nav with no sidebar: the hero band uses `var(--side-w, 0px)`, so it
@@ -770,9 +786,10 @@ is full bleed whether or not a sidebar exists.
   directory rows are as before (real data: 3 newest recalls, new grants and no longer listed in the 90 days before
   the data date, active cell-cultured grants). The directory card is desktop only.
 - **Thank you, farmers** (`thanksSection()` in `scripts/lib/home/thanks.mjs`, `home-thanks.css`, owner request
-  2026-12-23): a wide `.group` card between the three column cards and Browse by state. The owner's Iowa farm painting
-  (`/img/states/iowa-800/1280.webp`, lazy, width/height set; on top on phones, the left half from 900px; text never on
-  the painting), "Thank you, farmers and ranchers", two sentences of thanks, one counted fact (active plants with FSIS
+  2026-12-23): a wide `.group` card between the three column cards and Browse by state. The owner's country-road farm
+  painting (`/img/home/thanks-farm-480/800/1280.webp`, 2:1, lazy, srcset, width/height 1280x640; on top on phones at
+  `aspect-ratio: 2 / 1`, the left half from 900px where the box is also about 2:1, 598x299 at 1440; `object-position:
+  50% 60%`; text never on the painting; the Iowa painting stays on the Iowa state page only), "Thank you, farmers and ranchers", two sentences of thanks, one counted fact (active plants with FSIS
   size "Very small" and at least one slaughter species: 799 on 2026-12-23) and a "Find a processor near you" pill to
   `/state/`. Measured on real pixels: light 5.99:1, dark 7.41:1 or better; CLS 0 and no overflow at 320, 390, 1440.
 - **Browse by state** (`stateMapSection()`): the shared `TILE_MAP` from `usmap.mjs` drawn as an HTML grid of links (12 x
@@ -804,7 +821,7 @@ is full bleed whether or not a sidebar exists.
 - **Sections are modules** in `scripts/lib/home/<name>.mjs`, each `export function <name>Section(d)` returning one
   `<section class="hs hs-<name>" id="<name>">`; `d` is the ctx `build-site.mjs` passes to `homePage` (facilities,
   inactive, recalls, meta, cfg, stateIndexItems, GROUPS, rowHtml, fmtShort, sideSec, RECENT_SINCE, ...).
-  `numbers`, `thisweek`, `statetable` are imported statically; the other six through `await slot('<name>',
+  `numbers`, `thisweek` are imported statically; the other six through `await slot('<name>',
   '<name>Section')` (one line each): a missing file leaves its slot out, a module that throws fails the build.
 - **CSS:** every `static/css/home-*.css` is linked on the home page only (`homeCss()`, sorted, each with its own
   content stamp), through `page({ head })` and `{{{head}}}` in `layout.html` (on the pages.css line, so other pages'
@@ -825,9 +842,27 @@ is full bleed whether or not a sidebar exists.
 - **This week** (`thisweek.mjs`): 5 newest recalls, 5 newest grants and 5 newest inactive plants (90 days). A
   recall links plants only when the notice lists an EST number: "Recall notice lists this EST number" (number match),
   "Possibly related (company name match)" (name match); a notice with no EST number says so and links no plant.
-- **Plants by state** (`statetable.mjs`): every state and territory, alphabetical, columns All, Slaughter livestock,
-  Slaughter poultry, Process only, Very small (state-page definitions), totals row; scrolls inside its own box
-  (sticky header and state column, max 34rem tall).
+- **Plants by state table moved to `/state/`** (2026-12-23, owner: "looks out of place" on home, and it repeated the
+  Browse by state map and top 10). `scripts/lib/state-table.mjs` (`stateTable(facilities, stateIndexItems)`) draws it
+  on the states hub in place of the old plain list: every state and territory, alphabetical, columns All, Slaughter
+  livestock, Slaughter poultry, Process only, Very small (state-page definitions), totals row, the definitions note.
+  CSS `static/css/state-hub.css` (linked from that page only): a white card, no inner scroll box, the header row
+  sticky (under the top bar from 900px); under 700px each state is a stacked row (name, "All N", then the four type
+  counts on one line, labels from `data-l`). The home map's "All 56 states & territories, A to Z" row links `/state/`.
+- **Finder state picker** (`static/js/statepick.js`, loaded from `homeCss()` with a content stamp, about 7.1 KB, 2.8 KB
+  gzipped; CSS `home-statepick.css`, owner 2026-12-23: "i dont like the browser pull down"). The native selects stay
+  in the HTML (the no-JS finder, and still the source of truth: a pick sets them and fires `change`, so
+  `search-main.js` updates the Find buttons as before). With JS, `form.sp-on` hides them and shows our phone row
+  ("State  Alabama >") or desktop field (48px, same as Find). Both are buttons with `aria-haspopup="dialog"` and
+  `aria-expanded` that open one modal `<dialog>` (inert page, Escape closes and returns focus): phones a bottom sheet
+  (80dvh, scrolls inside), from 900px a popover under the field (max 380px tall, flips above when there is no room).
+  Inside: "Search states" as a combobox (`aria-activedescendant`) over a listbox of all 56 with their counts
+  (`data-n`, `data-st` on the options); filters by name or postal code, case and accent folded; arrows, Home/End,
+  Enter picks; Tab cycles the close button and the box; a tap outside closes. Default state unchanged (the first in
+  the list, not remembered). **Find buttons:** the phone "Find beef processors in <State>" and desktop "Find beef"
+  are one filled accent button (48px, arrow at the end, hover/pressed `--accent-press`, focus ring). Measured on real
+  pixels: Find text 6.05:1 light, 7.85:1 dark; list counts 4.83:1 (on the active row) light, 5.76:1 dark; CLS 0 and
+  no overflow at 320, 390, 1440.
 
 ## Home section: How to read a meat label (2026-12-23, plan v3 section 3/5)
 
@@ -869,6 +904,7 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `<name>-card-128.webp` (all ten) | the card crop at 128x96, q78, 2.6 to 3.6 KB | Animal row tiles (2026-12-23): `thumbImg()` draws a 48px square, 12px radius (`.row-ico.ath`, `object-fit: cover`), srcset 128w + the 320w card, `sizes="64px"`, lazy, `alt=""` (the row text names the animal); state "Find a processor by animal", home meatmap and facility "Animals" rows. Rabbit (no painting) gets `animalTile()`, the letter on a colour in the same 48px tile. The `-thumb.webp` files are no longer used |
 | `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and of every state page without its own painting (`farmBanner()`, eager, high priority) |
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
+| `home/thanks-farm-480/800/1280.webp` | owner's country-road farm watercolour (source `thanks-farm.png`, 1344x896): torn paper off the bottom (about 20 px), cropped 1344x672 (2:1, y 204 to 876) keeping the road, the truck, the cattle, the farmhouse, barns and silo; sides untouched; q80, 38 / 93 / 185 KB | Home "Thank you, farmers and ranchers" card (`thanksSection()` in `scripts/lib/home/thanks.mjs`, lazy, srcset, alt "Watercolor painting of a country road through farmland, with grazing cattle, a farmhouse and red barns") |
 | `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Full-bleed background of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, absolutely positioned behind the footer text under a 55% black overlay, `object-position: center bottom`, so nothing shifts when it loads; hidden in print |
 | `../hero-field-800/1200/1600.webp` (in `static/img/`) | the whole field watercolour (source `field.png`, 1680x720) at 800/1200/1600 wide, q76, 58 / 114 / 169 KB (every image stays under 200 KB) | Home hero (`heroArt()` in `scripts/lib/home/top.mjs`; `heroImg()` in art.mjs is no longer used) and the hero of state pages without a painting (`stateHero`) |
 

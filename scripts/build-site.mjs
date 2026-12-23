@@ -1,6 +1,7 @@
 // Render the static site into dist/ (blueprint §6, §7, §10).
 // Run only after check.mjs passes. On a full real build this also saves data/state/
 // (last-week counts + IDs, change history, page hashes for honest sitemap lastmod, recall cache).
+import { stateTable } from './lib/state-table.mjs';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -54,7 +55,7 @@ writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const facCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-facility.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
 // Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
 // phone tab bar and a round play button with a progress ring in the desktop top bar. One <audio> (songScript) for
@@ -173,7 +174,7 @@ function page(url, { title, description, body, crumbs = [], jsonld = [], scripts
   const showTrail = trail.length >= 2;
   const parent = showTrail ? trail[trail.length - 2] : { name: 'Home', url: '/' };
   const ownNav = /class="(pg-nav|crumbs)\b/.test(body);
-  const breadcrumbs = url === '/' || ownNav ? '' : `<div class="pg-nav${showTrail || action ? '' : ' pg-nav-ph'}">
+  const breadcrumbs = url === '/' || ownNav ? '' : `<div class="pg-nav${showTrail || action ? '' : ' pg-nav-ph'}"${trail.length ? ` data-tn="${esc(trail[trail.length - 1].name)}"` : ''}>
 ${showTrail ? crumbTrail(trail) : ''}
 <a class="pg-back" href="${parent.url}">${icon('back')}${esc(parent.name)}</a>
 ${action ? `<a class="pg-act" href="${action.url}">${esc(action.name)}</a>` : ''}
@@ -510,8 +511,9 @@ page('/state/', {
   title: 'USDA Meat & Poultry Processors by State',
   description: 'Find USDA-inspected meat, poultry and egg product facilities in every U.S. state and territory.',
   crumbs: [{ name: 'States', url: '/state/' }],
+  head: `\n<link rel="stylesheet" href="/css/state-hub.css?v=${sha1(fs.readFileSync(p('static', 'css', 'state-hub.css'), 'utf8')).slice(0, 8)}">`,
   body: `${farmBanner()}<div class="pg-head"><h1>Processors by state</h1><p class="pg-sub">USDA-inspected meat, poultry and egg product facilities in ${stateIndexItems.length} states and territories.</p></div>
-<div class="group">${stateIndexItems.map((s) => rowHtml({ url: `/state/${s.slug}/`, title: s.name, val: s.n })).join('')}</div>`,
+${stateTable(facilities, stateIndexItems)}`,
 });
 
 // ---------- cell-cultured ----------

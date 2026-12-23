@@ -12,7 +12,6 @@ import { icon, chev } from './icons.mjs';
 import { numbersSection } from './home/numbers.mjs';
 import { animalsSection } from './home/animals.mjs';
 import { thisweekSection } from './home/thisweek.mjs';
-import { statetableSection } from './home/statetable.mjs';
 
 // Optional section modules, built separately. A missing file leaves its slot out; a module that fails still fails
 // the build. One line per slot.
@@ -32,8 +31,10 @@ await slot('imports', 'importsSection');
 
 // Every static/css/home-*.css, loaded on the home page only, each with its own content stamp.
 const CSS_DIR = new URL('../../static/css/', import.meta.url);
+// The finder's state picker (statepick.js) is home only, so it is loaded here, stamped like the CSS.
+const PICK_JS = new URL('../../static/js/statepick.js', import.meta.url);
 function homeCss() {
-  return fs.readdirSync(CSS_DIR).filter((f) => /^home-[\w-]+\.css$/.test(f)).sort()
+  return `<script src="/js/statepick.js?v=${sha1(fs.readFileSync(PICK_JS, 'utf8')).slice(0, 8)}" defer></script>\n` + fs.readdirSync(CSS_DIR).filter((f) => /^home-[\w-]+\.css$/.test(f)).sort()
     .map((f) => `<link rel="stylesheet" href="/css/${f}?v=${sha1(fs.readFileSync(new URL(f, CSS_DIR), 'utf8')).slice(0, 8)}">`).join('\n');
 }
 
@@ -41,7 +42,7 @@ function homeCss() {
 const JUMP = [
   ['start', 'Start here'], ['finder', 'Find a processor'], ['recent-recalls', 'Recent recalls'], ['states', 'Browse by state'], ['numbers', 'By the numbers'], ['animals', 'Plants by animal'], ['meatmap', 'Where meat comes from'], ['label', 'Read a meat label'],
   ['leaderboard', 'Who owns the most plants'], ['labgrown', 'Lab-grown meat'], ['sizes', 'Small vs big'],
-  ['imports', 'Imported meat'], ['thisweek', 'Recalls and plant changes'], ['statetable', 'Plants by state'],
+  ['imports', 'Imported meat'], ['thisweek', 'Recalls and plant changes'],
 ];
 
 const FINDER_MAIN = ['beef', 'pork', 'lamb', 'goat', 'chicken'];
@@ -72,7 +73,7 @@ export function homePage(ctx) {
   // Finder: animal segments, state, Find button (search-main.js routes to /state/<slug>/<animal>/).
   // The state starts on the first state in the list, as in the owner's layout.
   const firstState = stateIndexItems[0];
-  const stateOpts = stateIndexItems.map((s) => `<option value="${s.slug}"${s === firstState ? ' selected' : ''}>${esc(s.name)}</option>`).join('');
+  const stateOpts = stateIndexItems.map((s) => `<option value="${s.slug}" data-st="${esc(s.st)}" data-n="${s.n}"${s === firstState ? ' selected' : ''}>${esc(s.name)}</option>`).join('');
   const seg = GROUPS.map((g) => ({ slug: g.slug, label: SHORT[g.slug] ?? g.label, main: FINDER_MAIN.includes(g.slug) }));
   const tips = [
     ['Call early.', 'Small plants often book 3 to 6 months out.'],
@@ -89,7 +90,7 @@ export function homePage(ctx) {
     </div>
     <div class="finder-mobile">
       <div class="row row-sep finder-state"><span class="row-main"><span class="row-title">State</span></span><span class="row-val" data-finder-label>${esc(firstState?.name ?? 'Choose')}</span>${chev()}<label class="sr-only" for="pf-state">State</label><select id="pf-state" name="state" data-finder-state>${stateOpts}</select></div>
-      <button class="row row-sep row-btn finder-go" type="submit" data-finder-long>Find beef processors in ${esc(firstState?.name ?? '')}</button>
+      <button class="btn finder-go" type="submit" data-finder-long>Find beef processors in ${esc(firstState?.name ?? '')}</button>
     </div>
   </form>`, 'USDA doesn\'t publish openings or prices. <a href="/help/book-a-usda-processor/">Full booking checklist</a>');
 
@@ -135,7 +136,6 @@ export function homePage(ctx) {
     sizes: SLOT.sizes?.(ctx),
     imports: SLOT.imports?.(ctx),
     thisweek: thisweekSection(ctx),
-    statetable: statetableSection(ctx),
   };
 
   // Design v2 (2026-12-23): hero (painting + overlapping lookup card), "Where's the number?" strip, Start here
