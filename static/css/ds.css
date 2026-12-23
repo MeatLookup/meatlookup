@@ -11,7 +11,7 @@
   --field: #f0f0f3; --field-on: #fff; --ph: #5f5f64;
   --hover: #f6f6f8; --press: #ececf0; --side-hover: #ececf0;
   --on-accent: #fff;
-  --tab-bg: rgba(255,255,255,.96); --tab-fg: #6c6c70; --grain-o: .022;
+  --tab-bg: rgba(255,255,255,.96); --tab-fg: #5e5e63; --grain-o: .022;
   --frame-w: 1244px;          /* content 1180px + 2 x 32px padding; top bar and footer share it */
   --topbar-h: 64px;
   --text: #1c1c1e;
@@ -172,6 +172,12 @@ a.row:active, button.row:active { background: var(--press); }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around; background: var(--tab-bg); border-top: 1px solid var(--sep); padding: 3px 4px calc(3px + env(safe-area-inset-bottom)); }
 .tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 50px; justify-content: center; color: var(--tab-fg); text-decoration: none; font-size: 11px; font-weight: 500; }
 .tabbar a .ico { width: 24px; height: 24px; }
+/* Thank-you watermark (owner 2026-12-23, phones only: the tab bar is hidden from 900px): "Thank you, farmers" in
+   the build watermark's italic Georgia gradient, very faint, behind the tabs (which sit above it at z-index 1).
+   CSS text with empty alt text, so screen readers skip it; never catches taps. See CLAUDE.md "Thank-you watermark". */
+.tabbar::before { content: "Thank you, farmers" / ""; position: absolute; left: 0; right: 0; top: 0; bottom: env(safe-area-inset-bottom); display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; pointer-events: none; z-index: 0; font-family: Georgia, "Times New Roman", "Iowan Old Style", serif; font-style: italic; font-weight: 700; font-size: clamp(28px, 10vw, 46px); letter-spacing: -0.01em; line-height: 1; background: linear-gradient(120deg, #c2573a 0%, #9b4a86 55%, #4a72a8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; opacity: .1; }
+.tabbar > a, .tabbar > button { position: relative; z-index: 1; }
+@media (prefers-color-scheme: dark) { .tabbar::before { background-image: linear-gradient(120deg, #e0876c 0%, #c58ab4 55%, #8fb0dc 100%); opacity: .08; } }
 .tabbar a[aria-current="page"] { color: var(--accent); }
 
 
