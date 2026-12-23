@@ -1,21 +1,2 @@
-<!--{"title":"Methodology and data sources","description":"How MeatLookup builds its pages each week from public USDA FSIS data: sources, update schedule, EST number matching and recall matching.","dataset":true}-->
-<p class="lede">MeatLookup is rebuilt every week from free, public USDA Food Safety and Inspection Service (FSIS) data. There's no database and no manual editing of facility facts.</p>
-<h2>Sources</h2>
-<ul>
-  <li><strong>Meat, Poultry and Egg Product Inspection (MPI) Directory</strong>: one row per active establishment: numbers, company, address, phone, grant date, activities. FSIS updates it weekly.</li>
-  <li><strong>MPI Supplement / Establishment Demographic Data</strong>: species slaughtered and processed in the past 360 days, volume categories (bands 1 to 5), size, exemptions, county and coordinates.</li>
-  <li><strong>FSIS Recall API</strong>: recalls and public health alerts.</li>
-</ul>
-<h2>Matching recalls to facilities</h2>
-<ol>
-  <li>We read the recall notice text for establishment numbers ("EST. 1234", "P-1234") and keep only numbers that exist in the directory. These show as <em>"Recall notice lists this EST number."</em> A recall listing a number doesn't always mean that facility was at fault.</li>
-  <li>If a notice lists no number, we compare the recalling company's name to company and DBA names. These matches show as <em>"Possibly related recall (company name match)"</em> and may be wrong. Names shared by more than three plants aren't matched.</li>
-</ol>
-<h2>Privacy for small farms</h2>
-<p>Very small plants are sometimes on family farms. When an address looks like a home, we show only city and county, and round map coordinates to about 1 km. Owners can ask for changes through the <a href="/about/contact/">contact page</a>.</p>
-<h2>Limits</h2>
-<ul>
-  <li>Volume categories are bands (1 = smallest, 5 = largest), not exact amounts.</li>
-  <li>Religious slaughter fields are <strong>exemptions on file</strong>, not halal or kosher certifications.</li>
-  <li>Data can lag reality: call a plant before you drive there.</li>
-</ul>
+<!--{"title":"Methodology and data sources","description":"How MeatLookup builds its pages from public USDA FSIS data: the three FSIS datasets, how an update works, how recalls are matched to facilities, privacy for small farms, and limits.","dataset":true}-->
+<!-- The page body is drawn by scripts/lib/page-method.mjs (it needs the build's data date and counts). -->

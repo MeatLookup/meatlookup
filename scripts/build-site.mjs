@@ -10,6 +10,7 @@ import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-facility.mjs';
 import { animalListPage, listBlock, tileRow, stHead } from './lib/page-list.mjs';
+import { methodologyBody } from './lib/page-method.mjs';
 import { thumbImg, animalTile, farmBanner, stateArt, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
@@ -614,11 +615,13 @@ page('/help/', {
   crumbs: [{ name: 'Help', url: '/help/' }],
   body: `${sectionHero('help', 'Help')}<ul class="prose">${helpPages.map((h) => `<li><a href="/help/${h.slug}/">${esc(h.title)}</a><br><span class="muted small">${esc(h.description)}</span></li>`).join('')}</ul>`,
 });
+// Methodology body: scripts/lib/page-method.mjs; CSS static/css/lay-method.css (only on that page).
+const METHOD_HEAD = `\n<link rel="stylesheet" href="/css/lay-method.css?v=${sha1(fs.readFileSync(p('static', 'css', 'lay-method.css'), 'utf8')).slice(0, 8)}">`;
 for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''))) {
   const a = fragment('about', slug);
   const jsonld = a.dataset ? [{
     '@context': 'https://schema.org', '@type': 'Dataset', name: 'MeatLookup USDA establishment directory',
-    description: 'Weekly compilation of USDA FSIS establishment directory, establishment demographic data and recall notices.',
+    description: 'Compilation of the USDA FSIS Meat, Poultry and Egg Product Inspection Directory, its Establishment Demographic Data supplement, the inactive establishment list and FSIS recall notices, rebuilt when new FSIS files are downloaded (checked every Tuesday).',
     url: `${SITE}/about/methodology/`, dateModified: meta.dataDate, isAccessibleForFree: true,
     creator: { '@type': 'Organization', name: 'MeatLookup' },
     publisher: { '@type': 'Organization', name: 'Artivico Lab' },
@@ -626,7 +629,8 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
     license: 'https://www.usa.gov/government-works',
     spatialCoverage: 'United States',
   }] : [];
-  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, body: `${slug === 'methodology' ? sectionHero('methodology', esc(a.title)) : `<h1>${esc(a.title)}</h1>`}${a.html}` });
+  if (slug === 'methodology') { page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, head: METHOD_HEAD, bodyClass: 'lay-mt', body: methodologyBody({ meta, cfg }) }); continue; }
+  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, body: `<h1>${esc(a.title)}</h1>${a.html}` });
 }
 
 // ---------- search page ----------
