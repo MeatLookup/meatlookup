@@ -1,0 +1,138 @@
+/* Booking help page (/help/book-a-usda-processor/, design v2 2026-12-23). Body from scripts/lib/page-book.mjs.
+   Prefix bk-. Tokens only (ds.css). Linked only on this page, with home-statepick.css for the state picker. */
+.bk { padding-bottom: 8px; }
+.bk h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+.bk p { margin: 0; }
+.bk .sec-h { margin-left: 4px; margin-right: 4px; }
+
+/* Hero: full-bleed painting, white card overlapping its bottom edge */
+.bk-pic { height: 190px; margin: 0 calc(50% - 50vw); overflow: hidden; background: #c9a98a; }
+.bk-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+.bk-card { position: relative; margin: -44px 0 0; background: var(--card); border-radius: 16px; box-shadow: var(--shadow), 0 10px 30px rgba(20,20,30,.08); padding: 8px 16px 18px; }
+.bk-crumbs { display: block; }
+.bk-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+.bk-crumbs [aria-current] { line-height: 44px; }
+.bk-chip { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; background: var(--chip-slaughter-bg); color: var(--chip-slaughter-fg); }
+.bk-card h1 { margin: 10px 0; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+.bk-lede { font-size: 16px; line-height: 1.5; color: var(--text); }
+
+/* Finder: animal segments, state, Find button */
+.bk-find { margin-top: 16px; display: grid; gap: 10px; }
+.bk-seg > label { font-size: 14px; }
+.bk-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.bk-row select { flex: 1 1 160px; min-width: 0; min-height: 48px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--field); color: var(--text); font: inherit; }
+.bk-find.sp-on .sp-field { display: flex; }
+.bk-go { flex: 1 1 160px; min-height: 48px; gap: 10px; }
+.bk-go::after { content: ""; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.bk-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bk-miss { font-size: 14px; line-height: 1.4; color: var(--text2); min-height: 0; }
+.bk-miss:empty { display: none; }
+.bk-note { margin-top: 14px !important; font-size: 13px; line-height: 1.5; color: var(--text2); }
+.bk-note strong { color: var(--text); }
+
+/* Sections */
+.bk-sec { margin-top: 28px; }
+.bk-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.bk-count { font-size: 13px; color: var(--text2); margin: 0 4px 7px !important; font-variant-numeric: tabular-nums; }
+html:not(.bk-on) .bk-js { visibility: hidden; }
+.bk-foot { margin: 7px 4px 0 !important; font-size: 13px; line-height: 1.4; color: var(--text2); }
+
+/* Checklist: real checkboxes; the whole label is the tap target */
+.bk-list { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); }
+.bk-list li { position: relative; padding: 14px 16px 14px 56px; }
+.bk-list li + li { border-top: 1px solid var(--sep); }
+.bk-cb { position: absolute; left: 16px; top: 14px; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.bk-list label { display: block; min-height: 24px; font-size: 17px; font-weight: 600; line-height: 24px; cursor: pointer; }
+.bk-list label::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 52px; }
+.bk-list li p { margin-top: 3px; font-size: 14px; line-height: 1.5; color: var(--text2); }
+.bk-list li p a, .bk-foot a { position: relative; color: var(--accent); }
+.bk-cb:checked + label { text-decoration: line-through; text-decoration-color: var(--text3); }
+.bk-cb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Call sheet */
+.bk-sheet { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+.bk-sheet-lead { padding: 14px 16px 12px; font-size: 14px; line-height: 1.5; color: var(--text2); }
+.bk-qs { list-style: none; margin: 0; padding: 0; }
+.bk-qs li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-top: 1px solid var(--sep); font-size: 15px; line-height: 1.45; }
+.bk-n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-top: 0; border-radius: 50%; background: var(--accent-soft); color: var(--chip-slaughter-fg); font-size: 12px; font-weight: 700; }
+.bk-print-p { padding: 12px 16px 16px; border-top: 1px solid var(--sep); }
+.bk-print { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--sep); border-radius: 10px; background: var(--card); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.bk-print[hidden] { display: none; }
+.bk-print:hover { background: var(--hover); }
+.bk-print:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bk-print .ico { width: 18px; height: 18px; }
+.bk-print-p:has(.bk-print[hidden]) { display: none; }
+
+/* Own freezer card (yellow notice colours) */
+.bk-freezer { margin-top: 16px; padding: 16px; border-radius: 14px; background: var(--notice-bg); color: var(--notice-fg); }
+.bk-freezer h2 { margin: 0 0 6px; font-size: 17px; line-height: 1.3; }
+.bk-freezer p { font-size: 15px; line-height: 1.5; }
+.bk-freezer a { color: #93361f; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+.bk-freezer-sm { margin-top: 2px !important; font-size: 13px !important; }
+
+/* Slaughter vs processing */
+.bk-kinds, .bk-extra { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bk-kind, .bk-tile { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 16px; }
+.bk-kind h3 { margin-top: 10px; }
+.bk-kind > p:last-child { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--text2); }
+
+/* Labels and transport tiles. The EST chip is a plain box, not the USDA mark of inspection. */
+.bk-extra { margin-top: 16px; }
+.bk-tile { display: flex; gap: 14px; align-items: flex-start; }
+.bk-tile p { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--text2); }
+.bk-tile strong { color: var(--text); }
+.bk-est { flex: none; display: inline-flex; align-items: center; padding: 8px 10px; border: 1.5px dashed var(--text3); border-radius: 6px; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.bk-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--accent-soft); color: var(--chip-slaughter-fg); }
+.bk-ico .ico { width: 26px; height: 26px; }
+.bk-src { margin: 12px 4px 0 !important; font-size: 13px; line-height: 1.6; color: var(--text2); }
+.bk-src a { color: var(--accent); display: inline-block; padding: 12px 0; margin: -12px 0; }
+
+@media (prefers-color-scheme: dark) {
+  .bk-card { box-shadow: var(--shadow); }
+  .bk-n, .bk-ico { color: var(--accent); }
+}
+
+@media (max-width: 359px) {
+  .bk-seg > label { font-size: 13px; padding: 0 1px; }
+  .bk-card h1 { font-size: 27px; }
+}
+
+@media (min-width: 640px) {
+  .bk-kinds { grid-template-columns: repeat(3, 1fr); }
+  .bk-extra { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 900px) {
+  .bk-hero { margin-top: -24px; }
+  .bk-pic { height: 320px; }
+  .bk-card { margin: -170px 0 0; max-width: 760px; padding: 14px 28px 22px; }
+  .bk-chip { position: absolute; top: 22px; right: 24px; }
+  .bk-card h1 { font-size: 42px; margin-top: 6px; }
+  .bk-crumbs a { min-height: 32px; }
+  .bk-crumbs [aria-current] { line-height: 32px; }
+  .bk-find { grid-template-columns: auto 1fr; align-items: center; }
+  .bk-seg > label { padding: 0 12px; }
+  .bk-miss { grid-column: 1 / -1; }
+  .bk-row { flex-wrap: nowrap; }
+  .bk-row select, .bk-find .sp-field { flex: 1 1 150px; }
+  .bk-go { flex: none; }
+  .bk-sec { margin-top: 36px; }
+  .bk-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 0 24px; align-items: start; }
+  .bk-freezer a { min-height: 0; }
+  .bk-src a { padding: 0; margin: 0; }
+}
+
+/* Print: the whole page prints plainly; "Print the call sheet" (.bk-print on body) prints only the copied sheet. */
+@media print {
+  .bk-pic, .bk-find, .bk-print-p { display: none !important; }
+  .bk-card { margin: 0; box-shadow: none; }
+  .bk-chip { position: static; }
+  .bk-printout { display: none; }
+  body.bk-print > *:not(.bk-printout) { display: none !important; }
+  body.bk-print .bk-printout { display: block; color: #000; font-size: 13pt; }
+  .bk-printout-h { font-size: 10pt; margin: 0 0 8pt; }
+  .bk-printout h2 { font-size: 16pt; text-transform: none; letter-spacing: 0; color: #000; margin: 0 0 6pt; }
+  .bk-printout .bk-sheet { box-shadow: none; border: 1px solid #999; }
+  .bk-printout .bk-qs li { padding-bottom: 36pt; border-top: 1px solid #999; }
+  .bk-printout .bk-n { background: none; border: 1px solid #000; color: #000; }
+}
+@media screen { .bk-printout { display: none; } }

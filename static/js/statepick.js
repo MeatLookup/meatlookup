@@ -2,7 +2,7 @@
    Phones: a bottom sheet; from 900px: a popover under the field. The native selects stay in the page (hidden) and
    stay the source of truth: a pick sets them and fires "change", so search-main.js updates the Find buttons. */
 (function () {
-  var form = document.getElementById('processor-finder');
+  var form = document.getElementById('processor-finder') || document.querySelector('form[data-statepick]'); // home finder, or the booking help page
   if (!form || !window.HTMLDialogElement) return;
   var sels = form.querySelectorAll('[data-finder-state]'), src = sels[0];
   if (!src) return;
