@@ -245,18 +245,24 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
   only after "Use my location" and a location; the location never leaves the device. Desktop sidebar: "<State> · by
   animal" (counts, current one `.on`) and "Special cases". The four number cards are this animal's numbers, not the state's.
   The notice keeps the hard-rule sentence "Call to check availability and prices". No Map button: the site has no map.
-- **Facility page** (`/est/<primary>/`, layout 2026-12-23, owner mockups "Facility · wide" and "Facility · Barry's
-  Barbeque"): header picture is the owner's painting of the plant's main animal (`mainGroup` in `build-site.mjs`:
-  first slaughtered group, else first processed), else a plain rounded-square tile with "EST." and the number. **Never
-  draw a round seal, "U.S. INSPECTED", "USDA" or any department wording there**: that imitates the USDA mark of
-  inspection (hard rule); the owner's mockup showed one and it was left out on purpose. Then the name (h1), "City,
+- **Facility page** (`/est/<primary>/`, v2 look 2026-12-23, owner mockups "Facility · wide-2" and "Facility · Barry's
+  Barbeque-2"): the header badge is always a plain rounded-square tile with "EST." and the primary number (dark
+  outline, no painting: the painting has its own card). **Never draw a round seal, "U.S. INSPECTED", "USDA" or any
+  department wording there**: that imitates the USDA mark of inspection (hard rule); the owner's mockup showed one and
+  it was left out on purpose. Painting card (`picCard`, `.fx-pic`, first image: eager, `fetchpriority="high"`, 480/960/
+  1344 srcset, 2:1 on phones, 3:2 on desktop, `object-fit: cover`): the owner's painting of the plant's main animal
+  (`mainGroup` in `build-site.mjs`: first slaughtered group, else first processed); no animal: the `port` scene for an
+  import (I) primary, else `processing` (inactive pages too). It sits at the top of the left desktop column and right
+  under the header on phones (`order`). Cards in `.fx` get a hairline `--sep` border and a light shadow (v2). Animal
+  rows use a coloured dot per animal (`DOT` in `page-facility.mjs`, decorative) instead of painting thumbnails, as in
+  the v2 mockup; "Slaughter · Processing" stays on one line. Nearby cards are 4 across from 900px. Then the name (h1), "City,
   State · County County" (desktop adds "Meat <mono>M1234</mono> · Poultry ..."), chips (size, Active, New, and on
   desktop the recall status and Custom-exempt). Desktop buttons: Call (accent filled, the phone number), Directions
   (Google Maps search of company + street, or company + city when the street is hidden), Save (labelled), Share.
   Phones: back link (crumb parent), share and save icons, number cards, tiles Call / Directions / Recalls / Report.
   Body: three column wrappers (`.fx-col`: Contact + Approved activities | Inspection details + Recalls | Animals +
-  Help us keep it right) laid out as a 3-column grid when the page is 840px or wider (container query on `.fx`); below
-  that the wrappers are `display: contents` and the sections follow the phone mockup order with `order`. Then
+  Help us keep it right) laid out as a 3-column grid from 900px (designed for the full-width top-nav layout up to
+  about 1180px; buttons move to the right of the title when `.fx` is 1000px or wider); below that the wrappers are `display: contents` and the sections follow the phone mockup order with `order`. Then
   "Other <animal> plants near <city>" cards (`nearbyByGroup`, real straight-line miles, size, primary EST) and the
   "More <State> processors" links. Trail: States > State > <Animal> > company (animal step only with a main group;
   the BreadcrumbList follows). "FSIS district" and "FSIS circuit" show the directory's codes (`district`, `circuit`
@@ -269,55 +275,66 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
   page (left for the frame/list helpers' merge; delete them afterwards). Measured 2026-12-23 on the real pixels (text
   transparent, 10th percentile under each text box, fixed bars hidden) on M669, M20434, M2793, M952, M45860 at 320,
   390, 1440: light 4.86 or better (the shared `.pg-back`), dark 5.90 or better; CLS 0; no overflow; phone targets 44px.
+  v2 remeasured the same way (M2793, M669, M20434, inactive M48298 at 320, 390, 1440): light 4.89 or better, dark 6.14
+  or better, CLS 0, no overflow.
 - Header chips: "Recall notice lists this number" (number match), "Possibly related recall" (name match only), or
   "No recalls matched". Never a stronger word.
 
 ---
 
-## State and list page layout (2026-12-23, branch lay-state)
+## State and list page layout (v2 2026-12-23, branch v2-state)
 
-Owner mockups "State + beef list · wide" (desktop), "State · Alabama" and "Beef processors · Alabama" (phones).
+Owner mockups "State + beef list · wide" (desktop), "State · Alabama" and "Beef processors · Alabama-2" (phones).
 Applies to the state page (`/state/<slug>/`), every state + animal list and the special lists (custom,
 religious-exemption, halal-exemption, kosher-exemption, largest). Code: the state loop in `scripts/build-site.mjs`,
-`scripts/lib/page-list.mjs` (`animalHero`, `heroCards`, `tileRow`, `listBlock`, `animalListPage`),
-`static/js/list.js`, and `static/css/lay-state.css`, linked only on these pages (`page({ head: LAY_HEAD })`, its own
-`?v=` hash; `body.lay-st`). Shared ds.css, site.css and pages.css were not edited; lay-state.css overrides a few
-pages.css `table.plist` rules (column widths, the hidden phone count line) under `.lay-st`.
+`scripts/lib/page-list.mjs` (`stHead`, `tileRow`, `listBlock`, `animalListPage`), `stateArt` / `animalArt` in
+`scripts/lib/art.mjs`, `static/js/list.js`, and `static/css/lay-state.css`, linked only on these pages
+(`page({ head: LAY_HEAD })`, its own `?v=` hash; `body.lay-st`). Designed for full width up to 1180px with no
+sidebar: these pages pass no `side` (the tile row and the phone rows replace the old sidebar sections).
 
-- **Hero (paintings kept):** state page and special lists use `stateHero` (state painting, title on it); animal lists
-  use `animalHero` (the animal painting in the same `.ph.ph-state` box, H1 "Beef" big plus "processors in Alabama"
-  smaller, so the H1 still says the whole thing). Four number cards (`.ph-tiles`): overlap the hero bottom on phones
-  and up to 1199px; from 1200px they sit on the painting's lower right and the hero text keeps clear of them
-  (`padding-right`). State page cards are the state's; list cards are that list's own (very small, slaughter, process
-  only, custom-exempt). The animal page textures (`body.tex-<slug>`) stay.
-- **Tile row** (`nav.st-tiles`, desktop only): each animal (count, label, the 26px painting thumbnail), then
-  Custom-exempt, Religious exempt., Largest by volume (count = plants on that list, up to 100). The current list is
-  filled with `--accent` / `--on-accent`. Phones keep the state page rows with 48px painting thumbnails, special cases
-  and recent changes (`.state-grid.mob-only`).
-- **List block** (`listBlock`): heading "Beef · 28 plants" (visually hidden on phones for lists whose hero already says
-  it), segmented All / Slaughter / Processing only (only when both kinds exist), pills "Use my location" (becomes
-  "Nearest first" after the browser gives a position; only when some row has coordinates), "Very small only",
-  "Custom-exempt", "Halal / kosher exemption" (rows whose religious exemption is halal or kosher; each pill only
-  when it changes the list). Table columns: Facility + EST (mono), City · County (plus the animals on lists that are
-  not one animal's), Size chip, Work chips (Slaughter, Processing, Custom-exempt, plus "<Halal|Kosher|Religious>
-  exemption" on religious lists and "Slaughter band n of 5" on largest), Phone (`tel:`), and a Distance cell that
-  list.js adds only after a location. Phones: cards (name, EST right, City · County County, chips, CSS chevron; the
-  name link covers the card). Rows carry only `data-i`, `data-size` (v|o), `data-work` (s, p), `data-custom`,
-  `data-rel`, `data-lat/lon`; the CSV is read from the cells.
-- **Aside** (right column from 1200px; on phones the notice sits above the list and the rest after it): the yellow
-  notice ("USDA lists who is inspected, not who has openings or what they charge. Call to check availability
-  and prices; many small plants book months out." + Booking checklist link; the hard-rule sentence wins over the
-  mockup's "Call ahead"), "Export this list as CSV" (rows shown,
-  made on the device) and "Print-friendly list" (`window.print()`; print CSS prints only the rows shown, no tools,
-  tiles or aside), recent changes (state page, desktop), "Nearby states": the 4 states (within 600 mi) whose plants'
-  average coordinates are closest, with their real plant counts.
-- **Left out:** the map (the repo has no map component with plant coordinates; `usmap.mjs` is a state tile map), the
-  mockup's example rows, phone numbers, "Distance from Fort Payne" and "Twin Oaks" changes (placeholders).
-- **Measured 2026-12-23** (headless Chrome, text made transparent, 5th percentile of the pixels under each text box):
-  light 4.71 or better (phone back link on the beef texture), dark 4.93 or better; hero text 5.80 or better. CLS 0
-  (Texas 1440: 0.002), no horizontal overflow at 320, 390, 1440. Sizes raw / gzip, before -> after: Alabama beef
-  44,800 / 7,265 -> 37,796 / 6,981; Alabama 72,854 / 12,674 -> 97,214 / 14,136; Texas 247,871 / 36,994 -> 327,343 /
-  39,956; California (largest) 338,092 / 48,167 -> 441,539 / 51,747 (state pages now carry the card list markup).
+- **Structure:** `.pp-list` children are `.st-head`, `figure.st-art`, `nav.st-tiles`, `.state-grid.mob-only` (state
+  page), `section.lst` and `.lst-aside` (`listBlock` returns the section and the aside as siblings). Below 1100px
+  `.pp-list` is a flex column and `.lst`, `.lst-main`, `.lst-aside` are `display: contents`, so every piece is placed
+  with `order`. From 1100px it is a grid: head and tiles across, the list left, the painting card (row 3) and the
+  aside (row 4) in a 280px right column.
+- **Title block** (`stHead`): no full-bleed hero any more. h1 and the summary left ("100 USDA-inspected meat and
+  poultry facilities", plus ". Pick an animal, then call the plant." from 900px), four number cards right (from
+  1100px; under the title below that). State page cards are the state's; list cards are that list's own (very small,
+  slaughter, process only, custom-exempt) and are hidden on phones (`phoneCards: false`, the phone mockup shows the
+  summary line only). Animal lists: h1 "Beef<span class=h1-tail> processors in Alabama</span>", the tail visually
+  hidden on phones (the h1 still says the whole thing).
+- **Painting card** (`.st-art`, rounded 14px, eager, high priority, width/height + `aspect-ratio`): the state
+  painting on the state page and special lists (field painting where the state has none), the animal painting on
+  animal lists (none for rabbit). Phones 16:9 (state page: after the cards; lists: after the notice), 900 to 1099px a
+  4:1 strip, 1100px+ 4:3 at the top of the right column. No "Open full map" link: the site has no map.
+- **Tile row** (`nav.st-tiles`, 900px+): count and label per animal, then Custom-exempt, Religious exempt., Largest
+  by volume; `auto-fit` so the row fills the width; the current list filled `--accent` / `--on-accent`. The 26px
+  painting thumbnails were dropped from the tiles (the mockup's tiles are text only and they looked busy).
+- **Phone state page rows** (`.state-grid`): animal rows keep the 48px painting thumbnails (12px radius), counts
+  note, Special cases, "Recent changes in <State>" only when the state has real changes in the past 90 days (the
+  whole section, desktop aside included, is left out otherwise), "All new & closed" inside it.
+- **List block** (`listBlock`): optional `intro` (special lists), then heading "Beef · 28 plants" (hidden on phones
+  for lists), segmented All / Slaughter / Processing only (only when both kinds exist), pills "Use my location"
+  (becomes "Nearest first"), "Very small only", "Custom-exempt", "Halal / kosher exemption" (each only when it
+  changes the list; 38px on desktop, 44px on phones). Table columns: Facility + EST (mono), City · County (plus the
+  animals on lists that are not one animal's), Size chip, Work chips, Phone (`tel:`), and a Distance cell list.js
+  adds only after a location. Phones: cards (name, EST right, City · County County, chips, distance under the EST
+  after a location, CSS chevron). Rows carry `data-i`, `data-size`, `data-work`, `data-custom`, `data-rel`,
+  `data-lat/lon`; the CSV is read from the cells.
+- **Aside:** the yellow notice (keeps "Call to check availability and prices"; phones: above the list), "Export this
+  list as CSV", "Print-friendly list" (print CSS prints only the rows shown, no tools, tiles, painting or aside),
+  recent changes (state page, desktop, only real rows), "Nearby states" (4 closest within 600 mi, real counts).
+- **Textures dropped:** the per-animal page textures (`body.tex-<slug>`) are no longer put on these pages: on the
+  clean v2 background they read as noise behind the table. The `body.tex*` rules in pages.css and `ANIMAL_TEX` in
+  art.mjs are now unused (left for the owner of those files to delete).
+- **Left out:** the map, the mockup's example rows, phone numbers, "Distance from Fort Payne", "Twin Oaks" /
+  "Piedmont" changes and its notes (placeholders).
+- **Measured 2026-12-23** (headless Chrome, text made transparent, 10th percentile of the pixels under each text
+  box, Alabama and Alabama beef, 390 and 1440, light and dark): light 4.86 or better (the shared back link), dark
+  4.93 or better (the notice link on its fixed yellow). CLS 0 at 320, 390, 1000, 1440 (Alabama, Alabama beef, Texas,
+  North Dakota custom); no horizontal overflow. Sizes raw / gzip: Alabama beef 37,796 / 6,981 -> 35,898 / 6,701;
+  Alabama 97,214 / 14,136 -> 95,344 / 14,023; Texas 327,343 / 39,956 -> 324,852 / 38,526; lay-state.css 6,292 ->
+  8,407 bytes (2,478 gzip).
 
 ## New plants, recall links, ZIP fix (2026-12-23, branch home-fixes)
 
@@ -467,7 +484,7 @@ Run all of these on a real build (not fixtures) and read the output:
 
 iOS Settings look: light grey page, white rounded grouped lists with hairline separators and chevrons, small
 uppercase grey section headers, big bold page titles, a rust accent. Phones get a bottom tab bar; desktop (900px
-and wider) gets a fixed left sidebar instead. Plain HTML first: every list is links in the page, JS only adds search,
+and wider) gets a sticky top bar instead (v2 frame, see "Site frame v2" below; the left sidebar is gone). Plain HTML first: every list is links in the page, JS only adds search,
 filters, near-me, the finder labels and the Saved list.
 
 **Files.** `static/css/ds.css` = tokens and shared components (the contract; never page rules). `static/css/site.css`
@@ -529,36 +546,10 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
 - `.btn` (accent), `.btn.secondary`, `.btn.soft`; `.sfield` search field.
 - `.tabbar` (phones, `navHtml()` in `build-site.mjs`): Look up `/`, Processors `/state/` (also facility, changes and
   cell-cultured pages), Recalls `/recalls/`, Saved `/saved/`, then the theme song's Song tab (a button, see Theme song).
-- `.side` (desktop sidebar, `layout.html`): `.side-brand`, `.side-nav` (Look up a number, Processors by state,
-  Recalls, New & closed, Cell-cultured, Saved; `.on` = current), then the page's own sections from the
-  `{{{side}}}` slot: `page({ side })`, built with `sideSec(title, [{ name, url, n, on }])` (`.side-sec`,
-  `.side-h`, `.side-row`, `.side-n`, `.side-row.on`). Each state page passes `stateSide(cur)` (by animal, special
-  cases).
+- `.topbar` (desktop, `navHtml()` / `layout.html`): see "Site frame v2". `page({ side })` and `sideSec()` still exist
+  (callers pass them) but `layout.html` no longer draws them.
 - `.mob-only` / `.desk-only` (site.css) show a block only under / from 900px.
-- Footer (`.site-footer`, right after `</main>` so it spans the whole content column, right of the sidebar from
-  900px): the owner's sunset as a full-bleed background (lazy `<img class="footer-art">`, absolutely positioned,
-  `object-fit: cover`, `object-position: center bottom`, srcset 800/1600, `alt=""`) under a `rgba(0,0,0,.55)`
-  overlay (`.45` measured 3.36:1 under the links, so it was raised), and on it, in `.footer-in`: the
-  `<!--stamp-->` "USDA data updated" line, links (2 columns under 600px; Contact goes to
-  `/about/contact/`, labeled "Contact us"), the independence fine print and the analytics note, all white, links
-  underlined. Contrast on the real pixels (text made transparent, lightest pixel under each text box) 4.74:1 or
-  better at 390, 768 and 1440 (2026-12-23); re-measure after changing the image or the overlay.
-- Theme song (owner 2026-12-23: "add our theme song to the sticky footer"): the owner's "The Farmer's Call"
-  (whistle version, `static/audio/the-farmers-call.mp3`, 57 s, 1.1 MB), always in view: phones get a fifth "Song" tab
-  in `.tabbar` (`.tab-song`, a `<button>` styled like the tab links: `--tab-fg` idle, `--accent` while playing, a
-  28px progress line at its top edge), desktop gets a `.side-song` row (44px round `--accent` button with
-  `--on-accent` icon, title, "Our theme song", 130px progress line) at the top of the sticky `.side-ver` sidebar foot,
-  above the version number (outside its `<!--stamp-->`). The page-bottom footer button was dropped (redundant once
-  the sticky one exists). `build-site.mjs` draws both buttons, one `<audio class="song-audio" preload="none">` and
-  `static/js/song.js` (deferred, about 1,000 bytes unminified) only when the mp3 exists. song.js: every `.song-btn`
-  toggles the one audio; `aria-pressed` and `aria-label` ("Play The Farmer's Call, the MeatLookup theme song" /
-  "Pause The Farmer's Call") on all of them follow its play/pause events, every `.song-bar span` follows
-  timeupdate (no transition with reduced motion); never autoplays; pauses on `pagehide` and when the tab is hidden.
-  Hidden in print. Tabs stay 62px wide at 320 (76px at 390), 50px tall. Measured 2026-12-23 on the real pixels
-  (control hidden, worst pixel under it), light / dark: tab icon and label idle 4.82 / 6.87:1, playing 5.58 /
-  7.28:1; sidebar title 12.9 / 10.7:1, subtitle (`--text2` mixed 25% toward `--text`, plain `--text2` was 4.41:1 on
-  the watermark halo) 5.91 / 6.13:1, button icon 7.53 / 9.42:1. CLS 0 and no overflow at 320, 390, 1440 on /,
-  /state/, /recalls/.
+- Footer and theme song: see "Site frame v2".
 - The top line of every page is `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
 
 **Pages drawn by this system.** Home (`/`): body, sidebar and JSON-LD in `scripts/lib/page-home.mjs` (one call
@@ -585,11 +576,53 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
 
 ---
 
+### Site frame v2 (2026-12-23, owner mockups "Home · wide", "Facility · wide", "State + beef list · wide"; branch v2-frame)
+- **No sidebar.** Desktop (900px and up) has a sticky top bar (`.topbar`, drawn by `navHtml()` in `build-site.mjs`,
+  placed by `{{{topbar}}}` in `templates/layout.html`): logo "MeatLookup" (`.tb-brand`, `.side-logo` square), section
+  links `TOP_NAV` (Look up `/`, Processors by state `/state/` (also `/est/`), Recalls, New & closed, Cell-cultured,
+  Methodology `/about/methodology/`; `sectionOf()` marks the current one `aria-current`, a grey `--field` pill), and on
+  the right: `.tb-find`, a "Look up another number" field (same `/search/` GET form with `data-est-search` as the home
+  lookup, results in the `#tb-results` dropdown, shown only while the field has focus or the pointer; not drawn on `/`
+  and `/search/`, which open with their own big search box), the song button `.tb-song` and the build watermark
+  `.tb-ver`. One row from 1260px (content 1180px; the row fills it with 0px to spare in Chrome on macOS, so `.tb-nav`
+  scrolls sideways rather than clip if a wider system font overfills it); from 900 to 1259 the links take a second
+  row under the logo (bar 105px). `html { scroll-padding-top }` keeps anchors clear of it. `--side-w` is now 0 from
+  900px (page CSS still uses it in full-bleed `calc()`s); `--frame-w` 1244px (1180 content + 2 x 32 padding) is the
+  `.wrap`, top bar and footer width. Saved has no top bar link: it is in the footer on desktop and a tab on phones.
+- **What the old sidebar held** (checked in the built pages, all still reachable): home "On this page" anchors (the
+  sections themselves), "Top states" (in the home state list), About links (footer); state "by animal" and "Special
+  cases" (custom-exempt, religious exemptions, largest) are in every state and list page body; facility "Search
+  again" is the top bar field. Nothing was lost. `pages.css` still has the dead `.side-search`/`.side-results`
+  rules and `art.mjs`/`page-list.mjs` still say `sizes="(min-width: 900px) calc(100vw - 248px)"` (slightly small
+  now, harmless; the page owners can drop the 248px).
+- **Phones** keep the bottom tab bar (Look up, Processors, Recalls, Saved, Song), now on white, and the small
+  version mark at the top centre.
+- **Page background**: very light grey `--bg` #f7f7f5, white `--card`, `--sep` #e5e5ea, a 1px `--line` ring as the
+  card edge (`--shadow` has only a faint drop), `--label` #66666b, `--field` #f0f0f3. The paper washes and grain
+  stay but faint (washes .035/.04, `--grain-o` .022). Dark mode tokens unchanged (plus `--top-bg`).
+- **Footer** (`.site-footer`): the owner's sunset stays as a light decorative band (`.footer-band`, 96px phones,
+  150px desktop, fixed height, lazy, `alt=""`, fades up into `--bg`, no text on it), then one plain white strip: the
+  `<!--stamp-->` "USDA data updated <date> · Source: USDA FSIS public data · Call a facility to check availability
+  and prices. · Independent site, not affiliated with USDA or FSIS." on the left, links on the right (Saved (desktop
+  only), Help, Methodology, Disclaimer, Privacy, Contact us; phones add New & closed and Cell-cultured, which are not
+  in the tab bar; separators are absolute `::before` dots on desktop only), then the analytics fine print. On phones
+  the white runs under the tab bar (its bottom padding, not `body`'s). Hidden band in print.
+- **Theme song**: phones keep the Song tab; desktop gets `.tb-song`, a 44px round accent button inside a 3px progress
+  ring (`conic-gradient` on `--p`, which `song.js` sets on every `.song-btn` on timeupdate), name in `aria-label` and
+  `title` (no room for a visible label). Same one `<audio>`, no autoplay, pause on pagehide/hidden.
+- **Painted banners** (`.ph`, pages.css): `site.css` lines their title up with the 1180 column and drops the grey
+  strip above a banner that opens the page.
+- **Measured** (real pixels, text transparent vs shown, worst box; 1440, 1024, 390; light / dark): nav links 14.6 /
+  11.6, search placeholder 5.02 / 5.55, crumbs 4.66 (beef texture) / 6.58, footer text 5.81 / 7.32, footer links
+  5.89 / 6.98, tab bar idle 5.23 / 6.94. CLS under 0.01 and no overflow at 320, 390, 1024, 1440 on /, /state/alabama/,
+  /state/alabama/beef/, /est/m20434/, /recalls/, /changes/, /help/, /saved/, /search/, /imports/.
+
 ### Build watermark (owner request 2026-12-23: "see at a glance which build is live")
-- `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` returns `sideVer` and `phoneVer`, placed by `templates/layout.html` (bottom of `.side`, and just before `<main>`).
-- Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark's content is wrapped in `<!--stamp-->` (inside its div; the sidebar song row sits before it) so it never changes a page's sitemap `lastmod` hash.
-- Look (`ds.css`, before `.side-brand`): Georgia italic bold with a terracotta, plum, slate gradient text fill (stops mixed 28% toward `--text`, so they stay readable if the tokens change) and a faint watercolour halo. Desktop: 64px, sticky at the bottom of the sidebar (`.side` is a flex column; the mark fades the list behind it). Phones: 14px, top centre of the page (absolute, never pushes content, clear of the back link, `.pg-act` and facility buttons); on the home page 22px in the slim top bar, left of the info button.
+- `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` draws `.tb-ver` inside the desktop top bar and returns `phoneVer` (placed just before `<main>`).
+- Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark's content is wrapped in `<!--stamp-->` (inside its div) so it never changes a page's sitemap `lastmod` hash.
+- Look (`ds.css`, "Build watermark" block): Georgia italic bold with a terracotta, plum, slate gradient text fill (stops mixed 28% toward `--text`; dark mode uses lighter stops mixed 55% and a 30% halo) and a faint watercolour halo. Desktop: 40px number over an 11px "Built <date>" line at the right end of the top bar (v2 frame). Phones: 14px, top centre of the page (absolute, never pushes content, clear of the back link, `.pg-act` and facility buttons); on the home page 22px in the slim top bar, left of the info button.
 - Measured 2026-12-23 on the real pixels (text hidden vs shown, 75th percentile of text pixels, worst third of the gradient): big number 5.56:1 desktop, 6.57:1 phones; date line 4.71:1. CLS 0, no overflow and no text under the phone mark at 320, 390 and 1440 on /, /recalls/, /state/alabama/, /est/g1016/, /changes/, /saved/, /search/, /cell-cultured/, /help/, /about/methodology/. The site has no dark theme yet, so dark-scheme results equal light; recheck if one is added.
+- v2 frame (2026-12-23), same method: top bar number 6.52:1 light / 8.66:1 dark (was 3.27 dark before the lighter dark stops), date line 8.04 / 8.41; phone mark 6.64 / 8.61.
 
 ## Companies leaderboard, /company/ pages and Small vs big (2026-12-23, plan parts 6 and 6c)
 
@@ -681,46 +714,68 @@ From README and the blueprint's section 14. Details and status in `TODO.md`.
 
 ---
 
-## Home page layout (Homepage Upgrade v3, 2026-12-23)
+## Home page layout (design v2, 2026-12-23; below the top part still Homepage Upgrade v3)
 
-Owner plan "MeatLookup Homepage Upgrade v3", section 3, then the owner's layout mockups "Home · wide", "Home ·
-wide-2" (desktop) and "Home" (phone), 2026-12-23, for the top of the page. This supersedes the home sections listed
-under "Design system" above. `scripts/lib/page-home.mjs` draws, top to bottom: the hero row (`#lookup`, see "Home
-hero" below), the three columns (`section.hc3`: finder `#finder`, recent recalls `#recent-recalls`, this week in the
-directory `#directory`; plus the phone Browse rows `#browse`), Browse by state (`#states`, desktop), the farm painting
-as a divider (`.hs-art`, `sceneBanner('farm')`), then `numbers`, `animals`, `meatmap`, `label`, `leaderboard`,
-`labgrown`, `sizes`, `imports`, `thisweek` (heading now "Recalls and plant changes", the detailed lists),
-`statetable`, and the FAQ (same text as the FAQPage JSON-LD). Desktop sidebar: "On this page" jump links (only
-sections present, the three new ones first), Top states, About.
+Owner's design v2 mockups "Home · wide" (desktop, 2 pages) and "Home" (phone), 2026-12-23, for the top of the page;
+the plan "MeatLookup Homepage Upgrade v3", section 3, for the sections under it. `scripts/lib/page-home.mjs` draws, top
+to bottom: the hero (`#lookup`), the "Where's the number?" strip (`.hw`), Start here (`#start`), the three column cards
+(`section.hc3`: finder `#finder`, recent recalls `#recent-recalls`, this week in the directory `#directory`), Browse by
+state (`#states`, with the phone Browse rows `#browse` inside it), then `numbers`, `animals`, `meatmap`, `label`,
+`leaderboard`, `labgrown`, `sizes`, `imports`, `thisweek` (heading "Recalls and plant changes", the detailed lists),
+`statetable`, and the FAQ (same text as the FAQPage JSON-LD). Hero, strip, Start here and the arch helper are
+`scripts/lib/home/top.mjs`; the state map is `scripts/lib/home/statemap.mjs`. CSS: `home-hero.css` (hero, strip, Start
+here, animal cards), `home-top.css` (columns, map; also `body.home .wrap { max-width: 1260px }` from 900px, so the
+home content runs to 1180px). Designed for the top nav with no sidebar: the hero band uses `var(--side-w, 0px)`, so it
+is full bleed whether or not a sidebar exists.
 
-- **Top part (mockups, `home-top.css` + `home-hero.css`).** Every row and count is computed in `page-home.mjs` from
-  data/out, never the mockups' example rows. Finder: `.seg` Beef, Pork, Lamb, Goat, Chicken (the mockup's "Poultry"
-  is labelled Chicken because the route is `/state/<slug>/chicken/`, which does not include turkey or duck; the other
-  groups stay hidden radios for `/?animal=<slug>#finder`), state select starting on the first state (Alabama, as
-  drawn), accent "Find beef" (desktop) / "Find beef processors in Alabama" row (phones), three booking tips (desktop),
-  foot "USDA doesn't publish openings or prices. Full booking checklist" (`/help/book-a-usda-processor/`); the
-  markup keeps `#processor-finder`, `data-finder-*`, so `search-main.js` is unchanged. Recent recalls: the 3 newest,
-  dot by class (I red, II orange, alerts grey), title clamped to 2 lines with "FSIS Issues Public Health Alert for"
-  dropped (the class line says it), sub = class · reason · first EST in the notice · date. This week in the
-  directory (desktop only): new grants and no longer listed in the 90 days before the data date (same as
-  `/changes/`), top 3 states of the new grants (states with 2 or more), active cell-cultured grants ("None with an
-  active grant in this data" when 0, as on 2026-12-23), "New & closed, all states". Browse by state: every state
-  and territory with its active plant count, 6 across from 1100px, 4 from 900px. The three columns are 3 across
-  from 1200px; 900 to 1199px the finder spans the row and recalls/directory sit side by side. Phones: one column,
-  directory and state grid hidden; the Browse rows (owner's 48px thumbnails, "New & no longer listed" = grants +
-  inactive in 90 days) follow the recalls.
-- **Removed as straight duplicates (2026-12-23):** the old bottom `finder` block (smaller finder + "Where's the
-  number?" card with "Where's the EST number?" and "What the letters mean" rows; that help page stays linked from
-  the FAQ) and the old Browse rows at the bottom (moved up). The farm painting that headed the old finder is kept as
-  the divider.
-- **Left out of the mockups:** "Scan a label" and "Or use your location" (no such feature on the home page), the
-  round mark next to "EST. 1234" in the label drawing (the label section is the only place a legend-like circle may
-  appear), the phone mockup's top search bar and microphone (the hero carries the one search).
-- Measured 2026-12-23 (text made transparent, text line boxes from Range rects, worst pixel / 10th percentile):
-  every text in the hero, the three columns and the state grid 4.86:1 or better (light, 390/1024/1440; lowest the
-  `--label` section headers and `--text2` foot lines on the grain), dark 5.36:1 or better; CLS 0 at 320, 390, 768,
-  1440; no horizontal overflow at 320, 390, 1024, 1440; hero image eager, the rest lazy. Home page 117,782 bytes
-  (21,101 gzipped) before, 126,633 (22,719) after; home CSS 15,443 to about 19,100 bytes.
+- **Hero** (`heroTop()`): the field painting (`hero-field-800/1200/1600`, eager, `fetchpriority="high"`, `sizes="100vw"`)
+  in a full-bleed band (270px phones, 440px from 900px), and a card (`.hv-card`, `--card`, 18px radius) pulled up over
+  its bottom (-96px / -220px, max 620px wide): kicker "Establishment lookup", H1, intro, the one EST search `#home-q`
+  (grey field + separate Look up button; `data-est-search`, `search-main.js` unchanged), "Works with EST. 1234 ·
+  P-1234 · 01632 G · m17798 · 1234A" and "Independent site, not affiliated with USDA or FSIS." (the layout's top
+  `.disclaimer` is hidden on home). Phones: the slim bar (`.home-bar`: logo pill, info icon) lies over the painting.
+  The card follows dark mode (no `.hero` light-token class any more). **No round stamp** on the card (the mockup's
+  "U.S. INSPECTED / EST. / USDA" seal imitates the mark of inspection).
+- **"Where's the number?" strip** (`whereStrip()`): our package-corner drawing in CSS (three grey lines and a yellow
+  "EST. 1234" tag, no round mark), the text, and "What the letters mean" to `/help/est-prefixes/`: a pill on desktop,
+  a row with the letter icon on phones. No "Scan a label" (the site has no scanner).
+- **Start here** (`startHere()`): four tilted polaroids with a red tag (`--accent` / `--on-accent`): Shoppers "Read the
+  label" `/help/find-est-number/` (butcher painting), Farmers "Book a processor" `/help/book-a-usda-processor/` (farm),
+  Safety "Recalls, explained" `/recalls/` (kitchen), Weekly "New & closed plants" `/changes/` (ribbon). The Safety
+  line says "The latest FSIS recalls and how we match them to plants" (not the mockup's "Class I to III": `/recalls/`
+  does not explain the classes). Phones: a sideways scroller of 214px cards; 4 across from 900px; they straighten on
+  hover only with `prefers-reduced-motion: no-preference`.
+- **Column cards** (`card()` in page-home): each `.group.hx` has a tall arched painting (`archImg()`, decorative,
+  lazy: finder = processing room, recalls = kitchen, directory = ribbon), the H2 and lead beside it, then the rows.
+  Phones: the arch (84x134) sits beside the heading only and the rows run full width. Desktop: arch 120x270 at the
+  left, body beside it; three across from 1200px, 900 to 1199px the finder spans the row. Finder, recalls and
+  directory rows are as before (real data: 3 newest recalls, new grants and no longer listed in the 90 days before
+  the data date, active cell-cultured grants). The directory card is desktop only.
+- **Browse by state** (`stateMapSection()`): the shared `TILE_MAP` from `usmap.mjs` drawn as an HTML grid of links (12 x
+  9, Puerto Rico and the Virgin Islands moved to the bottom row with Guam, the N. Mariana Islands and American Samoa),
+  each tile shaded by active plant count: under 60 / 60 to 150 / 150 to 300 / over 300 (`hm-1` to `hm-4`; light
+  #f8ebe5, #efc9bb, #dc967e with dark text, #a63d26 with white; dark mode #3a2d25, #5c3a2d, #8c4632 with light text,
+  #f0977b with dark text), a text legend, and aria-labels "California, 743 facilities". Counts show inside the tiles
+  once the map box is 520px wide (container query); phones show the codes only (tiles about 28px at 390, 21px at 320:
+  smaller than 44px, the Browse rows under the map are the full-size way in). From 1100px the 10 states with the most
+  plants and "All N states & territories, A to Z" sit beside the map, with the territories note. Phones: the map,
+  then Browse rows (Processors by state N, New & no-longer-listed N, Cell-cultured facilities, Methodology & data
+  sources, with the owner's 48px thumbnails).
+- **Pictures:** `static/img/home/card-<label|book|recalls|weekly>-320/480.webp` (4:3) and
+  `arch-<finder|recalls|dir>-200/300.webp` (5:8), made by `python3 -I scripts/home-images.py ~/Pictures/MeatLookup/scenes`
+  from the butcher, farm and processing PNGs and the repo's kitchen and ribbon section heroes (crops in the script, q76,
+  10 to 40 KB each). All lazy with width/height.
+- **Removed as straight duplicates (v2):** the old hero `.ht-card` (replaced by the strip), the 6-across state name grid
+  (`.hb-grid`, replaced by the tile map and top 10), the farm painting divider (`.hs-art`; the farm painting is now the
+  "Book a processor" polaroid), and the phone Browse rows "Recalls and alerts" and "Help" (the tab bar has Recalls, the
+  footer has Help; the mockup's four rows stay). Earlier (v3): the old bottom finder block and the old bottom Browse rows.
+- **Left out of the mockups:** the round seal on the hero card and in the label drawing, "Scan a label", "Or use your
+  location", the mockup's example rows and counts and its note lines ("Example rows...", "Counts for 15 states...").
+- Measured 2026-12-23 (text made transparent, every pixel under each text line box, 10th percentile; hero card, strip,
+  Start here, columns, map; 390 and 1440, light and dark): light 4.88:1 or better (the accent "What the letters mean" on
+  the pill; the `--label` "Start here" 5.05), dark 5.52:1 or better; white on the darkest tiles 5.3 or better. CLS 0 at
+  320, 390, 1024, 1440; no horizontal overflow at 320, 390, 1440. Home page 127,134 bytes (22,869 gzipped) before,
+  137,704 (24,221) after (the 56 tile links and the top 10 list); home CSS about 19,500 to 26,300 bytes.
 
 - **Sections are modules** in `scripts/lib/home/<name>.mjs`, each `export function <name>Section(d)` returning one
   `<section class="hs hs-<name>" id="<name>">`; `d` is the ctx `build-site.mjs` passes to `homePage` (facilities,
@@ -731,18 +786,6 @@ sections present, the three new ones first), Top states, About.
   content stamp), through `page({ head })` and `{{{head}}}` in `layout.html` (on the pages.css line, so other pages'
   bytes and sitemap lastmod do not change). The layout's own rules are `home-layout.css`. Old home rules in
   `site.css` (`.home-tiles`, `.state-grid-all`, `.label-row`, `.home-stack`, ...) are unused now.
-- **Home hero** (`home-hero.css`): phones get a slim top bar (`.home-bar`: small logo, info icon to
-  `/about/methodology/`); desktop has no bar (the sidebar carries the logo). `section.hero#lookup` is full bleed
-  (phones `margin-inline: calc(50% - 50vw)`; from 900px `width: calc(100vw - var(--side-w))` with a matching negative
-  left margin; `body.home { overflow-x: clip }`), background `heroImg()` (the owner's field watercolour, eager,
-  `fetchpriority="high"`, `object-fit: cover`, `object-position` 22% 0 phones / 50% 0 desktop). Inside `.ht-row`:
-  `.hero-in` (H1 "Who made my meat?", the intro line, the one EST search `#home-q` with Look up inside, and
-  `.ht-meta`, a near-opaque paper pill with "Works with any format: EST. 1234 · P-1234 · 01632 G · m17798 · 1234A"
-  and "Independent site. Not affiliated with USDA or FSIS."; the layout's top `.disclaimer` is hidden on home) and
-  `.ht-card` "Where's the number?" (the `.mini-label` package drawing with an "EST. 1234" tag, no round mark; text
-  and a "What the letters mean" link to `/help/est-prefixes/`). Desktop: text left, card right (grid 1.35fr / 1fr,
-  label hidden 900 to 1199px), 120px of field below; phones: the card under the search. A white radial glow sits
-  behind the text (no dark overlay); the hero keeps light tokens in dark mode (ds.css).
 - **Animal cards** (`animals.mjs`, `.ha-*`): beef, pork, chicken, turkey, eggs, lamb, goat, duck & goose, bison,
   catfish; each the 320x240 `<file>-card.webp` (lazy, width/height set), name and plant count. Groups count like the
   meatmap rows (slaughter or process the group: 3,073 / 3,050 / 2,109 / 518 / 1,172 / 703 / 99 / 123 on 2026-12-23)
@@ -803,7 +846,7 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and of every state page without its own painting (`farmBanner()`, eager, high priority) |
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
 | `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Full-bleed background of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, absolutely positioned behind the footer text under a 55% black overlay, `object-position: center bottom`, so nothing shifts when it loads; hidden in print |
-| `../hero-field-800/1200/1600.webp` (in `static/img/`) | the whole field watercolour (source `field.png`, 1680x720) at 800/1200/1600 wide, q76, 58 / 114 / 169 KB (every image stays under 200 KB) | Home hero (`heroImg()`) and the hero of state pages without a painting (`stateHero`) |
+| `../hero-field-800/1200/1600.webp` (in `static/img/`) | the whole field watercolour (source `field.png`, 1680x720) at 800/1200/1600 wide, q76, 58 / 114 / 169 KB (every image stays under 200 KB) | Home hero (`heroArt()` in `scripts/lib/home/top.mjs`; `heroImg()` in art.mjs is no longer used) and the hero of state pages without a painting (`stateHero`) |
 
 - **Scene paintings** (owner, 2026-12-23): `static/img/scenes/<farm|processing|butcher|family|port>-480/960/1344.webp`,
   5:2 strips (47 to 123 KB at 1344), made by `python3 -I scripts/scene-images.py <src-dir> static/img/scenes` from the

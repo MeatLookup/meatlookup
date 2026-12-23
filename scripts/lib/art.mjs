@@ -71,19 +71,28 @@ const STATE_POS = {
 const HERO_SIZES = '(min-width: 900px) calc(100vw - 248px), 100vw';
 const hasStateArt = (slug) => [800, 1280].every((w) => fs.existsSync(new URL(`${slug}-${w}.webp`, STATE_DIR)));
 const heroBox = (cls, img, text) => `<div class="ph ${cls}">${img}<div class="ph-text">${text}</div></div>`;
-// State page hero. No painting (North Dakota, territories): the home field painting, with its own neutral alt
-// (it is not a picture of that place).
-export function stateHero(slug, name, subHtml) {
-  const text = `<h1>${esc(name)}</h1><p class="ph-sub">${subHtml}</p>`;
-  if (!hasStateArt(slug)) return heroBox('ph-state ph-fallback', fieldImg(), text);
+// State and list pages (v2, page-list.mjs): the painting as a rounded image card (.st-art, CSS in lay-state.css):
+// 16:9 on phones, 4:3 in the desktop right column, cropped with object-fit cover. It is the page's first image:
+// eager, high priority, width/height set. No state painting (North Dakota, territories): the home field painting,
+// with its own neutral alt (it is not a picture of that place).
+const ART_SIZES = '(min-width: 1100px) 640px, 100vw';
+const artFig = (img) => `<figure class="st-art">${img}</figure>`;
+export function stateArt(slug, name) {
+  if (!hasStateArt(slug)) return artFig(fieldImg('', ART_SIZES));
   const src = (w) => `/img/states/${slug}-${w}.webp`;
   const pos = STATE_POS[slug] ? ` style="object-position:${STATE_POS[slug]}"` : '';
-  const img = `<img src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="${HERO_SIZES}" width="1280" height="426" alt="${esc(`Watercolor painting of farmland in ${name}`)}"${pos} fetchpriority="high" decoding="async">`;
-  return heroBox('ph-state', img, text);
+  return artFig(`<img src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="${ART_SIZES}" width="1280" height="426" alt="${esc(`Watercolor painting of farmland in ${name}`)}"${pos} fetchpriority="high" decoding="async">`);
 }
-const fieldImg = (cls = '') => {
+// Same card from an animal painting (state + animal lists). null when the animal has none (rabbit).
+export function animalArt(slug) {
+  const a = ANIMAL_ART[slug];
+  if (!a) return '';
+  const src = (w) => `${DIR}/${a.file}-${w}.webp`;
+  return artFig(`<img src="${src(960)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="${ART_SIZES}" width="1344" height="538" alt="${esc(a.alt)}" style="object-position:${a.pos}" fetchpriority="high" decoding="async">`);
+}
+const fieldImg = (cls = '', sizes = HERO_SIZES) => {
   const src = (w) => `/img/hero-field-${w}.webp`;
-  return `<img${cls ? ` class="${cls}"` : ''} src="${src(1200)}" srcset="${src(800)} 800w, ${src(1200)} 1200w, ${src(1600)} 1600w" sizes="${HERO_SIZES}" width="1600" height="686" alt="Watercolor painting of a red barn and green fields with grazing cows" fetchpriority="high" decoding="async">`;
+  return `<img${cls ? ` class="${cls}"` : ''} src="${src(1200)}" srcset="${src(800)} 800w, ${src(1200)} 1200w, ${src(1600)} 1600w" sizes="${sizes}" width="1600" height="686" alt="Watercolor painting of a red barn and green fields with grazing cows" fetchpriority="high" decoding="async">`;
 };
 
 // Section paintings (static/img/sections/<name>-800/-1344/-thumb.webp, made by scripts/section-images.py from the

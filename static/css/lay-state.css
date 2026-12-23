@@ -1,42 +1,66 @@
 /* State pages, state + animal lists and special lists (body.lay-st; scripts/lib/page-list.mjs). Loaded only on
-   these pages, after ds.css, site.css and pages.css. Tokens only (paper light and the dark scheme come from ds.css).
-   Owner mockups 2026-12-23: "State + beef list · wide", "State · Alabama", "Beef processors · Alabama". */
+   these pages, after ds.css, site.css and pages.css. Tokens only (light and the dark scheme come from ds.css).
+   Layout v2 2026-12-23 (owner mockups "State + beef list · wide", "State · Alabama", "Beef processors · Alabama-2").
+   .pp-list children: .st-head, .st-art, .st-tiles, .state-grid (state page, phones), section.lst, .lst-aside.
+   Phones and up to 1099px: one flex column, the list's own pieces joined in with display: contents and `order`.
+   From 1100px: grid, head and tiles across, list left, painting card and aside right. */
 
-/* Hero: the state or animal painting with the title on it (pages.css .ph). Animal pages: "Beef" big, the rest small. */
-.lay-st .ph h1 .h1-tail { display: block; font-size: 20px; font-weight: 600; letter-spacing: 0; margin-top: 2px; }
-.lay-st .ph-sub .dt-in { display: none; }
-.lay-st .ph-plain { background: var(--side-bg); }
-.lay-st .ph-tiles { margin-bottom: 4px; }
-.lay-st .lst-intro { font-size: 15px; color: var(--text2); margin: 14px 4px 0; }
-.lay-st .callout { margin-top: 14px; }
+.lay-st .pp-list { display: flex; flex-direction: column; }
+.lay-st .lst, .lay-st .lst-main, .lay-st .lst-aside { display: contents; }
+.st-head { order: 1; }
+.st-art { order: 2; }
+.st-tiles { order: 3; }
+.lay-st .state-grid { order: 3; }
+.lst-intro, .lay-st .lst .callout { order: 4; }
+.lst-tools { order: 5; }
+.lst-notice { order: 6; }
+.pp-sub .st-art { order: 7; } /* lists: the painting under the notice (phone mockup) */
+.lst-main > .count-line { order: 8; }
+#nearme-status { order: 9; }
+.lst-main > .list-wrap { order: 10; }
+.lst-foot { order: 11; }
+.lst-more { order: 12; }
+
+/* Title block */
+.st-head { margin: 2px 0 0; }
+.st-head h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+.st-sub { margin: 4px 0 0; font-size: 15px; line-height: 1.35; color: var(--text2); }
+.st-sub .dt-in { display: none; }
+.pp-sub .h1-tail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.st-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.st-cards-dt { display: none; }
+.st-card { display: flex; flex-direction: column; min-width: 0; padding: 9px 9px 8px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); line-height: 1.2; }
+.st-card b { font-size: 22px; line-height: 1.1; font-weight: 700; }
+.st-card span { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+/* Painting card */
+.st-art { margin: 14px 0 0; border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--sep); box-shadow: var(--shadow); }
+.st-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+.pp-sub .st-art { margin-top: 4px; }
 
 /* Desktop tile row: each animal, then the special lists. The current one is filled with the accent. */
 .st-tiles { display: none; }
-.st-tile { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 72px; padding: 10px 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--text); text-decoration: none; line-height: 1.2; }
-.st-tile b { font-size: 22px; line-height: 1.1; font-weight: 700; }
-.st-tile span { font-size: 14px; margin-top: 2px; }
-.st-tile b { padding-right: 28px; }
-.st-tile .st-th { position: absolute; top: 9px; right: 9px; width: 26px; height: 26px; border-radius: 8px; object-fit: cover; }
+.st-tile { display: flex; flex-direction: column; justify-content: center; min-height: 72px; padding: 10px 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--text); text-decoration: none; line-height: 1.2; }
+.st-tile b { font-size: 20px; line-height: 1.1; font-weight: 700; }
+.st-tile span { font-size: 14px; margin-top: 3px; }
 .st-tile:hover { background: var(--hover); }
-.st-tile.on, .st-tile.on:hover { background: var(--accent); color: var(--on-accent); }
+.st-tile.on, .st-tile.on:hover { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .st-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* List block. Phones: tools, notice, count, list, notes, then export/print and nearby states. */
-.lst { margin-top: 8px; }
-.lst-main { display: flex; flex-direction: column; }
-.lst-tools { order: 1; }
-.lst-aside { display: contents; }
-.lst-notice { order: 2; }
-.lst-main > .count-line { order: 3; }
-#nearme-status { order: 4; }
-.lst-main > .list-wrap { order: 5; }
-.lst-foot { order: 6; }
-.lst-more { order: 7; }
-.lst-h { font-size: 22px; font-weight: 700; margin: 22px 4px 10px; letter-spacing: -0.01em; }
+/* State page rows (phones): painting thumbnails 12px round */
+.lay-st .state-grid .ath { border-radius: 12px; }
+.lay-st .state-grid .sec-h:first-child { margin-top: 22px; }
+
+/* List block */
+.lst-intro { font-size: 15px; color: var(--text2); margin: 14px 4px 0; }
+.lay-st .lst .callout { margin-top: 14px; }
+.lst-h { font-size: 22px; font-weight: 700; margin: 22px 4px 4px; letter-spacing: -0.01em; }
 .lst-h-dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 .lst-tools .seg { margin-top: 12px; }
 .lst-tools .pills { margin: 10px -16px 0; padding-inline: 16px; }
-.lay-st .pp-list .sec-h.count-line { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 18px 16px 7px; }
+.pp-sub .lst-tools .seg { margin-top: 14px; }
+.lay-st .lst-notice { margin: 14px 0 0; }
+.lay-st .pp-list .sec-h.count-line { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 20px 16px 7px; }
 .lst-acts { margin-top: 18px; }
 .lst-acts .row { width: 100%; border: 0; background: none; font: inherit; text-align: left; color: var(--accent); cursor: pointer; }
 .lst-acts .row .ico { width: 20px; height: 20px; flex: none; color: var(--accent); }
@@ -46,50 +70,67 @@ table.plist .c-an { display: block; font-size: 14px; color: var(--text2); margin
 table.plist td.c-work .chip-small, table.plist td.c-work .chip-large { white-space: nowrap; }
 
 @media (max-width: 899.98px) {
-  /* card rows: name, City · County (animals), chips; EST number mono on the right of the name, chevron */
-  table.plist .c-an { font-size: 14px; }
+  /* card rows: name, EST number mono on the right; City · County County; chips; distance under the EST; chevron */
   table.plist .co::after { content: " County"; }
   table.plist tr::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border: solid var(--text3); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 }
+@media (max-width: 359.98px) {
+  .st-cards { gap: 4px; }
+  .st-card { padding: 8px 6px; }
+  .st-card b { font-size: 19px; }
+}
 
 @media (min-width: 900px) {
-  body.lay-st .wrap { max-width: 1180px; }
-  .lay-st .ph-text { padding-inline: max(40px, calc((100% - 1100px) / 2)); }
-  .lay-st .ph h1 .h1-tail { font-size: 24px; }
-  .lay-st .ph-sub .dt-in { display: inline; }
-  .st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin: 18px 0 6px; }
+  body.lay-st .wrap { max-width: 1180px; padding-inline: 24px; }
+  .st-head h1 { font-size: 40px; }
+  .pp-sub .h1-tail { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+  .st-sub { font-size: 17px; }
+  .st-sub .dt-in { display: inline; }
+  .st-cards, .st-cards-dt { display: grid; }
+  .st-card { padding: 14px 16px 12px; }
+  .st-card b { font-size: 28px; }
+  .st-card span { font-size: 13px; }
+  .st-art { aspect-ratio: 4 / 1; }
+  .pp-sub .st-art { margin-top: 14px; }
+  .st-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin: 22px 0 4px; }
+  .lay-st .state-grid { display: none; }
   .lst-h-dt { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
-  .lst-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .lst-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
   .lst-h { margin: 0 8px 0 0; }
-  .lst-tools .seg { margin: 0; flex: none; }
+  .lst-tools .seg, .pp-sub .lst-tools .seg { margin: 0; flex: none; }
   .lst-tools .seg > button { padding: 0 14px; white-space: nowrap; flex: 0 0 auto; }
-  .lst-tools .pills { margin: 0; padding: 0; overflow: visible; flex-wrap: wrap; }
+  .lst-tools .pills { margin: 0; padding: 0; overflow: visible; flex-wrap: wrap; gap: 8px; }
+  .lst-tools .pill { min-height: 38px; padding: 0 14px; font-size: 14px; box-shadow: var(--shadow); }
+  .lst-tools .seg > button { min-height: 34px; font-size: 14px; }
+  .pp-sub .st-head h1 { font-size: 34px; }
   .lay-st .pp-list .sec-h.count-line { margin: 10px 4px 8px; text-align: right; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text2); }
-  .lay-st .pp-list .notice { margin: 0 0 14px; }
   .lst-acts { margin-top: 0; }
   .lst-more .sec-h { margin-top: 22px; }
-  .lay-st table.plist th:nth-child(1) { width: auto; } .lay-st table.plist th:nth-child(2) { width: 20%; } .lay-st table.plist th:nth-child(3) { width: 96px; }
+  .lay-st table.plist th:nth-child(1) { width: auto; } .lay-st table.plist th:nth-child(2) { width: 20%; } .lay-st table.plist th:nth-child(3) { width: 104px; }
   .lay-st table.plist th:nth-child(4) { width: 27%; } .lay-st table.plist th:nth-child(5) { width: 140px; }
   .lay-st table.plist td.c-phone { white-space: nowrap; }
 }
 
-/* Two columns from 1200px: list left, aside right. The aside spans every row; the empty last row takes its slack. */
-@media (min-width: 1200px) {
-  .lay-st .ph-text { padding-right: calc((100% - min(1100px, 100% - 80px)) / 2 + 544px); }
-  .lay-st .ph-state .ph-text { padding-bottom: 28px; }
-  .lay-st .ph-state + .ph-tiles { width: 520px; margin: -124px 0 40px auto; position: relative; z-index: 1; }
-  .lay-st .ph-state + .ph-tiles .tile { min-height: 84px; }
-  .lst-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto auto auto auto auto 1fr; column-gap: 24px; align-items: start; }
-  .lst-main > * { grid-column: 1; }
-  .lst-aside { display: block; grid-column: 2; grid-row: 1 / 7; }
-  .lst-tools { grid-row: 1; } .lst-main > .count-line { grid-row: 2; } #nearme-status { grid-row: 3; } .lst-main > .list-wrap { grid-row: 4; } .lst-foot { grid-row: 5; }
+/* Title left with the cards right; list left, painting card and aside right. */
+@media (min-width: 1100px) {
+  .st-head { display: flex; align-items: center; gap: 32px; margin-top: 6px; }
+  .st-title { flex: 1 1 auto; min-width: 0; max-width: 470px; }
+  .st-cards, .st-cards-dt { flex: 1 1 0; max-width: 640px; margin: 0 0 0 auto; gap: 10px; }
+  .st-card { min-height: 70px; }
+  .lay-st .pp-list { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto auto auto auto 1fr; column-gap: 24px; align-items: start; }
+  .st-head, .st-tiles { grid-column: 1 / -1; }
+  .st-head { grid-row: 1; } .st-tiles { grid-row: 2; }
+  .lay-st .lst { display: block; grid-column: 1; grid-row: 3 / 6; }
+  .lay-st .lst-main { display: flex; flex-direction: column; }
+  .st-art, .pp-sub .st-art { grid-column: 2; grid-row: 3; aspect-ratio: 4 / 3; margin: 22px 0 14px; }
+  .lay-st .lst-aside { display: block; grid-column: 2; grid-row: 4; }
+  .lay-st .lst-notice { margin: 0 0 14px; }
 }
 
 @media print {
-  .st-tiles, .lst-more, .lst-notice, .lst-tools .seg, .lst-tools .pills { display: none !important; }
+  .st-tiles, .st-art, .lst-more, .lst-notice, .lst-tools .seg, .lst-tools .pills { display: none !important; }
   .lay-st table.plist tr[hidden] { display: none !important; }
-  .lst-main { display: block; }
-  .lay-st .ph-state + .ph-tiles { width: auto; margin: 8px 0 0; }
-  .lay-st .ph-text { padding: 0; }
+  .lay-st .pp-list, .lay-st .lst-main { display: block; }
+  .lay-st .lst { display: block; }
   table.plist .c-chev { display: none !important; }
 }

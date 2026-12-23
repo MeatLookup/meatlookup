@@ -8,8 +8,8 @@ import { p, readJSON, writeJSON, writeFile, loadConfig, esc, sha1, fmtDate, fmtP
 import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-facility.mjs';
-import { animalListPage, listBlock, tileRow, heroCards } from './lib/page-list.mjs';
-import { thumbImg, animalTile, farmBanner, stateHero, sectionHero, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
+import { animalListPage, listBlock, tileRow, stHead } from './lib/page-list.mjs';
+import { thumbImg, animalTile, farmBanner, stateArt, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { companyPages } from './lib/page-company.mjs';
@@ -57,13 +57,14 @@ const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'u
 const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
 // Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
-// phone tab bar and a row in the sticky sidebar foot (desktop). One <audio> (songScript) for both; song.js syncs them.
+// phone tab bar and a round play button with a progress ring in the desktop top bar. One <audio> (songScript) for
+// both; song.js syncs them (aria-pressed, the tab's progress line and the ring's --p).
 const SONG = "The Farmer's Call";
 const songOn = fs.existsSync(p('static', 'audio', 'the-farmers-call.mp3'));
 const songIcons = '<svg class="song-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="song-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" fill="currentColor"/></svg>';
-const songBtn = (cls, inner) => `<button type="button" class="song-btn ${cls}" aria-pressed="false" aria-label="Play ${SONG}, the MeatLookup theme song">${inner}</button>`;
+const songBtn = (cls, inner, attrs = '') => `<button type="button" class="song-btn ${cls}"${attrs} aria-pressed="false" aria-label="Play ${SONG}, the MeatLookup theme song">${inner}</button>`;
 const songBar = '<span class="song-bar" aria-hidden="true"><span></span></span>';
-const songSide = songOn ? `<div class="song side-song">${songBtn('', songIcons)}<span class="song-txt"><span class="song-t">${SONG}</span><span class="song-s">Our theme song</span>${songBar}</span></div>` : '';
+const songTop = songOn ? songBtn('tb-song', `<span class="song-ring" aria-hidden="true"></span>${songIcons}`, ` title="${SONG}, our theme song"`) : '';
 const songTab = songOn ? songBtn('tab-song', `${songBar}${songIcons}<span>Song</span>`) : '';
 
 // ---------- template ----------
@@ -90,20 +91,20 @@ let pageCount = 0;
 
 function ld(obj) { return `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`; }
 
-// Site navigation: phone tab bar and desktop sidebar (design system, see CLAUDE.md).
+// Site navigation: phone tab bar and desktop top bar (design system, see CLAUDE.md "Site frame v2").
 const TABS = [
   { key: 'lookup', name: 'Look up', url: '/', icon: 'search' },
   { key: 'state', name: 'Processors', url: '/state/', icon: 'map' },
   { key: 'recalls', name: 'Recalls', url: '/recalls/', icon: 'alert' },
   { key: 'saved', name: 'Saved', url: '/saved/', icon: 'bookmark' },
 ];
-const SIDE_NAV = [
-  { key: 'lookup', name: 'Look up a number', url: '/', icon: 'search' },
-  { key: 'state', name: 'Processors by state', url: '/state/', icon: 'map' },
-  { key: 'recalls', name: 'Recalls', url: '/recalls/', icon: 'alert' },
-  { key: 'changes', name: 'New & closed', url: '/changes/', icon: 'plus' },
-  { key: 'cell', name: 'Cell-cultured', url: '/cell-cultured/', icon: 'flask' },
-  { key: 'saved', name: 'Saved', url: '/saved/', icon: 'bookmark' },
+const TOP_NAV = [
+  { key: 'lookup', name: 'Look up', url: '/' },
+  { key: 'state', name: 'Processors by state', url: '/state/' },
+  { key: 'recalls', name: 'Recalls', url: '/recalls/' },
+  { key: 'changes', name: 'New & closed', url: '/changes/' },
+  { key: 'cell', name: 'Cell-cultured', url: '/cell-cultured/' },
+  { key: 'about', name: 'Methodology', url: '/about/methodology/' },
 ];
 function sectionOf(url) {
   if (url.startsWith('/state/') || url.startsWith('/est/')) return 'state';
@@ -112,6 +113,7 @@ function sectionOf(url) {
   if (url.startsWith('/cell-cultured/')) return 'cell';
   if (url.startsWith('/saved/')) return 'saved';
   if (url === '/' || url.startsWith('/search/')) return 'lookup';
+  if (url.startsWith('/about/methodology/')) return 'about';
   return '';
 }
 // Build version for the nav watermark: commit count (rises with every commit; CI checks out full history),
@@ -131,11 +133,19 @@ function navHtml(url) {
   const cur = sectionOf(url);
   const tabCur = cur === 'changes' || cur === 'cell' ? 'state' : cur;
   const tabbar = `<nav class="tabbar" aria-label="Main">${TABS.map((t) => `<a href="${t.url}"${t.key === tabCur ? ' aria-current="page"' : ''}>${icon(t.icon)}<span>${t.name}</span></a>`).join('')}${songTab}</nav>`;
-  const sideNav = `<a class="side-brand" href="/"><span class="side-logo">${icon('search')}</span>MeatLookup</a>
-<nav class="side-nav" aria-label="Sections">${SIDE_NAV.map((t) => `<a href="${t.url}"${t.key === cur ? ' class="on" aria-current="page"' : ''}>${icon(t.icon)}<span>${esc(t.name)}</span></a>`).join('')}</nav>`;
-  return { tabbar, sideNav, sideVer: verMark('side-ver', songSide), phoneVer: verMark('ph-ver') };
+  // Desktop top bar (900px and up): logo, section links (current one in a grey pill), then on the right the
+  // "Look up another number" field (same /search/ form and data-est-search as the home lookup), the song and
+  // the build watermark. Not drawn on / and /search/, whose pages open with their own big search box (as in the mockups).
+  const find = url === '/' || url === '/search/' ? '' : `<div class="tb-find"><form class="tb-search" action="/search/" method="get" role="search" data-est-search data-results="tb-results">${icon('search')}<label class="sr-only" for="tb-q">Look up another number</label><input id="tb-q" name="q" type="search" autocomplete="off" placeholder="Look up another number"></form><div id="tb-results" class="results tb-results" aria-live="polite"></div></div>`;
+  const topbar = `<header class="topbar"><div class="tb-in">
+<a class="tb-brand" href="/"><span class="side-logo">${icon('search')}</span>MeatLookup</a>
+<nav class="tb-nav" aria-label="Sections">${TOP_NAV.map((t) => `<a href="${t.url}"${t.key === cur ? ' aria-current="page"' : ''}>${esc(t.name)}</a>`).join('')}</nav>
+<div class="tb-right">${find}${songTop}${verMark('tb-ver')}</div>
+</div></header>`;
+  return { tabbar, topbar, phoneVer: verMark('ph-ver') };
 }
-// Sidebar section for page bodies (desktop only): rows = [{ name, url, n?, on? }]. Pass the result as page({ side }).
+// Old sidebar section: rows = [{ name, url, n?, on? }]. Since the v2 frame (top bar, no sidebar) layout.html no longer
+// draws page({ side }); callers may still pass it (ignored). Every link it held is also in the page bodies.
 function sideSec(title, rows) {
   if (!rows.length) return '';
   return `<section class="side-sec"><h2 class="side-h">${esc(title)}</h2>${rows.map((r) => `<a class="side-row${r.on ? ' on' : ''}" href="${r.url}"${r.on ? ' aria-current="page"' : ''}><span>${esc(r.name)}</span>${r.n != null ? `<span class="side-n">${Number(r.n).toLocaleString('en-US')}</span>` : ''}</a>`).join('')}</section>`;
@@ -157,7 +167,7 @@ function crumbTrail(trail) {
 
 function page(url, { title, description, body, crumbs = [], jsonld = [], scripts = [], noindex = false, canonical, bodyClass = '', inSitemap = true, side = '', action = null, head = '' }) {
   const fullTitle = /\| MeatLookup$/.test(title) ? title : `${title} | MeatLookup`;
-  // Crumb trail starts at the section (no "Home": the sidebar logo and Look up are home). Shown, and sent as
+  // Crumb trail starts at the section (no "Home": the top bar logo and Look up are home). Shown, and sent as
   // BreadcrumbList JSON-LD, only when it has two or more steps; phones get a back link to the parent instead.
   const trail = crumbs;
   const showTrail = trail.length >= 2;
@@ -384,37 +394,30 @@ for (const st of statesWithFacilities) {
   // Number cards for a sub-list: very small, slaughter, process only, custom-exempt (that list's own numbers).
   const subCards = (rows) => {
     const s = rows.filter((f) => f.animals.slaughter.length).length;
-    return heroCards([[rows.filter((f) => f.sizeRank === 0).length, 'very small plants'], [s, 'slaughter'], [rows.length - s, 'process only'], [rows.filter((f) => f.exemptions.custom).length, 'custom-exempt']]);
+    return [[rows.filter((f) => f.sizeRank === 0).length, 'very small plants'], [s, 'slaughter'], [rows.length - s, 'process only'], [rows.filter((f) => f.exemptions.custom).length, 'custom-exempt']];
   };
-
-  // Desktop sidebar sections shared by every page of this state: pass `cur` = the sub-page slug to mark it.
-  const stateSide = (cur = '') => sideSec(`${name} · by animal`, animalPages.map((x) => ({ name: x.g.label, url: `${base}${x.g.slug}/`, n: x.list.length, on: cur === x.g.slug })))
-    + sideSec('Special cases', [
-      custom.length && { name: 'Custom-exempt', url: `${base}custom/`, n: custom.length, on: cur === 'custom' },
-      religious.length && { name: 'Religious exemptions', url: `${base}religious-exemption/`, n: religious.length, on: cur === 'religious-exemption' },
-      largest.length && { name: 'Largest by volume', url: `${base}largest/`, on: cur === 'largest' },
-    ].filter(Boolean));
+  // No sidebar sections on these pages (v2 has a top nav): the tile row (desktop) and the phone rows cover them.
   const recentHere = [
     ...list.filter((f) => f.grantDate && f.grantDate >= RECENT_SINCE).map((f) => ({ f, date: f.grantDate, kind: 'new' })),
     ...inactive.filter((f) => f.state === st && f.inactiveDate && f.inactiveDate >= RECENT_SINCE).map((f) => ({ f, date: f.inactiveDate, kind: 'gone' })),
   ].sort((a, b) => b.date.localeCompare(a.date));
-  const recentHtml = `<h2 class="sec-h">Recent changes in ${esc(name)}</h2>
+  // Recent changes: real rows only; no section at all when this state had none in the past 90 days.
+  const recentHtml = recentHere.length ? `<h2 class="sec-h">Recent changes in ${esc(name)}</h2>
 <div class="group">${recentHere.slice(0, 5).map((x) => rowHtml({
   url: x.f.url, title: x.f.company, dot: x.kind === 'new' ? 'green' : 'grey',
   sub: `${x.kind === 'new' ? 'New grant of inspection' : 'No longer active'} · ${x.f.city ?? ''} · ${fmtShort(x.date)}`,
 })).join('')}${rowHtml({ url: '/changes/', title: 'All new & closed' })}</div>
-<p class="group-foot">${recentHere.length ? `${plural(recentHere.length, 'change')} in the past 90 days, from FSIS grant dates and FSIS's inactive establishment list.` : 'No new grants or closures here in the past 90 days, by FSIS grant dates and FSIS\'s inactive establishment list.'}</p>`;
+<p class="group-foot">${plural(recentHere.length, 'change')} in the past 90 days, from FSIS grant dates and FSIS's inactive establishment list.</p>` : '';
   const subPage = (url, { title, description, crumbName, cur, heroTitle, heroSub, list: rows, intro = '', heading, caption, extra, order, noCustomPill, noRelPill }) => page(url, {
     title, description,
     crumbs: [...crumbsBase, { name: crumbName, url }],
     jsonld: [itemList(caption, rows)],
-    scripts: ['list.js'], side: stateSide(cur), head: LAY_HEAD, bodyClass: 'lay-st',
-    body: `<div class="pp pp-list" data-animal="${esc(cur)}" data-state="${esc(name)}">
-${stateHero(slug, heroTitle, heroSub)}
-${subCards(rows)}
+    scripts: ['list.js'], head: LAY_HEAD, bodyClass: 'lay-st',
+    body: `<div class="pp pp-list pp-sub" data-animal="${esc(cur)}" data-state="${esc(name)}">
+${stHead({ titleHtml: esc(heroTitle), subHtml: heroSub, cards: subCards(rows), phoneCards: false })}
+${stateArt(slug, name)}
 ${tiles(cur)}
-${intro}
-${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby, order, noCustomPill, noRelPill, hideHeadOnPhones: true })}
+${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby, order, intro, noCustomPill, noRelPill, hideHeadOnPhones: true })}
 </div>`,
   });
 
@@ -423,13 +426,12 @@ ${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby, order, 
     description: `All ${list.length} USDA-inspected meat, poultry and egg product facilities in ${name}: who slaughters and processes beef, pork, lamb, goat, chicken and more, with phone numbers.`,
     crumbs: crumbsBase,
     action: { name: 'Change', url: '/state/' },
-    side: stateSide(),
     jsonld: [itemList(`USDA-inspected facilities in ${name}`, list)],
     scripts: ['list.js'], head: LAY_HEAD,
     bodyClass: 'state-page lay-st',
     body: `<div class="pp pp-list pp-state" data-animal="all" data-state="${esc(name)}">
-${stateHero(slug, name, `${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}<span class="dt-in">. Pick an animal, then call the plant.</span>`)}
-${heroCards([[counts.verySmall, 'very small plants'], [counts.meatSlaughter, 'slaughter livestock'], [counts.poultrySlaughter, 'slaughter poultry'], [counts.processOnly, 'process only']])}
+${stHead({ titleHtml: esc(name), subHtml: `${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}<span class="dt-in">. Pick an animal, then call the plant.</span>`, cards: [[counts.verySmall, 'very small plants'], [counts.meatSlaughter, 'slaughter livestock'], [counts.poultrySlaughter, 'slaughter poultry'], [counts.processOnly, 'process only']] })}
+${stateArt(slug, name)}
 ${tiles('')}
 <div class="state-grid mob-only">
 <div class="state-col">
@@ -452,7 +454,7 @@ ${recentHtml}
 </div>
 ${listBlock({
     heading: `All ${plural(list.length, 'facility', 'facilities')}`, caption: `USDA-inspected facilities in ${name}`, list, ctx: listCtx, nearby,
-    asideExtra: `<div class="desk-only">${recentHtml}</div>`,
+    asideExtra: recentHtml ? `<div class="desk-only">${recentHtml}</div>` : '',
     foot: `<p class="group-foot">Size bands and animal lists are from the FSIS MPI directory and supplement; animals are what FSIS recorded in the past 360 days. <span class="desk-only">Deer and wild game are mostly state-regulated and aren't in this USDA data (<a href="/help/deer-and-wild-game/">why</a>). </span>Distance is a straight line from your location, which stays on this device.</p>`,
   })}
 </div>`,
@@ -466,8 +468,7 @@ ${listBlock({
       description: `${al.length} USDA-inspected ${g.label.toLowerCase()} processors in ${name}; ${nS} slaughter ${g.noun}. Very small and small plants first, with phone numbers. Call to check availability and prices.`,
       crumbs: [...crumbsBase, { name: g.label, url: `${base}${g.slug}/` }],
       jsonld: [itemList(`USDA ${g.label.toLowerCase()} processors in ${name}`, sorted)],
-      scripts: ['list.js'], side: stateSide(g.slug), head: LAY_HEAD,
-      bodyClass: `lay-st${ANIMAL_TEX.has(g.slug) ? ` tex tex-${g.slug}` : ''}`,
+      scripts: ['list.js'], head: LAY_HEAD, bodyClass: 'lay-st',
       body: animalListPage({ g, name, sorted, nS, tiles: tiles(g.slug), nearby }),
     });
   }
