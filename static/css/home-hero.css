@@ -1,45 +1,72 @@
-/* Home hero (owner's layout 2026-12-23): the field watercolour full width behind the headline, search and the
-   "Where's the number?" card, a soft white glow behind the text (no dark overlay); also the animal cards.
-   Loaded on the home page only. Text contrast measured on the rendered pixels (CLAUDE.md, home). */
+/* Home v2 top (owner's design v2 "Home · wide" / "Home", 2026-12-23): the field painting full bleed with the white
+   lookup card overlapping its bottom, the wide "Where's the number?" strip and the "Start here" polaroids; also the
+   animal cards further down. Loaded on the home page only. Tokens from ds.css; light and dark. No round seal. */
 
-body.home { overflow-x: clip; } /* the full-bleed hero may overshoot by a scrollbar width; never a sideways scroll */
-body.home .disclaimer { display: none; } /* the hero carries the independence line on the home page */
+body.home { overflow-x: clip; } /* the full-bleed painting may overshoot by a scrollbar width; never a sideways scroll */
+body.home .disclaimer { display: none; } /* the lookup card carries the independence line on the home page */
 
-/* Phones: slim top bar with a small logo and the info icon. Desktop: the sidebar has the logo, so no bar. */
-.home-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-.home-logo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 17px; }
+/* Phones: a slim bar laid over the painting (logo pill, info icon). Desktop: the site nav carries the logo. */
+.home-bar { position: absolute; top: 8px; left: 0; right: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.home-logo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 22px; background: rgba(255,253,248,.94); color: #1c1c1e; text-decoration: none; font-weight: 700; font-size: 16px; box-shadow: 0 2px 8px rgba(20,30,40,.16); }
 .home-logo .side-logo { width: 26px; height: 26px; border-radius: 7px; }
 .home-logo .side-logo .ico { width: 15px; height: 15px; }
+.hv .home-info { background: rgba(255,253,248,.94); box-shadow: 0 2px 8px rgba(20,30,40,.16); color: #aa4027; }
+.hv .home-info .ico { background: none; }
 
-/* Hero row (owner's layout "Home · wide" / "Home", 2026-12-23): the field watercolour edge to edge behind the
-   headline, search and formats line (white glow behind the text, no dark overlay); the "Where's the number?" card
-   sits on the painting (beside the text from 900px, under it on phones). Light tokens in dark mode (ds.css). */
-.hero { position: relative; z-index: 0; margin-inline: calc(50% - 50vw); overflow: hidden; background: #b9cde0; color: var(--text); }
-.hero-img { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 22% 0; }
-.ht-row { position: relative; max-width: 760px; margin: 0 auto; padding: 22px 16px 28px; }
-.hero-in { position: relative; text-align: left; }
-/* The glow: white in the middle of the text block, fading to clear well past its edges. */
-.hero-in::before { content: ""; position: absolute; z-index: -1; inset: -40px -30% -24px; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255,255,255,0.92) 66%, rgba(255,255,255,0.75) 84%, rgba(255,255,255,0)); }
-.hero h1 { font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 8px; color: var(--text); }
-.hero-sub { font-size: 16px; line-height: 1.4; margin: 0 0 14px; max-width: 34em; color: var(--text); }
-.hero-search .sfield { background: #fff; border-radius: 14px; min-height: 56px; padding: 0 6px 0 14px; box-shadow: 0 6px 20px rgba(20,30,40,0.14), 0 1px 3px rgba(20,30,40,0.1); }
-.hero-search .sfield input { font-size: 17px; }
-.hero-search .sfield button { min-height: 44px; padding: 0 18px; border-radius: 10px; font-size: 16px; }
-.ht-meta { width: fit-content; max-width: 100%; margin-top: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(255,253,248,0.9); }
-.ht-formats { font-size: 13px; line-height: 1.45; margin: 0; color: #3a3a3c; }
-.ht-formats .mono { font-size: 12.5px; white-space: nowrap; }
-.hero-note { font-size: 13px; line-height: 1.35; margin: 3px 0 0; color: #3a3a3c; }
-.hero .results { text-align: left; }
-.ht-card { display: flex; gap: 14px; align-items: flex-start; margin-top: 30px; padding: 14px 16px 6px; background: var(--card); border-radius: var(--radius); box-shadow: 0 6px 20px rgba(20,30,40,0.14), 0 1px 3px rgba(20,30,40,0.1); }
-.ht-card h2 { font-size: 17px; line-height: 1.25; margin: 0 0 4px; }
-.ht-card p { font-size: 15px; line-height: 1.4; margin: 0; }
-.ht-card .ht-label { width: 96px; height: 78px; margin-top: 2px; }
-.ht-card-text { min-width: 0; flex: 1; }
-.ht-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: none; }
-.ht-link .row-chev { color: currentColor; width: 7px; height: 12px; }
-.ht-link:hover { text-decoration: underline; }
-@media (max-width: 359px) { .hero h1 { font-size: 28px; } .hero-search .sfield button { padding: 0 12px; } .ht-card .ht-label { width: 76px; height: 64px; } }
+/* Hero: painting band edge to edge, card pulled up over its bottom. */
+.hv { position: relative; }
+.hv-art { position: relative; margin-inline: calc(50% - 50vw); height: 270px; overflow: hidden; background: #b9cde0; }
+.hv-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 30% 0; }
+.hv-card { position: relative; z-index: 1; margin-top: -96px; padding: 18px 16px 14px; background: var(--card); border-radius: 18px; box-shadow: 0 10px 30px rgba(30,20,10,.16), 0 1px 3px rgba(30,20,10,.1); }
+.hv-kicker { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.hv h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; color: var(--text); }
+.hv-sub { margin: 0 0 14px; font-size: 15px; line-height: 1.4; color: var(--text); max-width: 34em; }
+.hv-search { display: flex; gap: 8px; }
+.hv-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: var(--field); }
+.hv-field .ico { flex: none; width: 18px; height: 18px; color: var(--text2); }
+.hv-field input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--text); padding: 10px 0; outline: none; }
+.hv-field input::placeholder { color: var(--ph); opacity: 1; }
+.hv-field input::-webkit-search-cancel-button { display: none; }
+.hv-field:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.hv-go { flex: none; min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; }
+.hv-go:hover { background: var(--accent-press); }
+.hv-meta { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); }
+.hv-meta > span:first-child { display: block; }
+.hv-meta .mono { font-size: 12.5px; white-space: nowrap; }
+.hv-dot { display: none; }
+.hv .results { text-align: left; }
+
+/* "Where's the number?" strip: label drawing + text; the letters link is a row on phones, a pill on desktop. */
+.hw { margin-top: 16px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.hw-main { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; }
+.hw-label { position: relative; flex: none; width: 92px; height: 74px; border-radius: 10px; background: #f6e3dd; border: 1px solid #ecc9bd; overflow: hidden; }
+.hw-label i { position: absolute; left: 10px; height: 5px; border-radius: 3px; background: #e2c3b8; }
+.hw-label i:nth-child(1) { top: 10px; width: 70px; } .hw-label i:nth-child(2) { top: 20px; width: 46px; } .hw-label i:nth-child(3) { top: 30px; width: 56px; }
+.hw-label span { position: absolute; left: 8px; bottom: 9px; padding: 3px 6px; border-radius: 5px; background: #fff8dc; border: 1px solid #d9b24a; color: #3d3000; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.hw-text { min-width: 0; flex: 1; }
+.hw h2 { margin: 0 0 3px; font-size: 17px; line-height: 1.25; color: var(--text); }
+.hw p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text); }
+.hw-btn { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 16px; color: var(--text); text-decoration: none; font-size: 16px; }
+.hw-btn::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; border-top: 1px solid var(--sep); }
+.hw-btn:hover { background: var(--hover); }
+.hw-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: #f2b84b; color: #3d2a00; }
+.hw-ico .ico { width: 18px; height: 18px; }
+.hw-btn-t { flex: 1; }
+.hw-btn .row-chev { color: var(--text3); }
+
+/* "Start here": tilted polaroids with a red tag. Phones: a sideways scroller. */
+.sh-row { list-style: none; display: flex; gap: 14px; margin: 0 -16px; padding: 14px 16px 18px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; -webkit-overflow-scrolling: touch; }
+.sh-row li { flex: 0 0 214px; scroll-snap-align: start; }
+.sh-card { position: relative; display: flex; flex-direction: column; height: 100%; padding: 9px 9px 14px; background: var(--card); border-radius: 6px; color: var(--text); text-decoration: none; box-shadow: 0 6px 18px rgba(30,20,10,.14), 0 1px 2px rgba(30,20,10,.1); transform: rotate(-1.4deg); }
+.sh-row li:nth-child(2) .sh-card { transform: rotate(1.1deg); }
+.sh-row li:nth-child(3) .sh-card { transform: rotate(-0.7deg); }
+.sh-row li:nth-child(4) .sh-card { transform: rotate(1.4deg); }
+.sh-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; background: var(--field); }
+.sh-tag { position: absolute; top: -8px; right: 12px; z-index: 1; padding: 3px 8px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; transform: rotate(3deg); box-shadow: 0 2px 4px rgba(30,20,10,.2); }
+.sh-t { margin: 10px 3px 2px; font-size: 16px; font-weight: 700; line-height: 1.25; }
+.sh-s { margin: 0 3px; font-size: 13px; line-height: 1.4; color: var(--text2); }
+a.sh-card:hover .sh-t, a.sh-card:focus-visible .sh-t { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .sh-card { transition: transform .2s; } a.sh-card:hover, a.sh-card:focus-visible { transform: rotate(0deg) translateY(-3px); } }
 
 /* Animal cards: a sideways-scrolling row on phones, two rows of five from 900px. */
 .ha-row { list-style: none; display: flex; gap: 10px; margin: 0 -16px; padding: 2px 16px 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; -webkit-overflow-scrolling: touch; }
@@ -50,19 +77,29 @@ body.home .disclaimer { display: none; } /* the hero carries the independence li
 .ha-n { padding: 1px 10px 10px; font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; }
 a.ha-card:hover .ha-name, a.ha-card:focus-visible .ha-name { color: var(--accent); }
 
+@media (max-width: 359px) { .hv h1 { font-size: 27px; } .hv-go { padding: 0 12px; } .hw-label { width: 76px; } }
+
 @media (min-width: 900px) {
   .home-bar { display: none; }
-  .hero { width: calc(100vw - var(--side-w)); margin-inline: 0; margin-left: calc(50% - (100vw - var(--side-w)) / 2); }
-  .hero-img { object-position: 50% 0; }
-  .ht-row { max-width: 980px; padding: 52px 40px 120px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-  .hero-in::before { inset: -50px -18% -40px -22%; }
-  .hero h1 { font-size: 52px; line-height: 1.05; margin-bottom: 12px; }
-  .hero-sub { font-size: 18px; margin-bottom: 22px; }
-  .hero-search .sfield { min-height: 60px; }
-  .hero-search .sfield input { font-size: 18px; }
-  .hero-search .sfield button { min-height: 48px; padding: 0 24px; font-size: 17px; }
-  .ht-card { margin-top: 6px; padding: 18px 18px 8px; gap: 16px; }
-  .ht-card .ht-label { width: 112px; height: 88px; }
+  .hv-art { width: calc(100vw - var(--side-w, 0px)); margin-inline: 0; margin-left: calc(50% - (100vw - var(--side-w, 0px)) / 2); height: 440px; }
+  .hv-img { object-position: 50% 30%; }
+  .hv-card { max-width: 620px; margin-top: -220px; padding: 26px 28px 20px; border-radius: 20px; }
+  .hv h1 { font-size: 46px; margin-bottom: 10px; }
+  .hv-sub { font-size: 17px; margin-bottom: 20px; }
+  .hv-field { min-height: 52px; }
+  .hv-field input { font-size: 17px; }
+  .hv-go { min-height: 52px; padding: 0 24px; font-size: 17px; }
+  .hv-meta { font-size: 12.5px; }
+  .hv-meta > span:first-child { display: inline; }
+  .hv-dot { display: inline; }
+  .hw { display: flex; align-items: center; gap: 16px; margin-top: 22px; padding-right: 18px; }
+  .hw-main { flex: 1; align-items: center; gap: 18px; padding: 14px 18px; }
+  .hw-label { width: 112px; height: 76px; }
+  .hw-btn { flex: none; min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 15px; font-weight: 600; }
+  .hw-btn::before, .hw-ico { display: none; }
+  .hw-btn:hover { background: var(--accent-soft); text-decoration: underline; }
+  .hw-btn .row-chev { color: currentColor; width: 7px; height: 12px; }
+  .sh-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 16px 4px 10px; overflow: visible; }
+  .sh-card { padding: 10px 10px 16px; }
   .ha-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 2px 0 4px; overflow: visible; }
 }
-@media (min-width: 900px) and (max-width: 1199px) { .hero h1 { font-size: 42px; } .ht-card .ht-label { display: none; } }
