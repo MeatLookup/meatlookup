@@ -12,7 +12,7 @@
 .mm-grid { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
 .mm-grid li { min-width: 0; }
 .mm-t { position: relative; display: block; aspect-ratio: 1; border-radius: 5px; text-decoration: none; color: #fff;
-  background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.18)), linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%);
+  background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.18)), linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%);
   border: 1px solid color-mix(in oklab, var(--c1) 78%, #000); }
 .mm-t b { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 10px; font-weight: 700; letter-spacing: .02em; line-height: 1; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
 .mm-t0 { background: var(--field); border-color: var(--sep); color: var(--text2); }
@@ -34,6 +34,11 @@ a.mm-t:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; z-in
 .mm-chip .mm-n { font-weight: 400; color: var(--text2); }
 .mm-pic, .mm-sw40 { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
 .mm-sw40 { box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+@container (max-width: 499px) {
+  .mm-chips { gap: 6px; }
+  .mm-chip { gap: 6px; min-height: 40px; padding: 4px 10px 4px 4px; font-size: 13px; }
+  .mm-pic, .mm-sw40 { width: 32px; height: 32px; }
+}
 .hs-meatmap .mm-note { margin: 10px 2px 0; font-size: 13px; color: var(--text2); text-align: center; }
 
 /* Side panel: both views in one cell, so the panel keeps one height whichever shows. */
@@ -48,6 +53,7 @@ a.mm-t:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; z-in
 .mm-tot { margin: 0; font-size: 15px; color: var(--text2); }
 .mm-bars { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 10px; }
 .mm-bars li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; font-size: 15px; color: var(--text); min-height: 28px; }
+.mm-bars li > :first-child { grid-row: span 2; }
 .mm-bars img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; grid-row: span 2; }
 .mm-bars .mm-bl { font-weight: 600; }
 .mm-bars .mm-bn { font-variant-numeric: tabular-nums; color: var(--text2); }

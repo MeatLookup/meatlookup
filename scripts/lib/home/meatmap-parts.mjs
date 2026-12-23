@@ -11,7 +11,7 @@ import { plural } from './maputil.mjs';
 // Watercolour tile colours for this map only (owner spec 2026-12-23: beef #a0522d, pork #d9738a, chicken #d4a017,
 // none #b8b0a4). White text needs 4.5:1, so pork, chicken and none are the same hues darkened until white passes
 // (measured on the real pixels, gradient included; see CLAUDE.md). Other animals only show up as half of a tie.
-export const MAP_COLORS = { beef: '#a0522d', pork: '#b04a72', chicken: '#8c6800', lamb: '#5f5f66', goat: '#74502f', bison: '#5a4838', turkey: '#9a4a10', duck: '#28627b', rabbit: '#65558a' };
+export const MAP_COLORS = { beef: '#a0522d', pork: '#b04a72', chicken: '#856300', lamb: '#5f5f66', goat: '#74502f', bison: '#5a4838', turkey: '#9a4a10', duck: '#28627b', rabbit: '#65558a' };
 export const MAP_NONE = '#706b64';
 const card128 = (slug) => (ANIMAL_ART[slug] ? `/img/animals/${ANIMAL_ART[slug].file}-card-128.webp` : null);
 const animalImg = (slug, cls, px) => {
@@ -90,7 +90,7 @@ export function panel(factsHtml) {
 <div class="mm-view mm-def"><img class="mm-art" src="${f(800)}" srcset="${f(800)} 800w, ${f(1200)} 1200w" sizes="(min-width: 1000px) 440px, 100vw" width="1600" height="686" alt="Watercolor painting of a red barn and green fields with grazing cows" loading="lazy" decoding="async">
 <h3 class="mm-ph">Beef, pork or chicken?</h3><ul class="mm-facts">${factsHtml}</ul><p class="mm-hint">Hover or tap a state to see its plants.</p></div>
 <div class="mm-view mm-st" hidden><img class="mm-art" src="${f(800)}" width="1280" height="426" alt="" loading="lazy" decoding="async">
-<h3 class="mm-ph" data-mm="name"></h3><p class="mm-tot" data-mm="tot"></p><ul class="mm-bars" data-mm="bars"></ul>
+<h3 class="mm-ph" data-mm="name">&nbsp;</h3><p class="mm-tot" data-mm="tot">&nbsp;</p><ul class="mm-bars" data-mm="bars">${'<li><span></span><span class="mm-bl">&nbsp;</span><span class="mm-bn"></span><i></i></li>'.repeat(3)}</ul>
 <a class="btn mm-go" data-mm="go" href="/state/">See all plants</a></div>
 </div>`;
 }
