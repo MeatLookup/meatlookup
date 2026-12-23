@@ -5,7 +5,7 @@
 #   <name>-card-128.webp  the same crop at 128x96, the 1x/2x source of the 48px animal row tiles
 #   farmland-<w>.webp   4:1 landscape strip, widths 800/1600
 #   pasture-<w>.webp    2:1 strip of the portrait pasture (sky and grass), widths 480/800
-#   ../hero-field-<w>.webp  home hero, the whole 1680x720 field watercolour, widths 1200/1680 (no upscaling)
+#   ../hero-field-<w>.webp  home hero and the state-page fallback, the whole 1680x720 field watercolour, widths 800/1200/1600
 # Usage: python3 -I animal-images.py <src-dir> <out-dir>   (needs Pillow with WebP)
 import sys, os
 from PIL import Image
@@ -49,5 +49,5 @@ st = strip(pas, 2, 800)
 for w in (480, 800):
     save(st, w, os.path.join(OUT, f'pasture-{w}.webp'), 74)
 field = Image.open(os.path.join(SRC, 'field.png')).convert('RGB')
-for w in (1200, 1680):
-    save(field, w, os.path.join(os.path.dirname(os.path.abspath(OUT)), f'hero-field-{w}.webp'), 80)
+for w in (800, 1200, 1600):
+    save(field, w, os.path.join(os.path.dirname(os.path.abspath(OUT)), f'hero-field-{w}.webp'), 76)
