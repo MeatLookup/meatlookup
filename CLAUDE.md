@@ -57,6 +57,9 @@ Break none of these. They protect visitors, small farms and the owner.
 - **"USDA data updated [date]" on every page.** It is in the layout footer, wrapped in `<!--stamp-->` comments so
   the sitemap hash ignores it. Exception: the tiny alias-number redirect pages (`/est/<alias>/`, noindex, meta
   refresh) are written without the layout and do not carry it.
+- **Credit line "Created and managed by Artivico Lab" (owner 2026-12-23).** Plain text, no link (no URL for it),
+  at the end of the footer fine print in `templates/layout.html` (`span.credit`, fine-print style), in the
+  disclaimer's first item, and as `publisher` (Organization, name only) in the methodology Dataset JSON-LD.
 - **Test fixtures can never deploy.** See "Test data" below. Never add more fake facilities.
 - **FSIS blocks scripts; never route around it.** See next section.
 
@@ -517,7 +520,7 @@ changing a colour or the grain: the noise darkens single pixels, flat-colour mat
 
 **Contrast (WCAG ratio, computed from these hex values, 2026-12-23).** Accent on white 5.45, on `--bg` 4.89, on
 `--side-bg` 4.51; white on accent 5.45; `--text2` on white 5.99, on `--bg` 5.37, on `--side-bg` 4.95, on the
-sidebar hover #e0e0e6 4.55; tab bar idle #6c6c70 4.97; placeholder #58585d on the grey field 5.53; chips 6.14
+sidebar hover #e0e0e6 4.55; tab bar idle #5e5e63 (was #6c6c70, darkened 2026-12-23 for the thank-you watermark); placeholder #58585d on the grey field 5.53; chips 6.14
 (exempt) to 7.65 (processing); notice text 10.35, notice link 4.93; soft button 6.08; white letters on the animal
 squares 5.81 (pork) to 8.68 (bison). Recheck with a script after changing any colour; keep everything 4.5 or more.
 Tap targets: rows, pills, segments, tabs, back links and footer links are 44px or taller.
@@ -617,12 +620,27 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
   5.89 / 6.98, tab bar idle 5.23 / 6.94. CLS under 0.01 and no overflow at 320, 390, 1024, 1440 on /, /state/alabama/,
   /state/alabama/beef/, /est/m20434/, /recalls/, /changes/, /help/, /saved/, /search/, /imports/.
 
+- **Go to top / bottom** (owner 2026-12-23): `static/js/scrollbtn.js` (1,012 bytes, deferred, one `<script>` line in
+  `layout.html`, in the `jsVersion` hash list) adds `.sbw` with two 44px round `<button class="sb">`s (aria-label "Go
+  to top" / "Go to bottom", inline SVG arrows, `--card` with `--sep` border and `--shadow`, `--accent` arrow). Top shows
+  after 0.9 screen of scroll, bottom while more than 0.9 screen is left (rAF-throttled passive scroll listener), so
+  short pages show neither. Fade only (opacity + visibility, transition only with no-preference; smooth scroll too).
+  Top focuses `#main`, bottom the footer (`tabindex=-1`, `preventScroll`, no outline). Phones: 12px above the tab bar
+  and safe area; from 900px 24px from the bottom, right edge in the margin outside `--frame-w` when there is one.
+  `.no-print`. CSS is the "Go to top / bottom" block in ds.css. Measured 2026-12-23 (/, /state/alabama/beef/,
+  /state/texas/, /est/m20434/, /recalls/ at 320, 390, 1440, light and dark): no overflow, CLS unchanged, never over the
+  tab bar, arrow on its card 6.05:1 light / 7.09:1 dark on the real pixels.
+
 ### Build watermark (owner request 2026-12-23: "see at a glance which build is live")
 - `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` draws `.tb-ver` inside the desktop top bar and returns `phoneVer` (placed just before `<main>`).
 - Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark's content is wrapped in `<!--stamp-->` (inside its div) so it never changes a page's sitemap `lastmod` hash.
 - Look (`ds.css`, "Build watermark" block): Georgia italic bold with a terracotta, plum, slate gradient text fill (stops mixed 28% toward `--text`; dark mode uses lighter stops mixed 55% and a 30% halo) and a faint watercolour halo. Desktop: 40px number over an 11px "Built <date>" line at the right end of the top bar (v2 frame). Phones: 14px, top centre of the page (absolute, never pushes content, clear of the back link, `.pg-act` and facility buttons); on the home page 22px in the slim top bar, left of the info button.
 - Measured 2026-12-23 on the real pixels (text hidden vs shown, 75th percentile of text pixels, worst third of the gradient): big number 5.56:1 desktop, 6.57:1 phones; date line 4.71:1. CLS 0, no overflow and no text under the phone mark at 320, 390 and 1440 on /, /recalls/, /state/alabama/, /est/g1016/, /changes/, /saved/, /search/, /cell-cultured/, /help/, /about/methodology/. The site has no dark theme yet, so dark-scheme results equal light; recheck if one is added.
 - v2 frame (2026-12-23), same method: top bar number 6.52:1 light / 8.66:1 dark (was 3.27 dark before the lighter dark stops), date line 8.04 / 8.41; phone mark 6.64 / 8.61.
+
+### Thank-you watermark (owner request 2026-12-23: "thank you on the sticky footer like a watermark", "on small devices")
+- Phones only: `.tabbar::before` in `ds.css` ("Thank-you watermark" block, right after the tab bar rules) draws "Thank you, farmers" in the build watermark's family (Georgia italic bold, terracotta, plum, slate gradient; lighter stops in dark mode) at `clamp(28px, 10vw, 46px)`, centred behind the tabs (tabs are `position: relative; z-index: 1`), opacity .1 light / .08 dark. No template change: CSS text with empty alt (`content: "..." / ""`), so screen readers skip it; `pointer-events: none`; the tab bar is hidden from 900px and in print, so the watermark is too. No desktop watermark (owner: small devices only).
+- To make room for it the light `--tab-fg` went from #6c6c70 to #5e5e63. Measured 2026-12-23 on the real pixels (tab text and icons made transparent, worst pixel under every tab box, the bar over real page content): light 4.90:1 or better (was 4.80 with no watermark and the old grey), dark 5.61:1 or better, at 320 and 390 on /, /state/alabama/beef/, /est/m20434/. CLS 0 and no overflow there and at 1440 and 1920. At .06 opacity with the old grey it measured 4.44, so do not raise the opacity or lighten `--tab-fg` without remeasuring.
 
 ## Companies leaderboard, /company/ pages and Small vs big (2026-12-23, plan parts 6 and 6c)
 
@@ -751,6 +769,12 @@ is full bleed whether or not a sidebar exists.
   left, body beside it; three across from 1200px, 900 to 1199px the finder spans the row. Finder, recalls and
   directory rows are as before (real data: 3 newest recalls, new grants and no longer listed in the 90 days before
   the data date, active cell-cultured grants). The directory card is desktop only.
+- **Thank you, farmers** (`thanksSection()` in `scripts/lib/home/thanks.mjs`, `home-thanks.css`, owner request
+  2026-12-23): a wide `.group` card between the three column cards and Browse by state. The owner's Iowa farm painting
+  (`/img/states/iowa-800/1280.webp`, lazy, width/height set; on top on phones, the left half from 900px; text never on
+  the painting), "Thank you, farmers and ranchers", two sentences of thanks, one counted fact (active plants with FSIS
+  size "Very small" and at least one slaughter species: 799 on 2026-12-23) and a "Find a processor near you" pill to
+  `/state/`. Measured on real pixels: light 5.99:1, dark 7.41:1 or better; CLS 0 and no overflow at 320, 390, 1440.
 - **Browse by state** (`stateMapSection()`): the shared `TILE_MAP` from `usmap.mjs` drawn as an HTML grid of links (12 x
   9, Puerto Rico and the Virgin Islands moved to the bottom row with Guam, the N. Mariana Islands and American Samoa),
   each tile shaded by active plant count: under 60 / 60 to 150 / 150 to 300 / over 300 (`hm-1` to `hm-4`; light

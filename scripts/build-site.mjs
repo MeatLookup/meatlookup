@@ -54,7 +54,7 @@ writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const facCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-facility.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
 // Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
 // phone tab bar and a round play button with a progress ring in the desktop top bar. One <audio> (songScript) for
@@ -611,6 +611,7 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
     description: 'Weekly compilation of USDA FSIS establishment directory, establishment demographic data and recall notices.',
     url: `${SITE}/about/methodology/`, dateModified: meta.dataDate, isAccessibleForFree: true,
     creator: { '@type': 'Organization', name: 'MeatLookup' },
+    publisher: { '@type': 'Organization', name: 'Artivico Lab' },
     isBasedOn: [cfg.fsis.directoryPage, cfg.fsis.recallApi],
     license: 'https://www.usa.gov/government-works',
     spatialCoverage: 'United States',
