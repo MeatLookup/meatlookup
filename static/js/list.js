@@ -145,7 +145,7 @@
       if (adding) list.unshift({ k: b._k, n: b._n, c: b._c, u: b._u });
       try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (err) { say('This browser does not allow saving.'); return; }
       sync();
-      say(adding ? b._n + ' saved on this device. See Saved in the menu.' : b._n + ' removed from saved.');
+      say(adding ? b._n + ' saved on this device.' : b._n + ' removed from saved.');
     });
     window.addEventListener('storage', function (e) { if (e.key === KEY) sync(); });
     sync();

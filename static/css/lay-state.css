@@ -81,13 +81,16 @@ table.plist td.c-work .chip-small, table.plist td.c-work .chip-large { white-spa
 .lh-chip { display: inline-block; margin: 0 0 10px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-press); font-size: 13px; font-weight: 600; line-height: 18px; }
 .lh .crumbs { display: block; margin: 0 0 6px; }
 .lh .crumbs ol { row-gap: 2px; }
-.lh .crumbs a { display: inline-flex; align-items: center; min-height: 24px; }
+.lh .crumbs a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }
+.lh .crumbs ol { padding: 2px 0; }
 .lh h1 { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
 .lh-lede { margin: 8px 0 0; color: var(--text2); font-size: 16px; line-height: 1.45; }
 .lh-lede a { font-weight: 600; }
 .lst-filters .seg { margin-top: 14px; }
 .lst-filters .pills { margin: 10px -16px 0; padding: 2px 16px 4px; }
 .lh .st-cards { display: none; }
+.lst-filters .pill { box-shadow: var(--shadow); }
+.lst-filters .seg > button { flex: 1 1 auto; min-width: 44px; padding: 0 8px; }
 
 /* List head: count line left, hint right (desktop) */
 .lst-bar { order: 8; }
@@ -231,3 +234,4 @@ table.plist .sv:focus-visible, table.plist a.tel:focus-visible { outline: 2px so
   .lay-st .lst { display: block; }
   table.plist .c-chev { display: none !important; }
 }
+@media print and (min-width: 900px) { .lay-st table.plist td.c-phone { display: table-cell !important; } }
