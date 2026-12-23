@@ -127,6 +127,10 @@
       s.addEventListener('change', function () { selects.forEach(function (o) { o.value = s.value; }); update(); });
     });
     finder.addEventListener('change', function (e) { if (e.target.name === 'animal') update(); });
+    // /?animal=<slug>#finder (from the home animal list) preselects that animal and the state picker.
+    var want = new URLSearchParams(location.search).get('animal');
+    var wantInput = want && finder.querySelector('input[name=animal][value="' + want.replace(/[^a-z-]/g, '') + '"]');
+    if (wantInput) wantInput.checked = true;
     update();
     finder.addEventListener('submit', function (e) {
       e.preventDefault();

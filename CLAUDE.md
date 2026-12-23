@@ -212,8 +212,8 @@ functions), and run `npm test` after any change.
 | Saved | `/saved/` | noindex, not in the sitemap. Lists facilities saved on this device (`localStorage.ml_saved`, `static/js/saved.js`). |
 | 404 | `/404.html` | noindex. |
 
-State slugs come from `lib/states.mjs` (50 states, DC, PR, GU, VI, AS, MP). Every page gets BreadcrumbList
-JSON-LD. Titles end in " | MeatLookup". A fixture build makes every page noindex and `robots.txt` disallows all.
+State slugs come from `lib/states.mjs` (50 states, DC, PR, GU, VI, AS, MP). Every page whose trail has two or
+more steps gets BreadcrumbList JSON-LD matching the visible trail (no "Home" step, see Components). Titles end in " | MeatLookup". A fixture build makes every page noindex and `robots.txt` disallows all.
 
 ---
 
@@ -401,7 +401,13 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
 **Components (class names are shared by every template).**
 - `.pg-nav` page header row: `.crumbs` (desktop trail) + `.pg-back` (phone back link to the parent crumb) +
   optional `.pg-act` (right link, `page({ action: {name, url} })`). `page()` draws it from `crumbs`; a body that
-  contains `class="pg-nav"` or `class="crumbs"` draws its own and the layout skips it. Title block `.pg-head` with
+  contains `class="pg-nav"` or `class="crumbs"` draws its own and the layout skips it (the facility page passes
+  `crumbTrail(facilityCrumbs(f))` so both match). Trail rules (owner, 2026-12-23): it is the first line of the
+  main column (the "Independent site" line sits above it only on the home page; the footer carries it elsewhere);
+  no "Home" step, it starts at the section ("States > Alabama > Beef", "Recalls > 2024"); a facility ends in the
+  plant name, never the EST number or an animal; a one-step trail (Recalls, Help, States) shows no trail and no
+  BreadcrumbList, phones still get "< Home". 13px, `--text2` current item, accent links, `--text3` chevron; 44px
+  targets only on phones (the trail is desktop only). Title block `.pg-head` with
   `h1` and `.pg-sub`.
 - `.sec-h` uppercase section header (use an `h2`), `.group-foot` small grey text under a group.
 - `.group` white rounded list; `.row` (an `a` or `button`) with `.row-ico` (30px coloured square) or `.dot`
@@ -426,12 +432,15 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
   labeled "Contact us"), the independence fine print and the analytics note. The top line of every page is
   `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
 
-**Pages drawn by this system.** Home (`/`): phone = brand title, search, door card with label drawing and help rows,
-finder (animal `.seg` Beef/Pork/Lamb/Goat/Chicken, state row with an invisible native select, find button whose
-text `search-main.js` keeps in step), 3 latest real recalls (dot red Class I, orange Class II, grey otherwise; each
-opens the FSIS notice), Browse rows. Desktop = sidebar Top states (6 largest by count) and About, title, lead, wide
-search, two-column grid (Where's the number? | Find a USDA processor, Recent recalls | Past 90 days in the
-directory). State (`/state/<slug>/`): back "States", "Change" to `/state/`, tiles, animals with coloured letter
+**Pages drawn by this system.** Home (`/`): body, sidebar and JSON-LD in `scripts/lib/page-home.mjs` (one call
+site in `build-site.mjs`, which passes the shared helpers). Sections: search, label card with help rows, finder
+(animal `.seg`: Beef, Pork, Lamb, Goat, Chicken shown; the other groups are hidden radios that appear when
+`/?animal=<slug>#finder` preselects them, `search-main.js`), national stat tiles, the 6 latest recalls plus this
+year's counts by class and open count, the 5 newest grants of inspection and 3 newest inactive plants (90 days
+before the data date), every animal with national counts (links to the finder), special cases (custom-exempt,
+religious exemptions with "exemption, not certification", cell-cultured), "How to read the label" (EST letters),
+all states (top 6 plus All on phones, a 4-column grid on desktop), a visible FAQ whose text is also the FAQPage
+JSON-LD (keep them identical), and Browse rows on phones. Desktop sidebar: Top states and About. State (`/state/<slug>/`): back "States", "Change" to `/state/`, tiles, animals with coloured letter
 squares (`ANIMAL_COLORS`), special cases (custom, religious, halal, kosher, largest), recent changes in the state
 (new grants and plants gone inactive in the 90 days before the data date, `RECENT_SINCE`), then every facility in
 `facilityTable`. States index (`/state/`) is one grouped list. `/changes/` lists new grants of inspection

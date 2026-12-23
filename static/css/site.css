@@ -141,3 +141,32 @@ table.list td:first-child .sub { font-family: var(--mono); }
 }
 table.list a[href^="tel:"] { white-space: nowrap; }
 @media (max-width: 359px) { .mini-label { width: 84px; height: 66px; } .mini-label::before { width: 48px; } .seg > label, .seg > button { font-size: 13px; } }
+
+/* ---------- Home: fuller layout (2026-12-23) ---------- */
+.home-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.home-tiles .tile b { font-size: 24px; }
+.seg > label.seg-extra { display: none; }
+.seg > label.seg-extra:has(input:checked) { display: flex; }
+.label-row { gap: 14px; }
+.label-key { flex: none; width: 84px; font-weight: 700; color: var(--accent-press); font-size: 15px; }
+.faq { padding: 4px 16px; }
+.faq-item { padding: 12px 0; border-top: 1px solid var(--sep); }
+.faq-item:first-child { border-top: 0; }
+.faq-item h3 { font-size: 16px; margin: 0 0 4px; }
+.faq-item p { margin: 0; font-size: 15px; color: var(--text2); }
+.faq-item a { padding: 12px 0; }
+.home-mobile-search .sfield button { min-height: 44px; }
+.state-grid-all { list-style: none; margin: 0; padding: 8px; background: var(--card); border-radius: var(--radius); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 8px; }
+.state-grid-all a { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 15px; }
+.state-grid-all a:hover { background: #f2f2f7; }
+.state-grid-all a span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 359px) { .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .label-key { width: 64px; } }
+@media (min-width: 900px) {
+  .home-stats { grid-column: 1 / -1; order: -1; }
+  .home-stats .sec-h { margin-top: 22px; }
+  .home-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .home-tiles .tile { padding: 14px 16px; }
+  .home-tiles .tile b { font-size: 30px; }
+  .home-stack > .home-sec:first-child > .sec-h { margin-top: 26px; }
+}
+@media (min-width: 900px) and (max-width: 1199px) { .state-grid-all { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -41,7 +41,7 @@ function animalRows(f, groupLabel) {
 const andList = (arr) => arr.length < 2 ? arr.join('') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`;
 
 export function facilityPage(f, ctx) {
-  const { meta, aliases, recallById, recallItem, RECALL_NOTE, groupLabel, allGroups, cityLine, nearby, recallsSince, SLAUGHTER_BANDS } = ctx;
+  const { meta, aliases, recallById, recallItem, RECALL_NOTE, groupLabel, allGroups, cityLine, nearby, recallsSince, SLAUGHTER_BANDS, crumbsHtml = '' } = ctx;
   const phone = fmtPhone(f.phone);
   const place = [f.city, f.stateName ?? f.state].filter(Boolean).join(', ');
   const mapQuery = f.addressHidden ? `${f.company}, ${cityLine(f)}` : `${f.company}, ${f.street ?? ''}, ${cityLine(f)} ${f.zip ?? ''}`;
@@ -62,7 +62,7 @@ export function facilityPage(f, ctx) {
 
   const body = `<div class="pp pp-fac">
 <div class="pg-nav">
-<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/state/">States</a></li>${f.stateSlug ? `<li><a href="/state/${f.stateSlug}/">${esc(f.stateName)}</a></li>` : ''}<li><span aria-current="page">EST. ${esc(f.primary)}</span></li></ol></nav>
+${crumbsHtml}
 ${f.stateSlug ? `<a class="pg-back" href="/state/${f.stateSlug}/">${icon('back')}${esc(f.stateName)}</a>` : '<span></span>'}
 <span class="fac-tools">
   <button type="button" class="icon-btn" data-share aria-label="Share this page">${icon('share')}</button>
