@@ -461,7 +461,7 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
 - `.notice` yellow info box (an `.ico` then `<p>`), `.tiles` / `.tile` stat tiles (4 across, 2 under 360px).
 - `.btn` (accent), `.btn.secondary`, `.btn.soft`; `.sfield` search field.
 - `.tabbar` (phones, `navHtml()` in `build-site.mjs`): Look up `/`, Processors `/state/` (also facility, changes and
-  cell-cultured pages), Recalls `/recalls/`, Saved `/saved/`.
+  cell-cultured pages), Recalls `/recalls/`, Saved `/saved/`, then the theme song's Song tab (a button, see Theme song).
 - `.side` (desktop sidebar, `layout.html`): `.side-brand`, `.side-nav` (Look up a number, Processors by state,
   Recalls, New & closed, Cell-cultured, Saved; `.on` = current), then the page's own sections from the
   `{{{side}}}` slot: `page({ side })`, built with `sideSec(title, [{ name, url, n, on }])` (`.side-sec`,
@@ -471,18 +471,27 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
 - Footer (`.site-footer`, right after `</main>` so it spans the whole content column, right of the sidebar from
   900px): the owner's sunset as a full-bleed background (lazy `<img class="footer-art">`, absolutely positioned,
   `object-fit: cover`, `object-position: center bottom`, srcset 800/1600, `alt=""`) under a `rgba(0,0,0,.55)`
-  overlay (`.45` measured 3.36:1 under the links, so it was raised), and on it, in `.footer-in`: the theme song
-  button, the `<!--stamp-->` "USDA data updated" line, links (2 columns under 600px; Contact goes to
+  overlay (`.45` measured 3.36:1 under the links, so it was raised), and on it, in `.footer-in`: the
+  `<!--stamp-->` "USDA data updated" line, links (2 columns under 600px; Contact goes to
   `/about/contact/`, labeled "Contact us"), the independence fine print and the analytics note, all white, links
   underlined. Contrast on the real pixels (text made transparent, lightest pixel under each text box) 4.74:1 or
   better at 390, 768 and 1440 (2026-12-23); re-measure after changing the image or the overlay.
-- Theme song (`.song`, `static/js/song.js`, under 1 KB, defer): the owner's "The Farmer's Call" (whistle version,
-  `static/audio/the-farmers-call.mp3`, 57 s, 1.1 MB). `build-site.mjs` draws the button and loads the script only
-  when the mp3 exists. A real 44px round `<button>` (white SVG play/pause on a dark translucent circle with a white
-  ring), `aria-pressed` and `aria-label` ("Play The Farmer's Call, the MeatLookup theme song" / "Pause The Farmer's
-  Call") follow the audio's play/pause events, `<audio preload="none">`, never autoplays, a thin progress line
-  (timeupdate, no transition with reduced motion) shows only while playing, pauses on `pagehide` and when the tab is
-  hidden. Hidden in print.
+- Theme song (owner 2026-12-23: "add our theme song to the sticky footer"): the owner's "The Farmer's Call"
+  (whistle version, `static/audio/the-farmers-call.mp3`, 57 s, 1.1 MB), always in view: phones get a fifth "Song" tab
+  in `.tabbar` (`.tab-song`, a `<button>` styled like the tab links: `--tab-fg` idle, `--accent` while playing, a
+  28px progress line at its top edge), desktop gets a `.side-song` row (44px round `--accent` button with
+  `--on-accent` icon, title, "Our theme song", 130px progress line) at the top of the sticky `.side-ver` sidebar foot,
+  above the version number (outside its `<!--stamp-->`). The page-bottom footer button was dropped (redundant once
+  the sticky one exists). `build-site.mjs` draws both buttons, one `<audio class="song-audio" preload="none">` and
+  `static/js/song.js` (deferred, about 1,000 bytes unminified) only when the mp3 exists. song.js: every `.song-btn`
+  toggles the one audio; `aria-pressed` and `aria-label` ("Play The Farmer's Call, the MeatLookup theme song" /
+  "Pause The Farmer's Call") on all of them follow its play/pause events, every `.song-bar span` follows
+  timeupdate (no transition with reduced motion); never autoplays; pauses on `pagehide` and when the tab is hidden.
+  Hidden in print. Tabs stay 62px wide at 320 (76px at 390), 50px tall. Measured 2026-12-23 on the real pixels
+  (control hidden, worst pixel under it), light / dark: tab icon and label idle 4.82 / 6.87:1, playing 5.58 /
+  7.28:1; sidebar title 12.9 / 10.7:1, subtitle (`--text2` mixed 25% toward `--text`, plain `--text2` was 4.41:1 on
+  the watermark halo) 5.91 / 6.13:1, button icon 7.53 / 9.42:1. CLS 0 and no overflow at 320, 390, 1440 on /,
+  /state/, /recalls/.
 - The top line of every page is `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
 
 **Pages drawn by this system.** Home (`/`): body, sidebar and JSON-LD in `scripts/lib/page-home.mjs` (one call
@@ -510,7 +519,7 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); ra
 
 ### Build watermark (owner request 2026-12-23: "see at a glance which build is live")
 - `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` returns `sideVer` and `phoneVer`, placed by `templates/layout.html` (bottom of `.side`, and just before `<main>`).
-- Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark is wrapped in `<!--stamp-->` so it never changes a page's sitemap `lastmod` hash.
+- Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark's content is wrapped in `<!--stamp-->` (inside its div; the sidebar song row sits before it) so it never changes a page's sitemap `lastmod` hash.
 - Look (`ds.css`, before `.side-brand`): Georgia italic bold with a terracotta, plum, slate gradient text fill (stops mixed 28% toward `--text`, so they stay readable if the tokens change) and a faint watercolour halo. Desktop: 64px, sticky at the bottom of the sidebar (`.side` is a flex column; the mark fades the list behind it). Phones: 14px, top centre of the page (absolute, never pushes content, clear of the back link, `.pg-act` and facility buttons); on the home page 22px in the slim top bar, left of the info button.
 - Measured 2026-12-23 on the real pixels (text hidden vs shown, 75th percentile of text pixels, worst third of the gradient): big number 5.56:1 desktop, 6.57:1 phones; date line 4.71:1. CLS 0, no overflow and no text under the phone mark at 320, 390 and 1440 on /, /recalls/, /state/alabama/, /est/g1016/, /changes/, /saved/, /search/, /cell-cultured/, /help/, /about/methodology/. The site has no dark theme yet, so dark-scheme results equal light; recheck if one is added.
 

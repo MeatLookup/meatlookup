@@ -55,10 +55,15 @@ const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + 
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
 const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
-// Footer theme song ("The Farmer's Call", owner's whistle version): the button is drawn only when the mp3 exists.
+// Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
+// phone tab bar and a row in the sticky sidebar foot (desktop). One <audio> (songScript) for both; song.js syncs them.
 const SONG = "The Farmer's Call";
 const songOn = fs.existsSync(p('static', 'audio', 'the-farmers-call.mp3'));
-const songHtml = songOn ? `<div class="song"><button type="button" class="song-btn" aria-pressed="false" aria-label="Play ${SONG}, the MeatLookup theme song"><svg class="song-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="song-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" fill="currentColor"/></svg></button><span class="song-txt"><span class="song-t">${SONG}</span><span class="song-s">Our theme song</span><span class="song-bar" aria-hidden="true"><span></span></span></span><audio preload="none" src="/audio/the-farmers-call.mp3"></audio></div>` : '';
+const songIcons = '<svg class="song-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="song-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" fill="currentColor"/></svg>';
+const songBtn = (cls, inner) => `<button type="button" class="song-btn ${cls}" aria-pressed="false" aria-label="Play ${SONG}, the MeatLookup theme song">${inner}</button>`;
+const songBar = '<span class="song-bar" aria-hidden="true"><span></span></span>';
+const songSide = songOn ? `<div class="song side-song">${songBtn('', songIcons)}<span class="song-txt"><span class="song-t">${SONG}</span><span class="song-s">Our theme song</span>${songBar}</span></div>` : '';
+const songTab = songOn ? songBtn('tab-song', `${songBar}${songIcons}<span>Song</span>`) : '';
 
 // ---------- template ----------
 const layout = fs.readFileSync(p('templates', 'layout.html'), 'utf8');
@@ -120,14 +125,14 @@ const BUILD = (() => {
   const short = `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${d}, ${y}`;
   return { v, short, label: `Version ${v.replace(/^v/, '')}, built ${MON[m - 1]} ${d}, ${y}` };
 })();
-const verMark = (cls) => `<!--stamp--><div class="${cls}"><span class="ver-num" aria-hidden="true">${esc(BUILD.v)}</span><span class="ver-date" aria-hidden="true">Built ${esc(BUILD.short)}</span><span class="sr-only">${esc(BUILD.label)}</span></div><!--/stamp-->`;
+const verMark = (cls, pre = '') => `<div class="${cls}">${pre}<!--stamp--><span class="ver-num" aria-hidden="true">${esc(BUILD.v)}</span><span class="ver-date" aria-hidden="true">Built ${esc(BUILD.short)}</span><span class="sr-only">${esc(BUILD.label)}</span><!--/stamp--></div>`;
 function navHtml(url) {
   const cur = sectionOf(url);
   const tabCur = cur === 'changes' || cur === 'cell' ? 'state' : cur;
-  const tabbar = `<nav class="tabbar" aria-label="Main">${TABS.map((t) => `<a href="${t.url}"${t.key === tabCur ? ' aria-current="page"' : ''}>${icon(t.icon)}<span>${t.name}</span></a>`).join('')}</nav>`;
+  const tabbar = `<nav class="tabbar" aria-label="Main">${TABS.map((t) => `<a href="${t.url}"${t.key === tabCur ? ' aria-current="page"' : ''}>${icon(t.icon)}<span>${t.name}</span></a>`).join('')}${songTab}</nav>`;
   const sideNav = `<a class="side-brand" href="/"><span class="side-logo">${icon('search')}</span>MeatLookup</a>
 <nav class="side-nav" aria-label="Sections">${SIDE_NAV.map((t) => `<a href="${t.url}"${t.key === cur ? ' class="on" aria-current="page"' : ''}>${icon(t.icon)}<span>${esc(t.name)}</span></a>`).join('')}</nav>`;
-  return { tabbar, sideNav, sideVer: verMark('side-ver'), phoneVer: verMark('ph-ver') };
+  return { tabbar, sideNav, sideVer: verMark('side-ver', songSide), phoneVer: verMark('ph-ver') };
 }
 // Sidebar section for page bodies (desktop only): rows = [{ name, url, n?, on? }]. Pass the result as page({ side }).
 function sideSec(title, rows) {
@@ -176,8 +181,7 @@ ${action ? `<a class="pg-act" href="${action.url}">${esc(action.name)}</a>` : ''
     dataDateLong: fmtDate(meta.dataDate),
     cssVersion, pagesCssVersion, jsVersion, bodyClass,
     scripts: scripts.map((s) => `<script src="/js/${s}?v=${jsVersion}" defer></script>`).join('\n'),
-    song: songHtml,
-    songScript: songOn ? `\n<script src="/js/song.js?v=${jsVersion}" defer></script>` : '',
+    songScript: songOn ? `\n<audio class="song-audio" preload="none" src="/audio/the-farmers-call.mp3"></audio><script src="/js/song.js?v=${jsVersion}" defer></script>` : '',
   });
   const file = url.endsWith('/') ? path.join(DIST, url, 'index.html') : path.join(DIST, url);
   writeFile(file, html);
