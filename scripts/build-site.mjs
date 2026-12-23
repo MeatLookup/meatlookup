@@ -10,6 +10,7 @@ import { facilityPage as facilityBody } from './lib/page-facility.mjs';
 import { animalListPage } from './lib/page-list.mjs';
 import { nearbyMap } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
+import { companyPages } from './lib/page-company.mjs';
 
 const cfg = loadConfig();
 const SITE = cfg.siteUrl.replace(/\/$/, '');
@@ -576,6 +577,8 @@ page('/search/', {
     jsonld: home.jsonld, bodyClass: 'home', side: home.side, body: home.body,
   });
 }
+
+for (const s of companyPages({ facilities, SITE })) page(s.url, s); // /company/ pages (lib/page-company.mjs)
 
 // ---------- saved (on this device only) ----------
 page('/saved/', {

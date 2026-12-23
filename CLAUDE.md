@@ -455,6 +455,28 @@ Animal squares use the group's first letter, not drawn animals.
 
 ---
 
+## Companies leaderboard, /company/ pages and Small vs big (2026-12-23, plan parts 6 and 6c)
+
+- `scripts/lib/companies.mjs`: `groupCompanies(facilities)` counts active plants by the company name on the USDA grant.
+  `normalizeCompany()` drops case, punctuation and legal suffixes (Inc., LLC, Co., Corp., Company, Ltd., LP); then
+  `data/company-aliases.json` joins hand-checked variants that carry the company's own name (Tyson Foods + Tyson
+  Fresh Meats, Koch Foods of X, Lineage Logistics PFS). **Never add parent ownership** (Pilgrim's Pride, Swift,
+  Hillshire, AdvancePierre, Keystone stay under their own names) and never merge a different business that shares a
+  word (Tyson Bros., Koch's Turkey Farm, Sugar Creek Meat Processing, Allen Harim). `makers` = plants FSIS lists for
+  slaughter or processing (activities or 360-day supplement fields), shown because cold storage companies (Lineage,
+  Americold) top the list with warehouse grants. New spellings that normalize the same need no alias entry.
+- `scripts/lib/home/leaderboard.mjs` `leaderboardSection(d)` (`#leaderboard`): top 20, a bar each, label "By company
+  name on USDA grants", footnote on ties at the cut and on ownership. CSS `static/css/home-leaderboard.css`.
+- `scripts/lib/page-company.mjs` `companyPages(d)`: `/company/` index plus `/company/<slug>/` for names with
+  `COMPANY_PAGE_MIN` (3) or more active plants (180 pages on 2026-12-23; 2+ would have been 519 thin pages). Plants by
+  state, the exact grant spellings, the not-parent-ownership notice, ItemList JSON-LD, crumbs Companies > name.
+  One call line in `build-site.mjs`; sitemap through `page()`.
+- `scripts/lib/home/sizes.mjs` `sizesSection(d)` (`#sizes`): active plants by the directory `size` field, Very small,
+  Small, Large and "Size not listed" (FSIS "N / A" or blank), one stacked bar, FSIS's definitions quoted from
+  `docs/Data-Documentation-MPI-Directory-Documentation.pdf` (size field), link to `#finder`. CSS `static/css/home-sizes.css`.
+
+---
+
 ## Analytics
 
 The Google tag (`googleTagId` in `site.config.json`, today GTM container `GTM-TJJ66G25`) is injected as the first

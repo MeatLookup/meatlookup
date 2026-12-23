@@ -1,0 +1,537 @@
+{
+  "about": "Company name spellings on USDA grants of inspection that are the same company, for the home leaderboard and /company/ pages (scripts/lib/companies.mjs). Names are compared after normalizing (case, punctuation, Inc., LLC, Co., Corp., Company, Ltd. and similar dropped), so each list needs one spelling per variant. Only names that carry the company's own name are grouped. Parent ownership is never added (Pilgrim's Pride, Swift, Hillshire, AdvancePierre and Keystone stay under their own names). Checked by hand against the 2026-12-23 directory.",
+  "groups": [
+    {
+      "name": "Americold",
+      "names": [
+        "Americold",
+        "Americold Logistics",
+        "Americold dba Nordic Logistics and Warehousing LLC",
+        "Americold Mullica Hill"
+      ]
+    },
+    {
+      "name": "Lineage Logistics",
+      "names": [
+        "Lineage Logistics",
+        "Lineage Logistcs",
+        "Lineage Logistics PFS",
+        "Lineage Logistics Services",
+        "Lineage Logistics MTC",
+        "Lineage Logistics HCS",
+        "Lineage Logistics SCS",
+        "Lineage Logistics - Vernon Area #2",
+        "Lineage Logistics - Vernon Area #8",
+        "Lineage Logistics Bedford Park 1, LLC",
+        "Lineage Logistics, LLC DBA Hanson Cold Storage Co."
+      ]
+    },
+    {
+      "name": "Tyson Foods",
+      "names": [
+        "Tyson Foods",
+        "Tyson Fresh Meats",
+        "Tyson Prepared Foods",
+        "Tyson Sales and Distribution",
+        "Tyson Processing Services",
+        "Tyson Refrigerated Processed Meats",
+        "Tyson Deli"
+      ]
+    },
+    {
+      "name": "Smithfield",
+      "names": [
+        "Smithfield Packaged Meats",
+        "Smithfield Fresh Meats",
+        "Smithfield Distribution"
+      ]
+    },
+    {
+      "name": "United States Cold Storage",
+      "names": [
+        "United States Cold Storage",
+        "United States Cold Storage of California",
+        "United States Cold Storage of CA",
+        "United States Cold Storage Wilmington"
+      ]
+    },
+    {
+      "name": "Pilgrim's Pride",
+      "names": [
+        "Pilgrim's Pride Corporation",
+        "Pilgrim's Pride Distribution Center"
+      ]
+    },
+    {
+      "name": "Cargill",
+      "names": [
+        "Cargill Meat Solutions",
+        "Cargill Food Distribution",
+        "Cargill Kitchen Solutions",
+        "Cargill Kitchens Solutions",
+        "Cargill Beef"
+      ]
+    },
+    {
+      "name": "Perdue Foods",
+      "names": [
+        "Perdue Foods",
+        "Perdue Foods, LLC Replenishment Center"
+      ]
+    },
+    {
+      "name": "US Foods",
+      "names": [
+        "US Foods",
+        "U.S. Foods",
+        "US Foods, DBA Stock Yards Meat Packing Co.",
+        "US Foods, Inc. d/b/a Stock Yards Meat Packing Company"
+      ]
+    },
+    {
+      "name": "Conagra Brands",
+      "names": [
+        "Conagra Brands",
+        "Conagra Brands (Conagra Foods Packaged Foods LLC)",
+        "Conagra Foods Packaged Foods",
+        "ConAgra Product Development Lab"
+      ]
+    },
+    {
+      "name": "Koch Foods",
+      "names": [
+        "Koch Foods",
+        "Koch Foods of Mississippi",
+        "Koch Foods of Alabama",
+        "Koch Foods of Ashland",
+        "Koch Foods of Cumming",
+        "Koch Foods of Gadsden",
+        "Koch Foods of Gainesville GA",
+        "Koch Foods of Mississippi-Morton Prepared"
+      ]
+    },
+    {
+      "name": "Swift Beef and Swift Pork",
+      "names": [
+        "Swift Beef Company",
+        "Swift Pork Company"
+      ]
+    },
+    {
+      "name": "JBS",
+      "names": [
+        "JBS USA",
+        "JBS Prepared Foods",
+        "JBS Prepared Foods - Booneville",
+        "JBS Prepared Foods - Swanton Facility",
+        "JBS Prepared Foods-Moberly Facility",
+        "JBS Prepared Foods-Tupelo Facility",
+        "JBS Souderton",
+        "JBS Green Bay",
+        "JBS Plainwell",
+        "JBS Tolleson"
+      ]
+    },
+    {
+      "name": "Sanderson Farms",
+      "names": [
+        "Sanderson Farms",
+        "Sanderson Farms (Processing Div)",
+        "Sanderson Farms Foods",
+        "Sanderson Farms Processing Inc. Tyler Processing Division"
+      ]
+    },
+    {
+      "name": "National Beef",
+      "names": [
+        "National Beef Packing",
+        "National Beef Ohio",
+        "National Beef Packing Food Service"
+      ]
+    },
+    {
+      "name": "Nestle",
+      "names": [
+        "Nestle USA",
+        "Nestle Prepared Foods",
+        "Nestle Professional",
+        "Nestle Professional North America",
+        "Nestle R&D Center",
+        "Nestle Culinary Innovation Center",
+        "Nestle USA - Prepared Foods Division"
+      ]
+    },
+    {
+      "name": "Kraft Heinz",
+      "names": [
+        "Kraft Heinz",
+        "Kraft Heinz Foods"
+      ]
+    },
+    {
+      "name": "Hormel Foods",
+      "names": [
+        "Hormel Foods",
+        "Hormel Foods Operations",
+        "Research & Development, Hormel Foods Corporate Services, LLC"
+      ]
+    },
+    {
+      "name": "Nor-Am Cold Storage",
+      "names": [
+        "Nor-Am Cold Storage",
+        "Nor-Am Ice & Cold Storage",
+        "Nor-Am Logistics",
+        "Nor-Am Logistics South"
+      ]
+    },
+    {
+      "name": "FreezPak Logistics",
+      "names": [
+        "FreezPak Logistics",
+        "FreezPak Logistics Suffolk",
+        "RSF Inc dba FreezPak Logistics",
+        "RSF Inc. \"DBA\" Freezpak Logistics",
+        "RSF, Inc., DBA FreezPak Logistics",
+        "Ray S. F., Inc DBA, FreezPak Logistics",
+        "Ray S.F., Inc., DBA, FreezPak Logistics"
+      ]
+    },
+    {
+      "name": "Sysco",
+      "names": [
+        "Sysco International Food Group",
+        "Sysco Food of Central Florida",
+        "Sysco Foodservices of Hampton Roads",
+        "Sysco Houston",
+        "Sysco South Florida",
+        "Sysco Western Minnesota"
+      ]
+    },
+    {
+      "name": "Buckhead Meat",
+      "names": [
+        "Buckhead Meat",
+        "Buckhead Beef",
+        "Buckhead Meat Midwest",
+        "Buckhead Meat Northeast",
+        "Buckhead Meat & Seafood Mid-Atlantic",
+        "Buckhead Meat & Seafood of Houston",
+        "Buckhead Meat and Seafood of Central Florida",
+        "Buckhead Meat of Denver",
+        "Buckhead Meat of San Antonio",
+        "Buckhead South Florida",
+        "Buckhead Meat Dallas a Sysco Company"
+      ]
+    },
+    {
+      "name": "House of Raeford",
+      "names": [
+        "House of Raeford",
+        "House of Raeford Farms",
+        "House of Raeford - Wallace Div",
+        "House of Raeford Farms of LA",
+        "House of Raeford Farms, Inc. dba Filet of Chicken",
+        "House of Raeford Vienna"
+      ]
+    },
+    {
+      "name": "Mar-Jac Poultry",
+      "names": [
+        "Mar-Jac Poultry",
+        "Mar-Jac Poultry-AL",
+        "Mar-Jac Poultry-MS"
+      ]
+    },
+    {
+      "name": "Monogram Foods",
+      "names": [
+        "Monogram Foods",
+        "Monogram Gourmet Foods",
+        "Monogram Gourmet",
+        "Monogram Meat Snacks",
+        "Monogram Appetizers",
+        "Monogram Frozen Foods",
+        "Monogram Prepared Meats",
+        "Monogram Snacks"
+      ]
+    },
+    {
+      "name": "Quirch Foods",
+      "names": [
+        "Quirch Foods",
+        "Quirch Foods California",
+        "Quirch Foods Carribean",
+        "Quirch Foods Florida",
+        "Quirch Foods Southeast"
+      ]
+    },
+    {
+      "name": "Brakebush",
+      "names": [
+        "Brakebush Brothers",
+        "Brakebush Hartwell",
+        "Brakebush Irving",
+        "Brakebush Mocksville"
+      ]
+    },
+    {
+      "name": "Agile Cold Storage",
+      "names": [
+        "Agile Cold Storage Macon",
+        "Agile Cold Storage Joliet",
+        "Agile Cold ATL NE",
+        "Agile Cold ATL NW",
+        "Agile Cold Claymont",
+        "Agile Cold Dallas",
+        "Agile Cold New Orleans"
+      ]
+    },
+    {
+      "name": "Arcadia Cold",
+      "names": [
+        "Arcadia Cold Jacksonville",
+        "Arcadia Cold Charleston",
+        "Arcadia Cold Chicago",
+        "Arcadia Cold Hazleton",
+        "Arcadia Cold Phoenix"
+      ]
+    },
+    {
+      "name": "Taylor Farms",
+      "names": [
+        "Taylor Farms",
+        "Taylor Farms Illinois",
+        "Taylor Farms New Jersey",
+        "Taylor Farms Florida",
+        "Taylor Farms New England",
+        "Taylor Farms Northwest",
+        "Taylor Farms Retail",
+        "Taylor Farms Southwest",
+        "Taylor Farms TX",
+        "Taylor Farms Tennessee North",
+        "Taylor Farm Pacific"
+      ]
+    },
+    {
+      "name": "Ajinomoto",
+      "names": [
+        "Ajinomoto Foods North America",
+        "Ajinomoto Health & Nutrition North America",
+        "Ajinomoto Toyo Frozen Noodle",
+        "Ajinomoto Windsor"
+      ]
+    },
+    {
+      "name": "Peco Foods",
+      "names": [
+        "Peco Foods",
+        "Peco Foods of Mississippi"
+      ]
+    },
+    {
+      "name": "Mountaire Farms",
+      "names": [
+        "Mountaire Farms",
+        "Mountaire Farms Inc. - NC Division"
+      ]
+    },
+    {
+      "name": "Reser's Fine Foods",
+      "names": [
+        "Reser's Fine Foods",
+        "Reser's Fine Foods dba Fresh Creative Foods"
+      ]
+    },
+    {
+      "name": "Gold Creek",
+      "names": [
+        "Gold Creek Processing",
+        "Gold Creek Foods",
+        "Gold Creek Foods LLC/Gold Creek Processing LLC"
+      ]
+    },
+    {
+      "name": "Sugar Creek",
+      "names": [
+        "Sugar Creek",
+        "Sugar Creek Packing"
+      ]
+    },
+    {
+      "name": "George's Processing",
+      "names": [
+        "George's Processing",
+        "George's Further Processing"
+      ]
+    },
+    {
+      "name": "Fresh Mark",
+      "names": [
+        "Fresh Mark Canton",
+        "Fresh Mark Cold Storage",
+        "Fresh Mark Massillon",
+        "Fresh Mark, Salem"
+      ]
+    },
+    {
+      "name": "F&S Fresh Foods",
+      "names": [
+        "F&S Fresh Foods",
+        "F&S Produce West",
+        "F&S Produce West LLC dba F&S Fresh Foods",
+        "F&S Produce Co."
+      ]
+    },
+    {
+      "name": "Blue Line Foodservice Distribution",
+      "names": [
+        "Blue Line Foodservice Distribution",
+        "Blue Line Food Service Distribution"
+      ]
+    },
+    {
+      "name": "Michael Foods",
+      "names": [
+        "Michael Foods",
+        "Michael Foods Egg Products Company",
+        "Michael Foods Egg Product Company Pilot Plant R&D"
+      ]
+    },
+    {
+      "name": "McLane",
+      "names": [
+        "McLane Foodservice",
+        "McLane Foodservices",
+        "McLane Classic Foods",
+        "McLane Global",
+        "Mclane Foodservice Distribution"
+      ]
+    },
+    {
+      "name": "Performance Food Group",
+      "names": [
+        "Performance Food Group",
+        "Performance Foodservice"
+      ]
+    },
+    {
+      "name": "Green Bay Dressed Beef",
+      "names": [
+        "Green Bay Dressed Beef",
+        "Green Bay Dressed Beef Cold Storage"
+      ]
+    },
+    {
+      "name": "Allen Brothers",
+      "names": [
+        "Allen Brothers",
+        "Allen Brothers - Texas"
+      ]
+    },
+    {
+      "name": "Central Storage & Warehouse",
+      "names": [
+        "Central Storage & Warehouse",
+        "Central Storage & Warhouse"
+      ]
+    },
+    {
+      "name": "Costco",
+      "names": [
+        "Costco Wholesale",
+        "Costco Wholesale Meat Plant",
+        "Costco Packaging 910"
+      ]
+    },
+    {
+      "name": "H-E-B",
+      "names": [
+        "H-E-B",
+        "HEB Fresh Plant",
+        "HEB Meat Plant"
+      ]
+    },
+    {
+      "name": "Whole Foods Market",
+      "names": [
+        "Whole Foods Market Connecticut Metro Kitchen",
+        "Whole Foods Market Maryland Metro Kitchen"
+      ]
+    },
+    {
+      "name": "Cold Link Logistics",
+      "names": [
+        "Cold Link Logistics Holland",
+        "Cold Link Logistics Sioux City",
+        "Cold Link Logistics Hattiesburg MS"
+      ]
+    },
+    {
+      "name": "Interstate Warehousing",
+      "names": [
+        "Interstate Warehousing",
+        "Interstate Warehousing Murfreesboro"
+      ]
+    },
+    {
+      "name": "Compass Group USA",
+      "names": [
+        "Compass Group USA",
+        "Compass Group USA dba MG Foods",
+        "Compass Group Canteen"
+      ]
+    },
+    {
+      "name": "Dakota Provisions",
+      "names": [
+        "Dakota Provisions",
+        "Dakota Provisions West"
+      ]
+    },
+    {
+      "name": "Little Colorado Meats",
+      "names": [
+        "Little Colorado Meats Mobile Slaughter Unit",
+        "Little Colorado Meats Processing"
+      ]
+    },
+    {
+      "name": "Lone Star Beef Processors",
+      "names": [
+        "Lone Star Beef Processors",
+        "Lone Star Beef Processors L.P."
+      ]
+    },
+    {
+      "name": "Pacific Coast Container",
+      "names": [
+        "Pacific Coast Container",
+        "Pacific Coast Containers",
+        "Pacific Transload Systems dba Pacific Coast Container"
+      ]
+    },
+    {
+      "name": "Home Food Services of PA",
+      "names": [
+        "Home Food Services of PA",
+        "Home Food Services of PA dba Agostino Foods"
+      ]
+    },
+    {
+      "name": "G&C Food Distributors",
+      "names": [
+        "G&C Food Distributors",
+        "G&C Food Distributors and Brokers",
+        "G&C Foods Distributor and Brokers"
+      ]
+    },
+    {
+      "name": "Gourmet Boutique",
+      "names": [
+        "Gourmet Boutique",
+        "Gourmet Boutique SAT"
+      ]
+    }
+  ]
+}
