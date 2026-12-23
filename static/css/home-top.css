@@ -46,3 +46,12 @@
   .hc3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hc3 > #finder { grid-column: auto; }
 }
+/* Finder animal row: one line that slides sideways when the column is narrow (owner 2026-12-23: "Chicken" stuck
+   out of the card at about 390 wide). Hidden scrollbar; search-main.js keeps the picked animal in view and fades
+   only the edge that has more (mask, so no colour is added). */
+#finder .seg { overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+#finder .seg::-webkit-scrollbar { display: none; }
+#finder .seg > label { flex: 1 0 auto; min-width: max-content; padding: 0 12px; white-space: nowrap; scroll-snap-align: start; }
+#finder .seg.seg-more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+#finder .seg.seg-more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); }
+#finder .seg.seg-more-l.seg-more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }

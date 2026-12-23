@@ -132,6 +132,28 @@
     var wantInput = want && finder.querySelector('input[name=animal][value="' + want.replace(/[^a-z-]/g, '') + '"]');
     if (wantInput) wantInput.checked = true;
     update();
+    // The animal row slides sideways when narrow: fade the edge with more, keep the picked animal in view
+    // (scrollLeft on the row only, so the page never moves).
+    var seg = finder.querySelector('.seg');
+    if (seg) {
+      var edges = function () {
+        var max = seg.scrollWidth - seg.clientWidth;
+        seg.classList.toggle('seg-more-l', seg.scrollLeft > 1);
+        seg.classList.toggle('seg-more-r', max - seg.scrollLeft > 1);
+      };
+      var reveal = function () {
+        var a = finder.querySelector('input[name=animal]:checked');
+        if (!a) return;
+        var r = seg.getBoundingClientRect(), b = a.parentNode.getBoundingClientRect(), pad = 28;
+        if (b.left < r.left + pad) seg.scrollLeft -= r.left + pad - b.left;
+        else if (b.right > r.right - pad) seg.scrollLeft += b.right - (r.right - pad);
+        edges();
+      };
+      seg.addEventListener('scroll', edges, { passive: true });
+      seg.addEventListener('change', reveal);
+      window.addEventListener('resize', reveal);
+      reveal();
+    }
     finder.addEventListener('submit', function (e) {
       e.preventDefault();
       var st = stateVal(), an = picked();
