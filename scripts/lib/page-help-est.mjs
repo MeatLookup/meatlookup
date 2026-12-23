@@ -56,13 +56,13 @@ function labelHtml() {
 <div class="he-pkg" aria-label="Made-up package label, example only" role="group">
 <p class="he-pkg-brand">Example Farms</p>
 <div class="he-pkg-body">
+<div class="he-pkg-legend"><div class="he-leg"><span class="he-leg-k">Inspection legend area</span><span class="mono he-leg-n">P-1234</span><span class="he-leg-x">Example only, not the real mark</span></div>${mk(1, TIPS[0].h)}</div>
 <div class="he-pkg-main">
 <p class="he-pkg-name">Boneless skinless chicken breasts</p>
 <p class="he-pkg-chip">Product of USA</p>
 <p class="he-pkg-date"><span>Use or freeze by</span><b>Jan 05 2027</b></p>
 <p class="he-pkg-wt">Net wt 1.52 lb · <span class="mono">P-1234</span> ${mk(2, TIPS[1].h)}</p>
 </div>
-<div class="he-pkg-legend"><div class="he-leg"><span class="he-leg-k">Inspection legend area</span><span class="mono he-leg-n">P-1234</span><span class="he-leg-x">Example only, not the real mark</span></div>${mk(1, TIPS[0].h)}</div>
 </div>
 <p class="he-pkg-foot">Keep refrigerated</p>
 </div>
