@@ -1,0 +1,6 @@
+/* Home box "Lab-grown meat in America" (scripts/lib/home/labgrown.mjs). Tokens from ds.css only. */
+.hs-labgrown .lg-card p { margin: 0 0 10px; font-size: 15px; }
+.hs-labgrown .lg-card p:last-child { margin-bottom: 0; }
+.hs-labgrown .lg-count b { font-size: 22px; }
+.hs-labgrown .lg-none { color: var(--text2); }
+.hs-labgrown .group + .group { margin-top: 12px; }

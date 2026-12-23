@@ -170,3 +170,23 @@ button.row-link:disabled { color: var(--text2); cursor: default; }
 @media (min-width: 900px) {
   table.plist a.fac, table.plist .c-phone a { display: inline-block; padding: 11px 0; margin: -11px 0; }
 }
+
+/* ---------- U.S. tile map (scripts/lib/usmap.mjs), used on the home page, /imports/ and /cell-cultured/ ---------- */
+.usmap { display: block; width: 100%; height: auto; margin: 4px 0 10px; }
+.usmap text { font: 700 14px/1 var(--font); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.usmap a rect { transition: opacity .15s; }
+.usmap a:hover rect, .usmap a:hover path { opacity: .82; }
+.usmap a:focus { outline: none; }
+.usmap a:focus-visible rect { stroke: var(--text); stroke-width: 3; }
+.usmap-small { max-width: 460px; }
+.mm-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--text); }
+.mm-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.mm-sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; flex: none; vertical-align: -2px; }
+.mm-sw-line { box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+.mm-n { color: var(--text2); }
+.im-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.im-jump .pill { font-size: 15px; }
+.im-st { scroll-margin-top: 12px; }
+.lg-key { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 0 0 8px; }
+.usmap g text { font-weight: 400; }
+.usmap-meat { max-width: 640px; }

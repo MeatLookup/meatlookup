@@ -1,0 +1,6 @@
+/* Home section "Where imported meat is checked" (scripts/lib/home/imports.mjs). Tokens from ds.css only;
+   map and legend rules are in pages.css (shared with /imports/). */
+.hs-imports .im-count { margin: 0 0 6px; font-size: 15px; }
+.hs-imports .im-count b { font-size: 22px; }
+.hs-imports .im-explain { margin: 10px 0 0; font-size: 15px; }
+.hs-imports .group + .group { margin-top: 12px; }

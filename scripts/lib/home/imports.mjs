@@ -1,0 +1,82 @@
+// Home section "Where imported meat is checked" (plan v3 section 6d) and the /imports/ list page.
+// Plants holding an "I" establishment number (official import inspection establishments) from the directory.
+// Map shading uses three count bands cut from the data (terciles of the non-zero state counts).
+// Usage: importsSection(d) for the home page; importsPages(d) -> [{ url, ...page() options }] for build-site.
+import { esc, loadConfig } from '../util.mjs';
+import { STATES, stateSlug } from '../states.mjs';
+import { usMap } from '../usmap.mjs';
+import { mapData, num, plural, row, hasI } from './maputil.mjs';
+
+// URL found in a web search of fsis.usda.gov on 2026-12-23 (page title "FSIS Import Procedures for Meat, Poultry
+// & Egg Products"); not fetched, FSIS blocks scripts.
+export const FSIS_IMPORT_URL = 'https://www.fsis.usda.gov/inspection/import-export/import-guidance/fsis-import-procedures-meat-poultry-egg-products';
+const EXPLAIN = 'Imported meat is re-inspected at these USDA-approved facilities before it can be sold in the U.S.';
+// Fill and ink per band, lightest first; ink measured 4.5:1 or better on each fill.
+const BANDS = [{ fill: '#f3d3c8', ink: '#1c1c1e' }, { fill: '#d9826b', ink: '#1c1c1e' }, { fill: '#b5452b', ink: '#ffffff' }];
+
+function importData(d) {
+  const { facilities } = mapData(d);
+  const list = facilities.filter(hasI).sort((a, b) => (a.stateName ?? '').localeCompare(b.stateName ?? '') || a.company.localeCompare(b.company));
+  const byState = {};
+  for (const f of list) if (f.state) (byState[f.state] ??= []).push(f);
+  // Band edges from the data: terciles of the non-zero counts.
+  const counts = Object.values(byState).map((x) => x.length).sort((a, b) => a - b);
+  const q = (t) => counts[Math.min(counts.length - 1, Math.floor(t * counts.length))];
+  const cut1 = q(1 / 3), cut2 = Math.max(cut1 + 1, q(2 / 3));
+  const band = (n) => (n <= cut1 ? 0 : n < cut2 ? 1 : 2);
+  const ranges = [[counts[0], cut1], [cut1 + 1, cut2 - 1], [cut2, counts[counts.length - 1]]]
+    .map(([a, b], i) => ({ ...BANDS[i], text: a >= b ? num(a) : `${num(a)}-${num(b)}`, used: counts.some((n) => band(n) === i) }));
+  return { list, byState, band, ranges };
+}
+
+function importMap({ byState, band, ranges }, linkTo) {
+  const svg = usMap({
+    label: 'Map: number of official import inspection plants in each state',
+    cls: 'usmap-small',
+    tile: (code) => {
+      const n = byState[code]?.length ?? 0;
+      if (!n) return { name: `${STATES[code]}: none` };
+      return { ...BANDS[band(n)], href: linkTo(code), name: `${STATES[code]}: ${plural(n, 'import inspection plant')}` };
+    },
+  });
+  const legend = `<ul class="mm-legend">${ranges.filter((r) => r.used).map((r) => `<li><span class="mm-sw mm-sw-line" style="background:${r.fill}" aria-hidden="true"></span>${r.text} plants</li>`).join('')}<li><span class="mm-sw mm-sw-line" style="background:#e9e9ee" aria-hidden="true"></span>None</li></ul>`;
+  return svg + legend;
+}
+
+const iNums = (f) => f.numbers.filter((n) => /^I/.test(n));
+
+export function importsSection(d) {
+  const data = importData(d);
+  const top = Object.entries(data.byState).sort((a, b) => b[1].length - a[1].length || STATES[a[0]].localeCompare(STATES[b[0]])).slice(0, 5);
+  const nStates = Object.keys(data.byState).length;
+  return `<section class="hs hs-imports" id="imports">
+<h2 class="sec-h">Where imported meat is checked</h2>
+<div class="group group-pad im-card">
+<p class="im-count"><b>${num(data.list.length)}</b> official import inspection plants in ${plural(nStates, 'state or territory', 'states and territories')}. Their EST numbers start with I.</p>
+${importMap(data, (code) => `/imports/#${stateSlug(code)}`)}
+<p class="im-explain">${EXPLAIN} <a href="${FSIS_IMPORT_URL}" rel="nofollow noopener" target="_blank">FSIS import procedures</a>.</p>
+</div>
+<div class="group">${top.map(([code, l]) => row({ url: `/imports/#${stateSlug(code)}`, title: STATES[code], val: num(l.length) })).join('')}${row({ url: '/imports/', title: 'All import inspection plants', sub: 'Listed by state' })}</div>
+</section>`;
+}
+
+export function importsPages(d) {
+  const data = importData(d);
+  const SITE = loadConfig().siteUrl.replace(/\/$/, '');
+  const codes = Object.keys(data.byState).sort((a, b) => STATES[a].localeCompare(STATES[b]));
+  const body = `<div class="pg-head"><h1>Import inspection plants</h1><p class="pg-sub">${plural(data.list.length, 'official import inspection plant')} in ${plural(codes.length, 'state or territory', 'states and territories')}, from FSIS's directory.</p></div>
+<div class="notice"><p>${EXPLAIN} These plants hold an EST number that starts with I. <a href="${FSIS_IMPORT_URL}" rel="nofollow noopener" target="_blank">FSIS import procedures</a>.</p></div>
+<div class="group group-pad im-card">${importMap(data, (code) => `#${stateSlug(code)}`)}</div>
+<nav class="im-jump" aria-label="States">${codes.map((c) => `<a class="pill" href="#${stateSlug(c)}">${esc(STATES[c])} <span class="mm-n">${data.byState[c].length}</span></a>`).join('')}</nav>
+${codes.map((c) => `<h2 class="sec-h im-st" id="${stateSlug(c)}">${esc(STATES[c])} (${data.byState[c].length})</h2>
+<div class="group">${data.byState[c].map((f) => row({ url: f.url, title: f.company, sub: [`EST. ${iNums(f).join(', ')}`, f.city].filter(Boolean).join(' · ') })).join('')}</div>`).join('\n')}
+<p class="group-foot">A plant can hold other EST numbers too; its page lists them all. <a href="/state/">Processors by state</a>.</p>`;
+  return [{
+    url: '/imports/',
+    title: `USDA Import Inspection Plants by State (${data.list.length})`,
+    description: `${data.list.length} official import inspection plants (EST numbers starting with I) in ${codes.length} states and territories, where FSIS re-inspects imported meat and poultry before it can be sold in the U.S.`,
+    crumbs: [{ name: 'Imports', url: '/imports/' }],
+    jsonld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Official import inspection plants', numberOfItems: data.list.length, itemListElement: data.list.slice(0, 100).map((f, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + f.url, name: f.company })) }],
+    body,
+  }];
+}

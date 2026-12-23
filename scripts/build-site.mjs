@@ -10,6 +10,8 @@ import { facilityPage as facilityBody } from './lib/page-facility.mjs';
 import { animalListPage } from './lib/page-list.mjs';
 import { nearbyMap } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
+import { importsPages } from './lib/home/imports.mjs';
+import { cellExplainerHtml } from './lib/home/labgrown.mjs';
 
 const cfg = loadConfig();
 const SITE = cfg.siteUrl.replace(/\/$/, '');
@@ -468,8 +470,12 @@ page('/cell-cultured/', {
   scripts: cell.length ? ['filters.js'] : [],
   body: `<h1>Cell-cultured meat and poultry facilities</h1>
 <p class="lede">Facilities with a USDA grant of inspection for cell-cultured (sometimes called lab-grown or cultivated) products.</p>
+${cellExplainerHtml()}
 ${cell.length ? facilityTable(cell, { filters: false }) : '<p>No facilities with a cell-cultured grant appear in this week\'s FSIS data.</p>'}`,
 });
+
+// ---------- imports (scripts/lib/home/imports.mjs) ----------
+for (const pg of importsPages({ facilities, groups: GROUPS, meta })) page(pg.url, pg);
 
 // ---------- recalls ----------
 const years = [...new Set(recalls.map((r) => r.year).filter(Boolean))].sort((a, b) => b - a);
