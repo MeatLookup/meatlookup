@@ -1,4 +1,4 @@
-// Local preview of dist/ that behaves like Cloudflare Pages (folder index.html, root 404.html).
+// Local preview of dist/ that behaves like GitHub Pages (folder index.html, root 404.html).
 //   node scripts/serve.mjs [port]
 import http from 'node:http';
 import fs from 'node:fs';

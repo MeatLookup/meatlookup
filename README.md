@@ -1,6 +1,6 @@
 # MeatLookup.com
 
-Static site (HTML, CSS, vanilla JS, JSON) on Cloudflare Pages, rebuilt every week by a GitHub Action
+Static site (HTML, CSS, vanilla JS, JSON) on GitHub Pages (custom domain meatlookup.com, DNS at Cloudflare), rebuilt every week by a GitHub Action
 from public USDA FSIS data. No server, no database, no framework, no runtime dependencies.
 
 ## Run it
@@ -49,7 +49,7 @@ with an honest User-Agent). Browsers work. Don't route around the block (proxies
 - **Schedule it:** `bash scripts/launchd/install.sh` (Tuesdays 9 AM; log in `~/Library/Logs/meatlookup-update.log`).
   `--remove` uninstalls it.
 - **GitHub Action** (`build.yml`) runs on pushes to `data/manual/**` (or by hand): checks, build, test-data guard,
-  Cloudflare deploy, state commit, IndexNow. It warns when the data is more than 14 days old.
+  GitHub Pages deploy, state commit, IndexNow. It warns when the data is more than 14 days old.
 - **Ask FSIS:** email fsis.webmaster@usda.gov about allowed automated downloads. `fsis-access-test.yml` re-tests access.
 
 ## Configuration
@@ -57,11 +57,14 @@ with an honest User-Agent). Browsers work. Don't route around the block (proxies
 - `site.config.json`: site URL, contact email, GA4 ID (blank = no analytics), FSIS URLs, file limit.
 - `data/aliases.json`: species columns → plain English + animal groups; activity names; size notes.
 - `data/suppress.json`: `hideAddress` / `remove` lists for removal requests (EST numbers).
-- GitHub secrets: `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `INDEXNOW_KEY`. Never put keys in the repo.
+- GitHub secret (optional): `INDEXNOW_KEY`. Never put keys in the repo.
+- GitHub Pages: Settings → Pages → Source "GitHub Actions", custom domain meatlookup.com. DNS at Cloudflare: apex A records
+  185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 and `www` CNAME `meatlookup.github.io`, all "DNS only".
 
 ## Changes from the blueprint
 
-- The state commit and the IndexNow ping run **after** the Cloudflare deploy, so a failed deploy
+- Hosting is GitHub Pages instead of Cloudflare Pages (`_headers` is ignored there; the file limit check stays as a size guard).
+- The state commit and the IndexNow ping run **after** the deploy, so a failed deploy
   doesn't advance the weekly diff and engines aren't pinged for pages that aren't live yet.
 - `search.js` is generated from `scripts/lib/est.mjs` so the browser and the build share one `normalizeEst()`.
 - The search box also matches company names when the input isn't an EST number.
