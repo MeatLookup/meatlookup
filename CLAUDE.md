@@ -666,19 +666,19 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
 | `../hero-field-1200/1680.webp` (in `static/img/`) | the whole 1680x720 field watercolour (source `field.png`), q80, 135 / 223 KB | Home hero (`heroImg()`) |
 
-- **Scene paintings** (owner, 2026-12-23): `static/img/scenes/<farm|processing|butcher|family>-480/960/1344.webp`,
+- **Scene paintings** (owner, 2026-12-23): `static/img/scenes/<farm|processing|butcher|family|port>-480/960/1344.webp`,
   5:2 strips (47 to 123 KB at 1344), made by `python3 -I scripts/scene-images.py <src-dir> static/img/scenes` from the
   owner's 1344x896 PNGs (kept in `~/Pictures/MeatLookup/scenes/`). `sceneBanner(name, eager)` in `art.mjs`, class
   `.art-banner.art-scene`. Used: home `label` section (butcher), `sizes` (processing), `finder` (farm), FAQ (family),
   all lazy; help pages through a `"scene"` key in their front matter, eager: find-est-number (butcher),
-  book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). They are
+  book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). Port (container ship, cranes, container stacks, a refrigerated truck; source `port.png`, centre y 450, full width): top of `/imports/` (eager) and the home imports section (lazy); its containers and truck carry garbled painted lettering ("CCLUG", "PIG CU" and the like) that stays readable at desktop size, since cropping it out would lose the cranes; the owner decides. The script skips any name whose PNG is not in the source folder. They are
   illustrations: never caption one as a real place, plant or business (the chalkboard and poster text is made-up).
 
 **Per-state banners (2026-12-23).** The owner painted one watercolour per state (sources 1344x896 PNG, outside the
 repo; done: every state but North Dakota, 49 states; `alaska-cabin.png`, `alaska-old.png`, `florida-old.png` and `massachusetts-spare.png` are earlier paintings, unused: Alaska (log cabin, glacier, caribou), Florida (farmhouse among palms and orange trees) and Massachusetts (colonial house, stone wall, gate) were repainted 2026-12-23).
 `python3 -I scripts/state-images.py <src-dir> static/img/states` trims 16 px of paper border on every side and cuts a
 3:1 strip around a centre y per state (the `STATES` map in the script), writing `<slug>-800.webp` and
-`<slug>-1280.webp` (q74, 32 to 118 KB; no 1600 since the sources are 1344 wide). The centre y keeps painted words and
+`<slug>-1280.webp` (q74, 25 to 118 KB; no 1600 since the sources are 1344 wide). The centre y keeps painted words and
 signatures (Arkansas, California, Delaware, Kansas names; Colorado, Connecticut, Georgia, Hawaii, Illinois, Maine, Maryland, Massachusetts signatures, all below y 820; Kentucky and Massachusetts paper edges at top and bottom also stay out; Michigan to Pennsylvania signatures, the New Hampshire name and the Montana name, all below y 800; the Oklahoma state label sits in the top right sky above y 115; the Rhode Island line of text, the Wyoming text along the top edge (rows 0 to 5) and the South Dakota, Utah, Vermont, Washington, Wyoming and Alaska signatures stay out too; Utah, like North Dakota, uses a `(centre y, side px)` pair, 8 px more off each side for its wider paper edge) out of
 every size; check each output by eye after changing one. `stateBanner(slug, name)` in `scripts/lib/art.mjs` uses the
 painting when both files exist at build time, else `farmBanner()`; the figure keeps the `art-farm` box (3:1 phones,

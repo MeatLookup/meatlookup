@@ -150,6 +150,7 @@ const SCENES = {
   processing: { alt: 'Watercolor painting of a bright processing room with workers in hairnets at steel tables', pos: '50% 60%' },
   butcher: { alt: 'Watercolor painting of a butcher counter with sausages in a glass case', pos: '50% 70%' },
   family: { alt: 'Watercolor painting of a family sharing a meal at an outdoor table', pos: '50% 40%' },
+  port: { alt: 'Watercolor of a container ship at a port with cranes and stacked shipping containers', pos: '50% 60%' },
 };
 // eager = the page's first image (help pages); home sections are further down, so lazy.
 export function sceneBanner(name, eager = false) {
