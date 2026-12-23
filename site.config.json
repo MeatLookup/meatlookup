@@ -1,7 +1,6 @@
 {
   "siteName": "MeatLookup",
   "siteUrl": "https://meatlookup.com",
-  "contactEmail": "contact@meatlookup.com",
   "fsis": {
     "directoryPage": "https://www.fsis.usda.gov/inspection/establishments/meat-poultry-and-egg-product-inspection-directory",
     "recallApi": "https://www.fsis.usda.gov/fsis/api/recall/v/1",

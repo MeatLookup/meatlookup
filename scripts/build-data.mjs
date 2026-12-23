@@ -235,7 +235,8 @@ for (const f of facilities) {
     estId: f.id || sget('id') || null,
     company: titleIfShouting(either('company').replace(/^\([^)]{1,60}\)\s*-\s*/, '')),
     dbas: [...new Set(f.rows.flatMap((x) => splitList(D.dbas ? x[D.dbas] : '')).concat(splitList(sget('dbas'))))].map(titleIfShouting).filter((d) => d && d !== either('company')),
-    street: either('street') || null,
+    // FSIS sometimes types an email into the address (M2539B): drop it, no email is ever printed on a page.
+    street: either('street').replace(/\s*\S+@\S+\.\S+/g, '').trim() || null,
     city: titleIfShouting(either('city')),
     state: st,
     stateName: st ? stateName(st) : null,
