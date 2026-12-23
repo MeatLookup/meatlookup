@@ -1,6 +1,5 @@
 /* Home v2 middle (owner's design v2, 2026-12-23): the three column cards (finder, recent recalls, this week in the
-   directory), each with a tall arched painting at its left, and Browse by state (tile map + top 10 list; phones:
-   the map, then the Browse rows). The home content runs up to 1180px wide on desktop. Tokens from ds.css. */
+   directory), each with a tall arched painting at its left. The Browse by state tile map is in home-map.css. The home content runs up to 1180px wide on desktop. Tokens from ds.css. */
 
 @media (min-width: 900px) { body.home .wrap { max-width: 1260px; } }
 
@@ -29,44 +28,6 @@
 .dot-purple { background: #6b4bb0; }
 @media (prefers-color-scheme: dark) { .dot-purple { background: #a58ae0; } }
 
-/* Browse by state: the tile map (12 x 9 grid), legend, top 10 list. */
-.hm { margin-top: 10px; }
-.hm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.hm-note { margin: 0; font-size: 13px; color: var(--text2); }
-.hm-map { container-type: inline-size; padding: 12px 10px 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
-.hm-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
-.hm-grid li { min-width: 0; }
-.hm-t { display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 5px; text-decoration: none; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.hm-t b { font-size: 10px; font-weight: 700; letter-spacing: .02em; }
-.hm-t span { display: none; font-size: 11px; }
-a.hm-t:hover { outline: 2px solid var(--text); outline-offset: -2px; }
-a.hm-t:focus-visible { outline: 3px solid var(--text); outline-offset: 1px; }
-.hm-0 { background: var(--field); color: var(--text2); }
-.hm-1 { background: #f8ebe5; color: #1c1c1e; }
-.hm-2 { background: #efc9bb; color: #1c1c1e; }
-.hm-3 { background: #dc967e; color: #1c1c1e; }
-.hm-4 { background: #a63d26; color: #fff; }
-.hm-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 2px 0; padding: 0; font-size: 12.5px; color: var(--text2); }
-.hm-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.hm-legend i { width: 12px; height: 12px; border-radius: 3px; }
-.hm-legend i.hm-1 { box-shadow: inset 0 0 0 1px #e6cfc5; }
-.hm-map > .hm-note { margin: 6px 2px 0; }
-.hm .mob-only > .sec-h { margin-top: 26px; }
-@media (prefers-color-scheme: dark) {
-  .hm-1 { background: #3a2d25; color: #f2ece2; }
-  .hm-2 { background: #5c3a2d; color: #f2ece2; }
-  .hm-3 { background: #8c4632; color: #fff; }
-  .hm-4 { background: #f0977b; color: #1c1915; }
-  .hm-legend i.hm-1 { box-shadow: inset 0 0 0 1px #5a4a3e; }
-}
-/* Counts inside the tiles once a tile is about 40px wide (the map box, not the window, decides). */
-@container (min-width: 520px) {
-  .hm-grid { gap: 5px; }
-  .hm-t { border-radius: 7px; }
-  .hm-t b { font-size: 12px; }
-  .hm-t span { display: block; margin-top: 2px; font-size: 11px; }
-}
-
 @media (min-width: 900px) {
   .hc3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; margin-top: 10px; }
   .hc3 > #finder { grid-column: 1 / -1; }
@@ -79,14 +40,7 @@ a.hm-t:focus-visible { outline: 3px solid var(--text); outline-offset: 1px; }
   .hx-body > .row + .row::before, .hc-recalls > li + li > .row::before { left: 2px; }
   .hc3 .finder-desk { margin-top: 8px; }
   .hc3 .seg > label { font-size: 13px; padding: 0 2px; }
-  .hm { margin-top: 18px; }
-  .hm-head .sec-h { margin-left: 4px; }
-  .hm-head .hm-note { margin-right: 4px; }
-  .hm-map { padding: 18px 16px 14px; }
 }
-@container (min-width: 640px) { .hm-t b { font-size: 12.5px; } }
-@media (min-width: 1100px) { .hm-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; } }
-@media (min-width: 900px) and (max-width: 1099px) { .hm-side { margin-top: 16px; } }
 /* Three columns once each gets about 360px; below that the finder spans the row. */
 @media (min-width: 1200px) {
   .hc3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

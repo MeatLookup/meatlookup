@@ -566,7 +566,7 @@ all states (top 6 plus All on phones, a 4-column grid on desktop), a visible FAQ
 JSON-LD (keep them identical), and Browse rows on phones. Desktop sidebar: Top states and About. State (`/state/<slug>/`): back "States", "Change" to `/state/`, tiles, animals with coloured letter
 squares (`ANIMAL_COLORS`), special cases (custom, religious, halal, kosher, largest), recent changes in the state
 (new grants and plants gone inactive in the 90 days before the data date, `RECENT_SINCE`), then every facility in
-the `listBlock` table (see "State and list page layout"). States index (`/state/`) is one grouped list. `/changes/` lists new grants of inspection
+the `listBlock` table (see "State and list page layout"). States index (`/state/`): see "States hub" below. `/changes/` lists new grants of inspection
 (`#new-grants`) and plants gone inactive (`#inactive`) in those 90 days, then the weekly diffs. `/saved/` (noindex,
 not in the sitemap) is filled by `static/js/saved.js` from `localStorage.ml_saved` = `[{k, n, c, u}]` newest first,
 written by the facility page bookmark; it stays on the device.
@@ -757,8 +757,8 @@ to bottom: the hero (`#lookup`), the "Where's the number?" strip (`.hw`), Start 
 state (`#states`, with the phone Browse rows `#browse` inside it), then `numbers`, `animals`, `meatmap`, `label`,
 `leaderboard`, `labgrown`, `sizes`, `imports`, `thisweek` (heading "Recalls and plant changes", the detailed lists),
 and the FAQ (same text as the FAQPage JSON-LD). Hero, strip, Start here and the arch helper are
-`scripts/lib/home/top.mjs`; the state map is `scripts/lib/home/statemap.mjs`. CSS: `home-hero.css` (hero, strip, Start
-here, animal cards), `home-top.css` (columns, map; also `body.home .wrap { max-width: 1260px }` from 900px, so the
+`scripts/lib/home/top.mjs`; the state map is `scripts/lib/home/statemap.mjs` (its `tileGrid()`/`mapLegend()` and CSS `home-map.css` are shared with `/state/`). CSS: `home-hero.css` (hero, strip, Start
+here, animal cards), `home-top.css` (columns; also `body.home .wrap { max-width: 1260px }` from 900px, so the
 home content runs to 1180px). Designed for the top nav with no sidebar: the hero band uses `var(--side-w, 0px)`, so it
 is full bleed whether or not a sidebar exists.
 
@@ -842,13 +842,9 @@ is full bleed whether or not a sidebar exists.
 - **This week** (`thisweek.mjs`): 5 newest recalls, 5 newest grants and 5 newest inactive plants (90 days). A
   recall links plants only when the notice lists an EST number: "Recall notice lists this EST number" (number match),
   "Possibly related (company name match)" (name match); a notice with no EST number says so and links no plant.
-- **Plants by state table moved to `/state/`** (2026-12-23, owner: "looks out of place" on home, and it repeated the
-  Browse by state map and top 10). `scripts/lib/state-table.mjs` (`stateTable(facilities, stateIndexItems)`) draws it
-  on the states hub in place of the old plain list: every state and territory, alphabetical, columns All, Slaughter
-  livestock, Slaughter poultry, Process only, Very small (state-page definitions), totals row, the definitions note.
-  CSS `static/css/state-hub.css` (linked from that page only): a white card, no inner scroll box, the header row
-  sticky (under the top bar from 900px); under 700px each state is a stacked row (name, "All N", then the four type
-  counts on one line, labels from `data-l`). The home map's "All 56 states & territories, A to Z" row links `/state/`.
+- **Plants by state table moved to `/state/`** (2026-12-23, owner: "looks out of place" on home): now the closed
+  "Plant types by state" `<details>` on the states hub (see "States hub" below). The home map's "All 56 states &
+  territories, A to Z" row links `/state/`.
 - **Finder state picker** (`static/js/statepick.js`, loaded from `homeCss()` with a content stamp, about 7.1 KB, 2.8 KB
   gzipped; CSS `home-statepick.css`, owner 2026-12-23: "i dont like the browser pull down"). The native selects stay
   in the HTML (the no-JS finder, and still the source of truth: a pick sets them and fires `change`, so
@@ -863,6 +859,42 @@ is full bleed whether or not a sidebar exists.
   are one filled accent button (48px, arrow at the end, hover/pressed `--accent-press`, focus ring). Measured on real
   pixels: Find text 6.05:1 light, 7.85:1 dark; list counts 4.83:1 (on the active row) light, 5.76:1 dark; CLS 0 and
   no overflow at 320, 390, 1440.
+
+## States hub `/state/` (design v2, 2026-12-23)
+
+Owner mockup "Processors by state · wide" ("redesign processor by state page"). `scripts/lib/state-hub.mjs`
+(`stateHubHero`, `stateHubMap`, `stateHubList`, `stateHubLd`, `statePoints`), called from the `page('/state/')` block
+in `build-site.mjs` (`bodyClass: 'state-hub'`, links `home-map.css` and `state-hub.css`, script `statehub.js`).
+
+- **Hero:** the owner's farm scene (`/img/scenes/farm-480/960/1344.webp`, eager, `fetchpriority="high"`, width/height
+  1344x538; also the "Book a processor" help hero and polaroid, no other painting was free) full bleed, 200px on
+  phones, 380px from 900px; a card over its bottom (-56px / -160px, max 620px): a plain stat chip "56 states &
+  territories · 7,260 plants" (rounded rectangle in `--accent-soft`, real counts: `stateIndexItems.length` and the sum
+  of their counts; the mockup's round badge was not drawn, it would read like the USDA mark), kicker "Directory", H1,
+  intro with the real count, the state box and "Use my location", a status line (`aria-live`), and the data line
+  "Counts are plants with an active grant of inspection · USDA data updated <date> · Independent site, not affiliated
+  with USDA or FSIS."
+- **State box** (`static/js/statehub.js`, about 5.5 KB): an input with `role="combobox"` over a listbox of all 56
+  (A to Z order, count per row, 44px rows); typing filters by name start, word start or postal code (accents and
+  punctuation folded); arrows/Home/End move, Enter or a tap opens `/state/<slug>/`, Escape closes. Without JS the form
+  submits to `#az` (the A to Z list). A light version of the finder picker idea; `statepick.js` is home-only (it drives
+  the finder's selects).
+- **Use my location:** the same geolocation call as `nearme.js` (asked only on tap). The script then downloads
+  `/data/state-points.json` (built by `statePoints()`: every active plant's coordinates rounded to 0.2 degrees,
+  de-duplicated, per state slug; about 30 KB, 8.5 KB gzipped, the same file for everyone) and opens the state of the
+  nearest point; over 300 miles from every plant it says so. The location never leaves the device. Hidden without
+  geolocation, and by a `<noscript>` style without JS.
+- **On the map:** `tileGrid()` + `mapLegend()` from `home/statemap.mjs` (same tiles, shades and legend as home; CSS
+  moved from `home-top.css` to `home-map.css`, linked on both pages); from 900px the top 10 rows, "Jump to the A to Z
+  list below" (`#az`) and the territories note beside it. Phones: the map with codes only; top 10 hidden.
+- **A to Z** (`#az`): three `.group` cards of 19 rows (name, count, chevron); the 50 states, D.C. and Puerto Rico by
+  name, then Guam, U.S. Virgin Islands, American Samoa, Northern Mariana Islands (`azOrder()`). Phones: one list.
+- **Plant types by state:** the old 6-column table (`state-table.mjs`, unchanged) in a closed `<details>` under the
+  list, since state pages do not show all five counts side by side.
+- **JSON-LD:** an ItemList of the 56 state pages (the page had none before); breadcrumbs from `page()` unchanged.
+- Measured 2026-12-23 (text made transparent, 10th percentile of the pixels under each text line, card, map, list and
+  open table; 390 and 1440): light 5.15:1 or better (the `--label` section heads), dark 6.56:1 or better. CLS 0 and
+  no horizontal overflow at 320, 390, 1024, 1440. Page 70 KB (9.9 KB gzipped).
 
 ## Home section: How to read a meat label (2026-12-23, plan v3 section 3/5)
 
@@ -902,7 +934,7 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `<name>-thumb.webp` (all ten, also hen-eggs and catfish) | 96x96 square, 2 to 3 KB, shown at 30px | State page "Find a processor by animal" rows (`animalIco`), home meatmap "Most plants by animal" rows, facility page "Animals" rows in place of the dot (egg products use hen-eggs, about 89 plants; "Catfish (Siluriformes)" uses catfish, about 98) |
 | `<name>-card.webp` (all ten) | 320x240 (4:3) crop on the animals, q76, 14 to 18 KB | Home animal cards (`cardImg()`, lazy, alt "Watercolor painting of ...") |
 | `<name>-card-128.webp` (all ten) | the card crop at 128x96, q78, 2.6 to 3.6 KB | Animal row tiles (2026-12-23): `thumbImg()` draws a 48px square, 12px radius (`.row-ico.ath`, `object-fit: cover`), srcset 128w + the 320w card, `sizes="64px"`, lazy, `alt=""` (the row text names the animal); state "Find a processor by animal", home meatmap and facility "Animals" rows. Rabbit (no painting) gets `animalTile()`, the letter on a colour in the same 48px tile. The `-thumb.webp` files are no longer used |
-| `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and of every state page without its own painting (`farmBanner()`, eager, high priority) |
+| `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | `farmBanner()` (eager, high priority); no longer on `/state/` (design v2 hub uses the farm scene) |
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
 | `home/thanks-farm-480/800/1280.webp` | owner's country-road farm watercolour (source `thanks-farm.png`, 1344x896): torn paper off the bottom (about 20 px), cropped 1344x672 (2:1, y 204 to 876) keeping the road, the truck, the cattle, the farmhouse, barns and silo; sides untouched; q80, 38 / 93 / 185 KB | Home "Thank you, farmers and ranchers" card (`thanksSection()` in `scripts/lib/home/thanks.mjs`, lazy, srcset, alt "Watercolor painting of a country road through farmland, with grazing cattle, a farmhouse and red barns") |
 | `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Full-bleed background of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, absolutely positioned behind the footer text under a 55% black overlay, `object-position: center bottom`, so nothing shifts when it loads; hidden in print |

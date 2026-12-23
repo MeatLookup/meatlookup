@@ -1,7 +1,7 @@
 // Render the static site into dist/ (blueprint §6, §7, §10).
 // Run only after check.mjs passes. On a full real build this also saves data/state/
 // (last-week counts + IDs, change history, page hashes for honest sitemap lastmod, recall cache).
-import { stateTable } from './lib/state-table.mjs';
+import { stateHubHero, stateHubMap, stateHubList, stateHubLd, statePoints } from './lib/state-hub.mjs';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -55,7 +55,7 @@ writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const facCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-facility.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js', 'statehub.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
 // Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
 // phone tab bar and a round play button with a progress ring in the desktop top bar. One <audio> (songScript) for
@@ -507,13 +507,21 @@ ${listBlock({
   });
 }
 
+// States hub (design v2, scripts/lib/state-hub.mjs): hero card, tile map, A to Z list. "Use my location" reads
+// /data/state-points.json (only after the visitor allowed location; the location stays on the device).
+const cssStamp = (f) => sha1(fs.readFileSync(p('static', 'css', f), 'utf8')).slice(0, 8);
+writeJSON(path.join(DIST, 'data', 'state-points.json'), statePoints(facilities, stateIndexItems), false);
 page('/state/', {
   title: 'USDA Meat & Poultry Processors by State',
   description: 'Find USDA-inspected meat, poultry and egg product facilities in every U.S. state and territory.',
   crumbs: [{ name: 'States', url: '/state/' }],
-  head: `\n<link rel="stylesheet" href="/css/state-hub.css?v=${sha1(fs.readFileSync(p('static', 'css', 'state-hub.css'), 'utf8')).slice(0, 8)}">`,
-  body: `${farmBanner()}<div class="pg-head"><h1>Processors by state</h1><p class="pg-sub">USDA-inspected meat, poultry and egg product facilities in ${stateIndexItems.length} states and territories.</p></div>
-${stateTable(facilities, stateIndexItems)}`,
+  jsonld: [stateHubLd(stateIndexItems, SITE)],
+  scripts: ['statehub.js'],
+  bodyClass: 'state-hub',
+  head: `\n<link rel="stylesheet" href="/css/home-map.css?v=${cssStamp('home-map.css')}">\n<link rel="stylesheet" href="/css/state-hub.css?v=${cssStamp('state-hub.css')}">`,
+  body: `${stateHubHero({ stateIndexItems, dataDate: fmtDate(meta.dataDate) })}
+${stateHubMap({ stateIndexItems, rowHtml })}
+${stateHubList({ stateIndexItems, facilities, rowHtml })}`,
 });
 
 // ---------- cell-cultured ----------
