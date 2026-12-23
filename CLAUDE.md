@@ -751,6 +751,12 @@ is full bleed whether or not a sidebar exists.
   left, body beside it; three across from 1200px, 900 to 1199px the finder spans the row. Finder, recalls and
   directory rows are as before (real data: 3 newest recalls, new grants and no longer listed in the 90 days before
   the data date, active cell-cultured grants). The directory card is desktop only.
+- **Thank you, farmers** (`thanksSection()` in `scripts/lib/home/thanks.mjs`, `home-thanks.css`, owner request
+  2026-12-23): a wide `.group` card between the three column cards and Browse by state. The owner's Iowa farm painting
+  (`/img/states/iowa-800/1280.webp`, lazy, width/height set; on top on phones, the left half from 900px; text never on
+  the painting), "Thank you, farmers and ranchers", two sentences of thanks, one counted fact (active plants with FSIS
+  size "Very small" and at least one slaughter species: 799 on 2026-12-23) and a "Find a processor near you" pill to
+  `/state/`. Measured on real pixels: light 5.99:1, dark 7.41:1 or better; CLS 0 and no overflow at 320, 390, 1440.
 - **Browse by state** (`stateMapSection()`): the shared `TILE_MAP` from `usmap.mjs` drawn as an HTML grid of links (12 x
   9, Puerto Rico and the Virgin Islands moved to the bottom row with Guam, the N. Mariana Islands and American Samoa),
   each tile shaded by active plant count: under 60 / 60 to 150 / 150 to 300 / over 300 (`hm-1` to `hm-4`; light

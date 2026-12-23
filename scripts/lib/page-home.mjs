@@ -5,6 +5,7 @@
 import { sceneBanner, sectionThumb } from './art.mjs';
 import { heroTop, whereStrip, startHere, archImg } from './home/top.mjs';
 import { stateMapSection } from './home/statemap.mjs';
+import { thanksSection } from './home/thanks.mjs';
 import fs from 'node:fs';
 import { esc, sha1 } from './util.mjs';
 import { icon, chev } from './icons.mjs';
@@ -143,6 +144,7 @@ export function homePage(ctx) {
 ${whereStrip()}
 ${startHere()}
 ${colsSec}
+${thanksSection(ctx)}
 ${statesSec}
 ${Object.values(parts).filter(Boolean).join('\n')}
 ${faqSec}`;
