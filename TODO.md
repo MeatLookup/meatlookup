@@ -32,7 +32,7 @@ when it is done; keep CLAUDE.md in step.
 | Ingredient pages ("What's in my meat?") from FSIS Directive 7120.1 Table 2 API | Not built: no code reads that API; only `fsis-access-test.yml` probes its URL. Planned month two. Likely blocked for scripts like the rest of FSIS: test first. |
 | ProcessorFinder.com redirect | Not built (owner step above). |
 | Spanish help pages | Not built: `templates/help/` has 6 English pages, no language handling. |
-| "My facilities" saved on the phone | Not built: no `localStorage` use in `static/js/`. |
+| "My facilities" saved on the phone | Partly built 2026-12-23: `/saved/` lists `localStorage.ml_saved` (`static/js/saved.js`); the bookmark button that writes it is on the facility page (redesign-pages branch). |
 | RSS for new recalls | Not built: `build-site.mjs` writes no feed. |
 | Links from EBTNearby help pages and QuizBuffet food-safety tests | Not built in those repos as far as this repo shows (cross-site work). |
 
@@ -56,10 +56,7 @@ when it is done; keep CLAUDE.md in step.
 
 | Fix | Where |
 |---|---|
-| **Broken link on `/recalls/` when recalls are stale**: the callout's href is the literal text `${cfg.fsis.recallsPage}` (a template literal inside a single-quoted string). Live today, since recalls are stale. | `scripts/build-site.mjs`, the `meta.recallsStale` line in the `/recalls/` page body. |
-| **Emoji on ~600 pages**: near-me button "Sort by distance from me" starts with a pushpin emoji (U+1F4CD). Remove the emoji (plain text, or an inline SVG if an icon is wanted). | `facilityTable` in `scripts/build-site.mjs`. |
-| **En dashes in visitor copy** (dash grep fails on 290 files): an en dash (U+2013) as the empty-cell placeholder, "bands 1 (en dash) 5". Use a plain hyphen or words ("not listed"). Decide whether to normalize dashes in FSIS data (for example "Kailua (en dash) Kona" in a Hawaii address). | `scripts/build-site.mjs` (size, phone and animals cells), `static/js/nearme.js` line 31, `templates/about/methodology.html`. |
-| **Contact email shown as visible text** on `/about/contact/`. Make it a `mailto:` link labeled "Contact us". | `templates/about/contact.html`. |
+| **FSIS data dashes**: our copy is clean since 2026-12-23, but FSIS's own data has an en dash ("Kailua (en dash) Kona", 5 Hawaii pages and `est-index.json`), so the dash grep still lists those. Decide whether to normalize dashes in FSIS data. | `scripts/build-data.mjs` (a cleanup rule) |
 | **Add the dash and test-data greps to the build** (fail on U+2014 and U+2013 in our own templates and strings), so they are not manual checks. | `build.yml` or a new `scripts/check-dist.mjs`. |
 | **README out of date**: says DNS records are "DNS only" (they are proxied today); README does not mention the inactive CSV or that `build:local` rewrites tracked `data/state/` files. | `README.md`. |
 | Split the two big build scripts into smaller files (owner's short-file rule). | `scripts/build-data.mjs` (516 lines), `scripts/build-site.mjs` (600 lines). |

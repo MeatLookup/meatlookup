@@ -1,0 +1,172 @@
+/* Page styles for the state + animal list (.pp-list) and the facility page (.pp-fac).
+   Tokens and shared components come from ds.css; nothing here redefines them. Breakpoint 900px = ds.css sidebar. */
+.ph-only { display: inline; }
+.dt-only { display: none; }
+@media (min-width: 900px) { .ph-only { display: none; } .dt-only { display: block; } }
+.no-m { margin: 0; }
+
+/* shared small buttons on these pages */
+.hbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--sep); background: var(--card); color: var(--accent); font: inherit; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.hbtn:hover { background: #f7f7fa; }
+.hbtn .ico { width: 18px; height: 18px; }
+.hbtn-icon { width: 44px; padding: 0; }
+.hbtn[aria-pressed="true"] .ico path, .icon-btn[aria-pressed="true"] .ico path { fill: currentColor; }
+.icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--accent); cursor: pointer; border-radius: 10px; }
+.icon-btn .ico { width: 22px; height: 22px; }
+.icon-btn:hover { background: #e9e9ee; }
+
+/* ---------- State + animal list ---------- */
+.list-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.list-head h1 { margin-bottom: 4px; }
+.head-btns { display: none; }
+.tiles-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.list-tools { margin: 10px 0 0; }
+.list-tools .pills { margin: 10px 0 0; }
+.list-tools .count-line { margin: 0; }
+.pp-list .notice { margin-top: 12px; }
+.list-wrap { margin-top: 0; }
+.pp-list .sec-h.count-line { margin-top: 18px; }
+
+table.plist { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.plist a.fac { color: var(--text); text-decoration: none; font-weight: 600; font-size: 17px; }
+table.plist .est { display: block; font-size: 14px; color: var(--text); }
+table.plist .c-city { color: var(--text2); }
+table.plist .c-phone a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+table.plist .c-dist { color: var(--text2); white-space: nowrap; }
+table.plist .chip { margin: 0 4px 4px 0; }
+table.plist .c-chev { color: var(--text3); width: 24px; }
+table.plist tr[hidden] { display: none; }
+
+/* Phones: each table row is a card row (flex, wrapping); the name link covers the whole row. */
+@media (max-width: 899.98px) {
+  table.plist, table.plist tbody { display: block; }
+  table.plist thead { display: none; }
+  table.plist tr { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; padding: 12px 34px 10px 16px; }
+  table.plist tr + tr::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--sep); }
+  table.plist tr:hover { background: #f7f7fa; }
+  table.plist td { display: block; padding: 0; }
+  table.plist .c-fac { flex: 1 1 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  table.plist a.fac::after { content: ""; position: absolute; inset: 0; }
+  table.plist a.fac:focus-visible { outline: none; }
+  table.plist a.fac:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 10px; }
+  table.plist .est { flex: none; font-weight: 600; font-size: 15px; }
+  table.plist .c-city { min-width: 0; font-size: 15px; margin-top: 2px; }
+  table.plist .c-dist { flex: 0 0 auto; margin-left: auto; font-size: 15px; margin-top: 2px; }
+  table.plist .c-dist[hidden] { display: none; }
+  table.plist td.c-tags, table.plist td.c-work { display: contents; }
+  table.plist .c-tags .chip, table.plist .c-work .chip { margin: 6px 0 0; column-gap: 0; }
+  table.plist .c-tags .chip { order: 4; } table.plist .c-work .chip { order: 5; }
+  table.plist tr { column-gap: 6px; }
+  table.plist .c-fac { order: 1; } table.plist .c-city { order: 2; flex: 1 0 100%; } table.plist .c-dist { order: 3; } table.plist .c-phone { order: 6; }
+  table.plist.has-dist .c-city { flex-basis: calc(100% - 90px); }
+  table.plist .c-work + .c-phone { display: none; }
+  table.plist .c-chev { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; }
+}
+@media (min-width: 900px) {
+  .head-btns { display: flex; gap: 8px; padding-top: 10px; }
+  .list-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .list-tools .seg { flex: none; }
+  .list-tools .seg > button { padding: 0 14px; }
+  .list-tools .pills { margin: 0; flex: 1 1 auto; overflow: visible; flex-wrap: wrap; }
+  .list-tools .count-line { margin-left: auto; font-size: 15px; }
+  .pp-list .sec-h.count-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+  .pp-list .notice { margin-bottom: 16px; }
+  table.plist th { text-align: left; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); padding: 14px 12px; border-bottom: 1px solid var(--sep); white-space: nowrap; }
+  table.plist td { padding: 14px 12px; border-bottom: 1px solid var(--sep); vertical-align: middle; }
+  table.plist tr:last-child td { border-bottom: 0; }
+  table.plist th:first-child, table.plist td:first-child { padding-left: 16px; }
+  table.plist .c-chev { display: none; }
+  table.plist .est { margin-top: 2px; }
+  table.plist th.c-dist, table.plist td.c-dist { text-align: right; padding-right: 16px; }
+  .tiles.dt-only { display: grid; margin-top: 12px; }
+  .list-tools .seg > button { white-space: nowrap; flex: 0 0 auto; }
+  table.plist { table-layout: fixed; }
+  table.plist th:nth-child(1) { width: 27%; } table.plist th:nth-child(2) { width: 19%; } table.plist th:nth-child(3) { width: 12%; }
+  table.plist th:nth-child(4) { width: 25%; } table.plist th:nth-child(5) { width: 17%; } table.plist th.c-dist { width: 92px; }
+  table.plist .chip { margin: 2px 4px 2px 0; }
+}
+
+/* ---------- Facility ---------- */
+.pp-fac .pg-nav .fac-tools { display: inline-flex; gap: 2px; }
+.fac-head { display: flex; gap: 14px; align-items: flex-start; margin: 4px 0 12px; }
+.fac-seal { flex: none; width: 76px; height: 76px; color: var(--text); }
+.fac-id { flex: 1; min-width: 0; }
+.fac-id h1 { font-size: 26px; margin: 2px 0 2px; }
+.fac-place { margin: 0; color: var(--text2); font-size: 15px; }
+.fac-place .mono { color: var(--text); }
+.fac-dba { margin: 4px 0 0; color: var(--text2); font-size: 13px; }
+.fac-nums-inline { display: none; }
+.fac-head .chips-row { margin-top: 8px; }
+.fac-head .chip { font-size: 14px; padding: 4px 10px; border-radius: 999px; }
+.dot-live { display: inline-block; width: 7px; height: 7px; margin: 0 6px 1px 0; vertical-align: middle; background: #2fa350; }
+.fac-recall-chip { display: none; }
+.fac-hbtns { display: none; }
+.fac-status { margin: 0 0 6px; font-size: 13px; color: var(--text2); }
+.fac-status:empty { display: none; }
+
+.num-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.num-card { background: var(--card); border-radius: var(--radius); padding: 9px 12px 10px; }
+.num-card span { display: block; font-size: 13px; color: var(--text2); }
+.num-card b { font-size: 18px; font-weight: 600; }
+.acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+.act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 62px; background: var(--card); border-radius: var(--radius); color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 500; }
+.act .ico { width: 22px; height: 22px; }
+.act:hover { background: #f7f7fa; }
+
+.fac-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.fac-grid > section { min-width: 0; }
+.row-val.acc { color: var(--accent); text-decoration: none; padding: 10px 0; margin: -10px 0; }
+.pp-fac .row-val { max-width: 60%; }
+.row-band { flex-wrap: wrap; }
+.row-band .band-bar { flex-basis: 100%; }
+.band-bar { display: flex; gap: 4px; padding: 2px 0 2px; }
+.band-bar i { flex: 1; height: 6px; border-radius: 3px; background: #e5e5ea; }
+.band-bar i.on { background: var(--accent); }
+.ok-ico { color: #1d7a3a; display: inline-flex; }
+.ok-ico .ico { width: 22px; height: 22px; }
+.grp-h { font-size: 15px; margin: 0 0 8px; }
+.pp-fac .recall-list { border-radius: 0; }
+.pp-fac .recall-list li { padding: 10px 0; }
+.pp-fac .group-pad + .group-pad { margin-top: 12px; }
+.pp-fac .group-foot p { margin: 0; font-size: 13px; color: var(--text2); }
+.pp-fac .group-foot.report-thanks { color: var(--text); font-weight: 500; }
+button.row-link:disabled { color: var(--text2); cursor: default; }
+.fac-more { margin-top: 10px; }
+
+/* desktop sidebar pieces (inside ds.css .side) */
+.side-search { background: var(--card); margin: 0 4px; }
+.side-search input { font-size: 15px; }
+.side-results { margin: 8px 4px 0; font-size: 14px; }
+.side-results ul { border-radius: 10px; }
+.side-results li { padding: 8px 10px; }
+.side-row-2 { padding-top: 6px; padding-bottom: 6px; }
+.side-sub { display: block; font-size: 12px; color: var(--text2); }
+
+@media (min-width: 900px) {
+  .pp-fac .pg-nav .fac-tools { display: none; }
+  .fac-head { align-items: center; flex-wrap: wrap; gap: 12px 18px; margin: 6px 0 8px; }
+  .fac-id { flex: 1 1 280px; }
+  .fac-seal { width: 96px; height: 96px; }
+  .fac-id h1 { font-size: 36px; }
+  .fac-place { font-size: 17px; }
+  .fac-nums-inline { display: inline; }
+  .fac-recall-chip { display: inline; }
+  .fac-hbtns { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; align-self: flex-start; margin: 8px 0 0 auto; }
+  .num-cards, .acts { display: none; }
+  .fac-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start;
+    grid-template-areas: "contact insp" "animals act" "animals rec" "help rec"; }
+  .g-contact { grid-area: contact; } .g-insp { grid-area: insp; } .g-act { grid-area: act; }
+  .g-animals { grid-area: animals; } .g-recalls { grid-area: rec; } .g-help { grid-area: help; }
+  .g-recalls .sec-h, .g-act .sec-h { margin-top: 26px; }
+  .g-help.report { margin-top: 0; }
+}
+
+@media print {
+  .acts, .fac-hbtns, .fac-tools, .head-btns, .list-tools, .side-search { display: none !important; }
+  table.plist .c-phone { display: block !important; }
+  table.plist tr[hidden] { display: flex !important; }
+}
+.pp [hidden] { display: none !important; }
+@media (min-width: 900px) {
+  table.plist a.fac, table.plist .c-phone a { display: inline-block; padding: 11px 0; margin: -11px 0; }
+}

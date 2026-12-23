@@ -13,37 +13,33 @@
 <meta property="og:url" content="{{canonical}}">
 <meta property="og:type" content="website">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/ds.css?v={{cssVersion}}">
 <link rel="stylesheet" href="/css/site.css?v={{cssVersion}}">
+<link rel="stylesheet" href="/css/pages.css?v={{pagesCssVersion}}">
+<meta name="theme-color" content="#f2f2f7">
 {{{jsonld}}}
 </head>
 <body class="{{bodyClass}}">
 {{{fixtureBanner}}}
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="wrap header-row">
-    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">◆</span> MeatLookup</a>
-    <form class="header-search" action="/search/" method="get" role="search" data-est-search>
-      <label class="sr-only" for="hq">EST number</label>
-      <input id="hq" name="q" type="search" inputmode="text" autocomplete="off" placeholder="EST number, e.g. P-1234">
-      <button type="submit">Look up</button>
-    </form>
-  </div>
-  <div class="wrap notice">Independent site. Not affiliated with USDA or FSIS.</div>
-</header>
-{{{breadcrumbs}}}
+<aside class="side" aria-label="Site">
+{{{sideNav}}}
+{{{side}}}
+</aside>
 <main id="main" class="wrap">
+<p class="disclaimer">Independent site. Not affiliated with USDA or FSIS.</p>
+{{{breadcrumbs}}}
 {{{body}}}
-</main>
 <footer class="site-footer">
-  <div class="wrap">
-    <p class="updated"><!--stamp-->USDA data updated {{dataDateLong}}<!--/stamp--> · Source: USDA FSIS public data</p>
-    <nav aria-label="Footer">
-      <a href="/state/">Processors by state</a> · <a href="/recalls/">Recalls</a> · <a href="/changes/">New &amp; closed</a> · <a href="/cell-cultured/">Cell-cultured</a> · <a href="/help/">Help</a> · <a href="/about/methodology/">Methodology</a> · <a href="/about/disclaimer/">Disclaimer</a> · <a href="/about/privacy/">Privacy</a> · <a href="/about/contact/">Contact</a>
-    </nav>
-    <p class="fineprint">MeatLookup is an independent site. Not affiliated with USDA or FSIS. Information comes from public FSIS datasets and can be out of date. Call a facility to check availability and prices.</p>
-    <p class="fineprint">This site uses Google Analytics, which sets cookies, to count visits. <a href="/about/privacy/">Privacy and opt-out</a>.</p>
-  </div>
+  <p class="updated"><!--stamp-->USDA data updated {{dataDateLong}}<!--/stamp--> · Source: USDA FSIS public data. Call a facility to check availability and prices.</p>
+  <nav aria-label="Footer">
+    <a href="/state/">Processors by state</a><a href="/recalls/">Recalls</a><a href="/changes/">New &amp; closed</a><a href="/cell-cultured/">Cell-cultured</a><a href="/help/">Help</a><a href="/about/methodology/">Methodology</a><a href="/about/disclaimer/">Disclaimer</a><a href="/about/privacy/">Privacy</a><a href="/about/contact/">Contact us</a>
+  </nav>
+  <p class="fineprint">MeatLookup is an independent site. Not affiliated with USDA or FSIS. Information comes from public FSIS datasets and can be out of date.</p>
+  <p class="fineprint">This site uses Google Analytics, which sets cookies, to count visits. <a href="/about/privacy/">Privacy and opt-out</a>.</p>
 </footer>
+</main>
+{{{tabbar}}}
 <script src="/js/search.js?v={{jsVersion}}" defer></script>
 {{{scripts}}}
 </body>
