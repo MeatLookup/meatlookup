@@ -56,7 +56,7 @@ with an honest User-Agent). Browsers work. Don't route around the block (proxies
 
 ## Configuration
 
-- `site.config.json`: site URL, contact email, GA4 ID (blank = no analytics), FSIS URLs, file limit.
+- `site.config.json`: site URL, contact email, `googleTagId` (Google tag: `GTM-…` container or `G-…` GA4 ID; blank = no analytics; never loaded on /search/), FSIS URLs, file limit.
 - `data/aliases.json`: species columns → plain English + animal groups; activity names; size notes.
 - `data/suppress.json`: `hideAddress` / `remove` lists for removal requests (EST numbers).
 - GitHub secret (optional): `INDEXNOW_KEY`. Never put keys in the repo.

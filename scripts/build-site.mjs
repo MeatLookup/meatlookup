@@ -51,8 +51,14 @@ function render(tpl, data) {
     .replace(/\{\{\{(\w+)\}\}\}/g, (_, k) => data[k] ?? '')
     .replace(/\{\{(\w+)\}\}/g, (_, k) => esc(data[k] ?? ''));
 }
-const analytics = cfg.ga4Id && SAVE_STATE
-  ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(cfg.ga4Id)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(cfg.ga4Id)}',{allow_google_signals:false,allow_ad_personalization_signals:false});</script>`
+// Google tag from site.config.json "googleTagId": a GTM-… container (gtm.js) or a G-… GA4 ID (gtag.js).
+// Only on real builds. Google signals and ad personalization are off. Never on /search/ (its URL holds what people typed).
+const tagId = cfg.googleTagId || cfg.ga4Id || '';
+const analytics = tagId && SAVE_STATE
+  ? (/^GTM-/.test(tagId)
+    ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${esc(tagId)}"></script>`
+    : `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(tagId)}"></script>`)
+    + `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false});${/^G-/.test(tagId) ? `gtag('config','${esc(tagId)}');` : ''}</script>`
   : '';
 
 const sitemap = [];
@@ -73,7 +79,7 @@ function page(url, { title, description, body, crumbs = [], jsonld = [], scripts
     canonical: SITE + (canonical ?? url),
     robots: noindex || meta.fixture ? '<meta name="robots" content="noindex">' : '',
     jsonld: [bc, ...jsonld].map(ld).join('\n'),
-    analytics,
+    analytics: url === '/search/' ? '' : analytics,
     fixtureBanner: meta.fixture ? '<div class="fixture-banner">TEST DATA: built from fake fixtures, not real USDA data. Do not deploy.</div>' : '',
     breadcrumbs,
     body,
