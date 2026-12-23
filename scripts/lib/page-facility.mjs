@@ -1,22 +1,33 @@
-// Facility page body + sidebar (layout 2026-12-23, owner mockups "Facility · wide" and "Facility · Barry's Barbeque").
+// Facility page body + sidebar (layout v2 2026-12-23, owner mockups "Facility · wide-2" and "Facility · Barry's Barbeque-2").
 // Every value comes from data/out; a block with no data behind it is left out. CSS: static/css/lay-facility.css
 // (class prefix fx-), linked only on facility pages through page({ head }).
 import { esc, fmtDate, fmtPhone } from './util.mjs';
 import { icon, chev } from './icons.mjs';
-import { thumbImg, speciesArtKey, ANIMAL_ART } from './art.mjs';
+import { speciesArtKey, ANIMAL_ART } from './art.mjs';
 
 const PREFIX = { M: 'Meat', P: 'Poultry', G: 'Egg products', I: 'Import', V: 'Voluntary' };
 export const SIZE_CHIP = { 'Very small': 'chip-vsmall', Small: 'chip-small', Large: 'chip-large' };
-// Dot colours per animal group with no painting (decorative; the label always carries the meaning).
-const DOT = { rabbit: '#9c8fb5' };
+// Dot colour per animal row (decorative; the label always carries the meaning). Keys: group slug or speciesArtKey.
+const DOT = { beef: '#a8432a', pork: '#de8a8f', lamb: '#b49a6a', goat: '#8e8e93', bison: '#6e4a32', chicken: '#d4a02a', turkey: '#b8662f', duck: '#4f8db0', rabbit: '#9c8fb5', eggs: '#e0bd52', catfish: '#5b8193' };
 const RELIGIOUS = { halal: 'Halal (religious) slaughter exemption', kosher: 'Kosher (religious) slaughter exemption', religious: 'Religious slaughter exemption' };
 
-// Header picture. Deliberately NOT the USDA mark of inspection (CLAUDE.md hard rule): no round seal, no
-// "U.S. INSPECTED", no "USDA". The owner's painting of the plant's main animal, else a plain rounded EST-number tile.
-function headArt(f, group) {
+// Header badge. Deliberately NOT the USDA mark of inspection (CLAUDE.md hard rule): no round seal, no
+// "U.S. INSPECTED", no "USDA". A plain rounded-square tile with "EST." and the number (the painting has its own card).
+const headArt = (f) => `<span class="fx-art fx-tile" aria-hidden="true"><small>EST.</small><b class="mono">${esc(f.primary)}</b></span>`;
+
+// Painting card (first image of the page: eager, high priority). The plant's main animal painting; no animal: the
+// port scene for import (I) numbers, else the processing room. Illustrations, never a picture of this plant.
+// Scene alts copied from art.mjs SCENES (not exported there).
+const SCENES = {
+  processing: { alt: 'Watercolor painting of a bright processing room with workers in hairnets at steel tables', pos: '50% 60%' },
+  port: { alt: 'Watercolor of a container ship at a port with cranes and stacked shipping containers', pos: '50% 60%' },
+};
+function picCard(f, group) {
   const a = group && ANIMAL_ART[group];
-  if (a) return `<img class="fx-art" src="/img/animals/${a.file}-card-128.webp" srcset="/img/animals/${a.file}-card-128.webp 128w, /img/animals/${a.file}-card.webp 320w" sizes="96px" width="96" height="96" alt="" decoding="async">`;
-  return `<span class="fx-art fx-tile" aria-hidden="true"><small>EST.</small><b class="mono">${esc(f.primary)}</b></span>`;
+  const scene = /^I/.test(f.primary) ? 'port' : 'processing';
+  const src = (w) => a ? `/img/animals/${a.file}-${w}.webp` : `/img/scenes/${scene}-${w}.webp`;
+  const { alt, pos } = a ?? SCENES[scene];
+  return `<figure class="fx-pic"><img src="${src(960)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="(min-width: 900px) 620px, calc(100vw - 24px)" width="1344" height="538" alt="${esc(alt)}" style="object-position:${pos}" fetchpriority="high" decoding="async"></figure>`;
 }
 
 const bandBar = (n) => `<span class="fx-band" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</span>`;
@@ -52,9 +63,8 @@ function animalRows(f, groupLabel) {
     }
   }
   return [...rows.values()].map((r) => {
-    const art = speciesArtKey(r.group, r.label);
-    const pic = (art && thumbImg(art)) || `<span class="dot" style="background:${DOT[r.group] ?? '#8e8e93'}" aria-hidden="true"></span>`;
-    return `<li class="row">${pic}<span class="row-main"><span class="row-title">${esc(r.label)}</span>${r.kinds.size > 1 ? `<span class="row-sub">${esc([...r.kinds].join(', '))}</span>` : ''}</span><span class="row-val">${['Slaughter', 'Processing'].filter((w) => r.work.has(w)).join(' · ')}</span></li>`;
+    const art = r.group || speciesArtKey(null, r.label);
+    return `<li class="row"><span class="fx-dot" style="background:${DOT[art] ?? '#8e8e93'}" aria-hidden="true"></span><span class="row-main"><span class="row-title">${esc(r.label)}</span>${r.kinds.size > 1 ? `<span class="row-sub">${esc([...r.kinds].join(', '))}</span>` : ''}</span><span class="row-val">${['Slaughter', 'Processing'].filter((w) => r.work.has(w)).join(' · ')}</span></li>`;
   }).join('');
 }
 
@@ -130,7 +140,7 @@ ${meta.recallsStale ? '<p class="group-foot">Recalls were not refreshed at the l
   const body = `<div class="pp fx">
 ${topNav(back, crumbsHtml, f, cityLine)}
 <header class="fx-head">
-  ${headArt(f, mainGroup)}
+  ${headArt(f)}
   <div class="fx-id">
     <h1>${esc(f.company)}</h1>
     <p class="fx-place">${esc(place)}${f.county ? ` · ${esc(f.county)} County` : ''}<span class="fx-dt"> · ${numsInline(f)}</span></p>
@@ -145,6 +155,8 @@ ${topNav(back, crumbsHtml, f, cityLine)}
   </div>
 </header>
 <p class="fx-status" data-share-status aria-live="polite"></p>
+<div class="fx-grid">
+<div class="fx-col">${picCard(f, mainGroup)}${contact}${acts}</div>
 ${numCards(f)}
 <nav class="fx-acts" aria-label="Actions">
   ${phone ? tile(`tel:${phone.tel}`, 'phone', 'Call') : ''}
@@ -152,8 +164,6 @@ ${numCards(f)}
   ${tile('#recalls', 'alert', 'Recalls')}
   ${tile('#report', 'flag', 'Report')}
 </nav>
-<div class="fx-grid">
-<div class="fx-col">${contact}${acts}</div>
 <div class="fx-col">${insp}${recallsSec}</div>
 <div class="fx-col">${animals}${help}</div>
 </div>
@@ -175,7 +185,7 @@ export function inactiveFacilityPage(f, ctx) {
   const body = `<div class="pp fx fx-gone">
 ${topNav(back, crumbsHtml, f, cityLine)}
 <header class="fx-head">
-  ${headArt(f, null)}
+  ${headArt(f)}
   <div class="fx-id">
     <h1>${esc(f.company)}</h1>
     <p class="fx-place">${esc(place)}${f.county ? ` · ${esc(f.county)} County` : ''}<span class="fx-dt"> · ${numsInline(f)}</span></p>
@@ -187,10 +197,9 @@ ${topNav(back, crumbsHtml, f, cityLine)}
   </div>
 </header>
 <p class="fx-status" data-share-status aria-live="polite"></p>
-${numCards(f)}
 <p class="callout fx-callout"><strong>No longer active.</strong> FSIS lists this establishment as inactive${f.inactiveDate ? ` since ${fmtDate(f.inactiveDate)}` : ''}. A package with this number was made while the plant was still operating. FSIS can give a number to a different plant later, so check the date on your package.</p>
 <div class="fx-grid">
-<div class="fx-col">${sec('g-insp', '', 'Inspection details', `<ul class="group">
+<div class="fx-col">${picCard(f, null)}${sec('g-insp', '', 'Inspection details', `<ul class="group">
 ${f.size ? row('Size', esc(f.size)) : ''}
 ${f.grantDate ? row('First inspected', fmtDate(f.grantDate)) : ''}
 ${f.inactiveDate ? row('Inactive since', fmtDate(f.inactiveDate)) : ''}
@@ -198,6 +207,7 @@ ${f.city ? row('City', esc(cityLine(f))) : ''}
 ${f.county ? row('County', esc(f.county)) : ''}
 </ul>
 ${f.reusedNumbers?.length ? `<p class="group-foot">Its former number${f.reusedNumbers.length > 1 ? 's' : ''} ${f.reusedNumbers.map((n) => `<a href="/est/${n.toLowerCase()}/">${esc(n)}</a>`).join(', ')} now belong${f.reusedNumbers.length > 1 ? '' : 's'} to an active establishment.</p>` : ''}`)}</div>
+${numCards(f)}
 ${f.activities.length ? `<div class="fx-col">${sec('g-act', '', 'Activities when it closed', `<div class="group group-pad"><p class="chips-row no-m">${f.activities.map((a) => `<span class="chip">${esc(a)}</span>`).join('')}</p></div>`)}</div>` : ''}
 <div class="fx-col">${sec('g-recalls', 'recalls', 'Recalls', linked.length ? `<div class="group group-pad"><ul class="recall-list">${linked.map((x) => recallItem(x.r, { showFacilities: false })).join('')}</ul></div><div class="group-foot">${RECALL_NOTE}</div>`
     : `<ul class="group"><li class="row"><span class="fx-ok">${icon('check')}</span><span class="row-main">No recalls matched</span></li></ul><p class="group-foot">Matched on EST. ${andList(f.numbers.map(esc))} in FSIS recall notices.</p>`)}</div>

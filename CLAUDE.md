@@ -245,18 +245,24 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
   only after "Use my location" and a location; the location never leaves the device. Desktop sidebar: "<State> · by
   animal" (counts, current one `.on`) and "Special cases". The four number cards are this animal's numbers, not the state's.
   The notice keeps the hard-rule sentence "Call to check availability and prices". No Map button: the site has no map.
-- **Facility page** (`/est/<primary>/`, layout 2026-12-23, owner mockups "Facility · wide" and "Facility · Barry's
-  Barbeque"): header picture is the owner's painting of the plant's main animal (`mainGroup` in `build-site.mjs`:
-  first slaughtered group, else first processed), else a plain rounded-square tile with "EST." and the number. **Never
-  draw a round seal, "U.S. INSPECTED", "USDA" or any department wording there**: that imitates the USDA mark of
-  inspection (hard rule); the owner's mockup showed one and it was left out on purpose. Then the name (h1), "City,
+- **Facility page** (`/est/<primary>/`, v2 look 2026-12-23, owner mockups "Facility · wide-2" and "Facility · Barry's
+  Barbeque-2"): the header badge is always a plain rounded-square tile with "EST." and the primary number (dark
+  outline, no painting: the painting has its own card). **Never draw a round seal, "U.S. INSPECTED", "USDA" or any
+  department wording there**: that imitates the USDA mark of inspection (hard rule); the owner's mockup showed one and
+  it was left out on purpose. Painting card (`picCard`, `.fx-pic`, first image: eager, `fetchpriority="high"`, 480/960/
+  1344 srcset, 2:1 on phones, 3:2 on desktop, `object-fit: cover`): the owner's painting of the plant's main animal
+  (`mainGroup` in `build-site.mjs`: first slaughtered group, else first processed); no animal: the `port` scene for an
+  import (I) primary, else `processing` (inactive pages too). It sits at the top of the left desktop column and right
+  under the header on phones (`order`). Cards in `.fx` get a hairline `--sep` border and a light shadow (v2). Animal
+  rows use a coloured dot per animal (`DOT` in `page-facility.mjs`, decorative) instead of painting thumbnails, as in
+  the v2 mockup; "Slaughter · Processing" stays on one line. Nearby cards are 4 across from 900px. Then the name (h1), "City,
   State · County County" (desktop adds "Meat <mono>M1234</mono> · Poultry ..."), chips (size, Active, New, and on
   desktop the recall status and Custom-exempt). Desktop buttons: Call (accent filled, the phone number), Directions
   (Google Maps search of company + street, or company + city when the street is hidden), Save (labelled), Share.
   Phones: back link (crumb parent), share and save icons, number cards, tiles Call / Directions / Recalls / Report.
   Body: three column wrappers (`.fx-col`: Contact + Approved activities | Inspection details + Recalls | Animals +
-  Help us keep it right) laid out as a 3-column grid when the page is 840px or wider (container query on `.fx`); below
-  that the wrappers are `display: contents` and the sections follow the phone mockup order with `order`. Then
+  Help us keep it right) laid out as a 3-column grid from 900px (designed for the full-width top-nav layout up to
+  about 1180px; buttons move to the right of the title when `.fx` is 1000px or wider); below that the wrappers are `display: contents` and the sections follow the phone mockup order with `order`. Then
   "Other <animal> plants near <city>" cards (`nearbyByGroup`, real straight-line miles, size, primary EST) and the
   "More <State> processors" links. Trail: States > State > <Animal> > company (animal step only with a main group;
   the BreadcrumbList follows). "FSIS district" and "FSIS circuit" show the directory's codes (`district`, `circuit`
@@ -269,6 +275,8 @@ Built on the shared design system (`static/css/ds.css`, layout slots `{{{side}}}
   page (left for the frame/list helpers' merge; delete them afterwards). Measured 2026-12-23 on the real pixels (text
   transparent, 10th percentile under each text box, fixed bars hidden) on M669, M20434, M2793, M952, M45860 at 320,
   390, 1440: light 4.86 or better (the shared `.pg-back`), dark 5.90 or better; CLS 0; no overflow; phone targets 44px.
+  v2 remeasured the same way (M2793, M669, M20434, inactive M48298 at 320, 390, 1440): light 4.89 or better, dark 6.14
+  or better, CLS 0, no overflow.
 - Header chips: "Recall notice lists this number" (number match), "Possibly related recall" (name match only), or
   "No recalls matched". Never a stronger word.
 
