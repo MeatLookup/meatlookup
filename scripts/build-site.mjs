@@ -2,13 +2,14 @@
 // Run only after check.mjs passes. On a full real build this also saves data/state/
 // (last-week counts + IDs, change history, page hashes for honest sitemap lastmod, recall cache).
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { p, readJSON, writeJSON, writeFile, loadConfig, esc, sha1, fmtDate, fmtPhone, todayISO, countFiles, fail } from './lib/util.mjs';
 import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody } from './lib/page-facility.mjs';
 import { animalListPage } from './lib/page-list.mjs';
-import { thumbImg, farmBanner, stateBanner, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
+import { thumbImg, animalTile, farmBanner, stateHero, sectionHero, pastureImg, sceneBanner, ANIMAL_TEX } from './lib/art.mjs';
 import { nearbyMap } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { companyPages } from './lib/page-company.mjs';
@@ -52,7 +53,17 @@ writeFile(path.join(DIST, 'js', 'search.js'), searchJs);
 writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+
+// Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
+// phone tab bar and a row in the sticky sidebar foot (desktop). One <audio> (songScript) for both; song.js syncs them.
+const SONG = "The Farmer's Call";
+const songOn = fs.existsSync(p('static', 'audio', 'the-farmers-call.mp3'));
+const songIcons = '<svg class="song-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="song-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" fill="currentColor"/></svg>';
+const songBtn = (cls, inner) => `<button type="button" class="song-btn ${cls}" aria-pressed="false" aria-label="Play ${SONG}, the MeatLookup theme song">${inner}</button>`;
+const songBar = '<span class="song-bar" aria-hidden="true"><span></span></span>';
+const songSide = songOn ? `<div class="song side-song">${songBtn('', songIcons)}<span class="song-txt"><span class="song-t">${SONG}</span><span class="song-s">Our theme song</span>${songBar}</span></div>` : '';
+const songTab = songOn ? songBtn('tab-song', `${songBar}${songIcons}<span>Song</span>`) : '';
 
 // ---------- template ----------
 const layout = fs.readFileSync(p('templates', 'layout.html'), 'utf8');
@@ -102,13 +113,26 @@ function sectionOf(url) {
   if (url === '/' || url.startsWith('/search/')) return 'lookup';
   return '';
 }
+// Build version for the nav watermark: commit count (rises with every commit; CI checks out full history),
+// else the short hash. Wrapped in <!--stamp--> so it never bumps a page's sitemap lastmod.
+const BUILD = (() => {
+  const git = (a) => { try { return execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+  const n = git(['rev-list', '--count', 'HEAD']);
+  const v = n && n !== '1' ? `v${n}` : (git(['rev-parse', '--short', 'HEAD']) || 'dev');
+  const iso = todayISO();
+  const [y, m, d] = iso.split('-').map(Number);
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const short = `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${d}, ${y}`;
+  return { v, short, label: `Version ${v.replace(/^v/, '')}, built ${MON[m - 1]} ${d}, ${y}` };
+})();
+const verMark = (cls, pre = '') => `<div class="${cls}">${pre}<!--stamp--><span class="ver-num" aria-hidden="true">${esc(BUILD.v)}</span><span class="ver-date" aria-hidden="true">Built ${esc(BUILD.short)}</span><span class="sr-only">${esc(BUILD.label)}</span><!--/stamp--></div>`;
 function navHtml(url) {
   const cur = sectionOf(url);
   const tabCur = cur === 'changes' || cur === 'cell' ? 'state' : cur;
-  const tabbar = `<nav class="tabbar" aria-label="Main">${TABS.map((t) => `<a href="${t.url}"${t.key === tabCur ? ' aria-current="page"' : ''}>${icon(t.icon)}<span>${t.name}</span></a>`).join('')}</nav>`;
+  const tabbar = `<nav class="tabbar" aria-label="Main">${TABS.map((t) => `<a href="${t.url}"${t.key === tabCur ? ' aria-current="page"' : ''}>${icon(t.icon)}<span>${t.name}</span></a>`).join('')}${songTab}</nav>`;
   const sideNav = `<a class="side-brand" href="/"><span class="side-logo">${icon('search')}</span>MeatLookup</a>
 <nav class="side-nav" aria-label="Sections">${SIDE_NAV.map((t) => `<a href="${t.url}"${t.key === cur ? ' class="on" aria-current="page"' : ''}>${icon(t.icon)}<span>${esc(t.name)}</span></a>`).join('')}</nav>`;
-  return { tabbar, sideNav };
+  return { tabbar, sideNav, sideVer: verMark('side-ver', songSide), phoneVer: verMark('ph-ver') };
 }
 // Sidebar section for page bodies (desktop only): rows = [{ name, url, n?, on? }]. Pass the result as page({ side }).
 function sideSec(title, rows) {
@@ -157,6 +181,7 @@ ${action ? `<a class="pg-act" href="${action.url}">${esc(action.name)}</a>` : ''
     dataDateLong: fmtDate(meta.dataDate),
     cssVersion, pagesCssVersion, jsVersion, bodyClass,
     scripts: scripts.map((s) => `<script src="/js/${s}?v=${jsVersion}" defer></script>`).join('\n'),
+    songScript: songOn ? `\n<audio class="song-audio" preload="none" src="/audio/the-farmers-call.mp3"></audio><script src="/js/song.js?v=${jsVersion}" defer></script>` : '',
   });
   const file = url.endsWith('/') ? path.join(DIST, url, 'index.html') : path.join(DIST, url);
   writeFile(file, html);
@@ -212,7 +237,7 @@ function rowHtml({ url, title, sub = '', val = null, ico = '', dot = '', externa
 }
 // Animal row picture: the owner's painting (decorative, alt=""), else a coloured letter square (rabbit).
 const ANIMAL_COLORS = { beef: '#a63d26', pork: '#a8435a', lamb: '#5f5f66', goat: '#74502f', bison: '#5a4838', chicken: '#7d5c00', turkey: '#9a4a10', duck: '#28627b', rabbit: '#65558a' };
-const animalIco = (slug) => thumbImg(slug) ?? `<span class="row-ico" style="background:${ANIMAL_COLORS[slug] ?? '#5f5f66'}" aria-hidden="true">${esc((groupBySlug[slug]?.label ?? slug).charAt(0))}</span>`;
+const animalIco = (slug) => thumbImg(slug) ?? animalTile(ANIMAL_COLORS[slug] ?? '#5f5f66', (groupBySlug[slug]?.label ?? slug).charAt(0));
 const fmtShort = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 // "Recent" for new grants and closures: 90 days back from the data date.
 const RECENT_SINCE = new Date(new Date(`${meta.dataDate}T12:00:00Z`).getTime() - 90 * 864e5).toISOString().slice(0, 10);
@@ -367,8 +392,8 @@ for (const st of statesWithFacilities) {
     jsonld: [itemList(`USDA-inspected facilities in ${name}`, list)],
     scripts: ['filters.js', 'nearme.js'],
     bodyClass: 'state-page',
-    body: `${stateBanner(slug, name)}<div class="pg-head"><h1>${esc(name)}</h1><p class="pg-sub">${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}</p></div>
-<div class="tiles">
+    body: `${stateHero(slug, name, plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities'))}
+<div class="tiles ph-tiles">
   <div class="tile"><b>${counts.verySmall}</b><span>very small plants</span></div>
   <div class="tile"><b>${counts.meatSlaughter}</b><span>slaughter livestock</span></div>
   <div class="tile"><b>${counts.poultrySlaughter}</b><span>slaughter poultry</span></div>
@@ -472,7 +497,7 @@ page('/cell-cultured/', {
   crumbs: [{ name: 'Cell-cultured', url: '/cell-cultured/' }],
   jsonld: cell.length ? [itemList('Cell-cultured facilities', cell)] : [],
   scripts: cell.length ? ['filters.js'] : [],
-  body: `<h1>Cell-cultured meat and poultry facilities</h1>
+  body: `${sectionHero('cell-cultured', 'Cell-cultured meat and poultry facilities')}
 <p class="lede">Facilities with a USDA grant of inspection for cell-cultured (sometimes called lab-grown or cultivated) products.</p>
 ${cellExplainerHtml()}
 ${cell.length ? facilityTable(cell, { filters: false }) : '<p>No facilities with a cell-cultured grant appear in this week\'s FSIS data.</p>'}`,
@@ -488,7 +513,7 @@ page('/recalls/', {
   title: 'Recent USDA Meat & Poultry Recalls',
   description: 'Recent FSIS meat, poultry and egg product recalls and public health alerts, linked to the facilities whose EST numbers the notices list.',
   crumbs: [{ name: 'Recalls', url: '/recalls/' }],
-  body: `<h1>Recent meat and poultry recalls</h1>
+  body: `${sectionHero('recalls', 'Recent meat and poultry recalls')}
 <p class="lede">The latest FSIS recalls and public health alerts. Each links to the official FSIS notice.</p>
 ${meta.recallsStale ? `<p class="callout">Recalls were not refreshed at the last data update, so this list may be missing recent recalls. See <a href="${esc(cfg.fsis.recallsPage)}" rel="nofollow noopener" target="_blank">FSIS recalls</a> for the latest.</p>` : ''}
 ${RECALL_NOTE}
@@ -516,7 +541,7 @@ page('/changes/', {
   title: 'New and Closed USDA Meat & Poultry Facilities',
   description: 'USDA-inspected meat and poultry facilities with a new grant of inspection or gone inactive in the past 90 days, from FSIS grant dates and FSIS\'s inactive establishment list.',
   crumbs: [{ name: 'New & closed', url: '/changes/' }],
-  body: `<h1>New and no-longer-listed facilities</h1>
+  body: `${sectionHero('changes', 'New and no-longer-listed facilities')}
 <p class="lede">New grants of inspection and plants gone inactive in the past 90 days${recent.length ? ', plus weekly differences in FSIS\'s directory over the same 90 days' : ''}. A plant counts as new when its FSIS grant date falls in the past 90 days. ${recent.length ? '"No longer listed" and "gone inactive" can' : '"Gone inactive" can'} mean a plant closed, merged or changed numbers.</p>
 ${(() => {
   const closed = inactive.filter((f) => f.inactiveDate && f.inactiveDate >= RECENT_SINCE).sort((a, b) => b.inactiveDate.localeCompare(a.inactiveDate));
@@ -552,7 +577,7 @@ page('/help/', {
   title: 'Help: EST Numbers, Labels and Finding a Processor',
   description: 'How to read the EST number on meat, what the prefixes mean, "Product of USA" labels, and how farmers book a USDA processor.',
   crumbs: [{ name: 'Help', url: '/help/' }],
-  body: `<h1>Help</h1><ul class="prose">${helpPages.map((h) => `<li><a href="/help/${h.slug}/">${esc(h.title)}</a><br><span class="muted small">${esc(h.description)}</span></li>`).join('')}</ul>`,
+  body: `${sectionHero('help', 'Help')}<ul class="prose">${helpPages.map((h) => `<li><a href="/help/${h.slug}/">${esc(h.title)}</a><br><span class="muted small">${esc(h.description)}</span></li>`).join('')}</ul>`,
 });
 for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''))) {
   const a = fragment('about', slug);
@@ -565,7 +590,7 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
     license: 'https://www.usa.gov/government-works',
     spatialCoverage: 'United States',
   }] : [];
-  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, body: `<h1>${esc(a.title)}</h1>${a.html}` });
+  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, body: `${slug === 'methodology' ? sectionHero('methodology', esc(a.title)) : `<h1>${esc(a.title)}</h1>`}${a.html}` });
 }
 
 // ---------- search page ----------

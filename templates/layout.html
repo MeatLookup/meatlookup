@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/css/ds.css?v={{cssVersion}}">
 <link rel="stylesheet" href="/css/site.css?v={{cssVersion}}">
 <link rel="stylesheet" href="/css/pages.css?v={{pagesCssVersion}}">{{{head}}}
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1915" media="(prefers-color-scheme: dark)">
 {{{jsonld}}}
 </head>
 <body class="{{bodyClass}}">
@@ -25,23 +25,27 @@
 <aside class="side" aria-label="Site">
 {{{sideNav}}}
 {{{side}}}
+{{{sideVer}}}
 </aside>
+{{{phoneVer}}}
 <main id="main" class="wrap">
 {{{topDisclaimer}}}
 {{{breadcrumbs}}}
 {{{body}}}
+</main>
 <footer class="site-footer">
-  <img class="footer-art" src="/img/footer-sunset-800.webp" srcset="/img/footer-sunset-800.webp 800w, /img/footer-sunset-1600.webp 1600w" sizes="(min-width: 900px) 900px, calc(100vw - 32px)" width="1600" height="384" alt="" loading="lazy" decoding="async">
+  <img class="footer-art" src="/img/footer-sunset-800.webp" srcset="/img/footer-sunset-800.webp 800w, /img/footer-sunset-1600.webp 1600w" sizes="(min-width: 900px) calc(100vw - 248px), 100vw" width="1600" height="384" alt="" loading="lazy" decoding="async">
+  <div class="footer-in">
   <p class="updated"><!--stamp-->USDA data updated {{dataDateLong}}<!--/stamp--> · Source: USDA FSIS public data. Call a facility to check availability and prices.</p>
   <nav aria-label="Footer">
     <a href="/state/">Processors by state</a><a href="/recalls/">Recalls</a><a href="/changes/">New &amp; closed</a><a href="/cell-cultured/">Cell-cultured</a><a href="/help/">Help</a><a href="/about/methodology/">Methodology</a><a href="/about/disclaimer/">Disclaimer</a><a href="/about/privacy/">Privacy</a><a href="/about/contact/">Contact us</a>
   </nav>
   <p class="fineprint">MeatLookup is an independent site. Not affiliated with USDA or FSIS. Information comes from public FSIS datasets and can be out of date.</p>
   <p class="fineprint">This site uses Google Analytics, which sets cookies, to count visits. <a href="/about/privacy/">Privacy and opt-out</a>.</p>
+  </div>
 </footer>
-</main>
 {{{tabbar}}}
 <script src="/js/search.js?v={{jsVersion}}" defer></script>
-{{{scripts}}}
+{{{scripts}}}{{{songScript}}}
 </body>
 </html>

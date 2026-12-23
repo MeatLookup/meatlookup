@@ -417,6 +417,20 @@ Chips (bg/fg): Very small butter `--chip-vsmall-*` #fcefc7/#6b5000, Slaughter pi
 #fbe0da/#8f2f1c, Processing grey `--chip-processing-*` #ebebf0/#48484d, Custom-exempt green `--chip-exempt-*`
 #dcf1e1/#1d6332, Small blue `--chip-small-*` #dde8fa/#21508a, Large purple `--chip-large-*` #ebe1f8/#5a378c.
 
+**Paper background (owner 2026-12-23, supersedes the grey values above).** `--bg` #f6f1e7, `--card` #fffdf8,
+`--sep` #e2d9ca, `--side-bg` #eee7da, `--accent` #aa4027 (was #b5452b; darkened so links pass on the grain),
+`--label` #72624c (`.sec-h`; the owner's #7a6a55 measured 4.35 on the grain), cards get `--shadow` (1px ring +
+soft drop). Washes (green top left, peach bottom right) on `html::before`, SVG-noise grain on `html::after`
+(`--grain-o` .06, dark .08), both fixed at z-index 0 with `main.wrap` at z-index 1; the animal textures
+(`body.tex::before`, z -1) stay under both. Dark mode (`prefers-color-scheme: dark`, first added here): `--bg`
+#1c1915, `--card` #26221d, `--text2` #bcb09e, `--label` #b3a48f, `--accent` #f0977b with `--on-accent` #1c1915
+(dark text on accent buttons); the home `.hero`, `.notice` and `.callout` keep light tokens. Hard-coded greys
+became tokens (`--field`, `--hover`, `--press`, `--side-hover`, `--tab-bg`, `--tab-fg`, `--ph`). Measured on the
+rendered pixels (text transparent, worst pixel of each text box, home, /state/alabama/, /state/alabama/beef/, 390
+and 1440): light 4.59 or better (back link on the beef texture), `.sec-h` 4.64, `--text2` 4.71, chips 6.14,
+notice 10.35; dark 4.79 or better (accent on the beef texture), `.sec-h` 5.50, `--text2` 4.83. Re-measure after
+changing a colour or the grain: the noise darkens single pixels, flat-colour math overstates contrast here.
+
 **Contrast (WCAG ratio, computed from these hex values, 2026-12-23).** Accent on white 5.45, on `--bg` 4.89, on
 `--side-bg` 4.51; white on accent 5.45; `--text2` on white 5.99, on `--bg` 5.37, on `--side-bg` 4.95, on the
 sidebar hover #e0e0e6 4.55; tab bar idle #6c6c70 4.97; placeholder #58585d on the grey field 5.53; chips 6.14
@@ -447,16 +461,38 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
 - `.notice` yellow info box (an `.ico` then `<p>`), `.tiles` / `.tile` stat tiles (4 across, 2 under 360px).
 - `.btn` (accent), `.btn.secondary`, `.btn.soft`; `.sfield` search field.
 - `.tabbar` (phones, `navHtml()` in `build-site.mjs`): Look up `/`, Processors `/state/` (also facility, changes and
-  cell-cultured pages), Recalls `/recalls/`, Saved `/saved/`.
+  cell-cultured pages), Recalls `/recalls/`, Saved `/saved/`, then the theme song's Song tab (a button, see Theme song).
 - `.side` (desktop sidebar, `layout.html`): `.side-brand`, `.side-nav` (Look up a number, Processors by state,
   Recalls, New & closed, Cell-cultured, Saved; `.on` = current), then the page's own sections from the
   `{{{side}}}` slot: `page({ side })`, built with `sideSec(title, [{ name, url, n, on }])` (`.side-sec`,
   `.side-h`, `.side-row`, `.side-n`, `.side-row.on`). Each state page passes `stateSide(cur)` (by animal, special
   cases).
 - `.mob-only` / `.desk-only` (site.css) show a block only under / from 900px.
-- Footer (inside `main`): the `<!--stamp-->` "USDA data updated" line, links (Contact goes to `/about/contact/`,
-  labeled "Contact us"), the independence fine print and the analytics note. The top line of every page is
-  `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
+- Footer (`.site-footer`, right after `</main>` so it spans the whole content column, right of the sidebar from
+  900px): the owner's sunset as a full-bleed background (lazy `<img class="footer-art">`, absolutely positioned,
+  `object-fit: cover`, `object-position: center bottom`, srcset 800/1600, `alt=""`) under a `rgba(0,0,0,.55)`
+  overlay (`.45` measured 3.36:1 under the links, so it was raised), and on it, in `.footer-in`: the
+  `<!--stamp-->` "USDA data updated" line, links (2 columns under 600px; Contact goes to
+  `/about/contact/`, labeled "Contact us"), the independence fine print and the analytics note, all white, links
+  underlined. Contrast on the real pixels (text made transparent, lightest pixel under each text box) 4.74:1 or
+  better at 390, 768 and 1440 (2026-12-23); re-measure after changing the image or the overlay.
+- Theme song (owner 2026-12-23: "add our theme song to the sticky footer"): the owner's "The Farmer's Call"
+  (whistle version, `static/audio/the-farmers-call.mp3`, 57 s, 1.1 MB), always in view: phones get a fifth "Song" tab
+  in `.tabbar` (`.tab-song`, a `<button>` styled like the tab links: `--tab-fg` idle, `--accent` while playing, a
+  28px progress line at its top edge), desktop gets a `.side-song` row (44px round `--accent` button with
+  `--on-accent` icon, title, "Our theme song", 130px progress line) at the top of the sticky `.side-ver` sidebar foot,
+  above the version number (outside its `<!--stamp-->`). The page-bottom footer button was dropped (redundant once
+  the sticky one exists). `build-site.mjs` draws both buttons, one `<audio class="song-audio" preload="none">` and
+  `static/js/song.js` (deferred, about 1,000 bytes unminified) only when the mp3 exists. song.js: every `.song-btn`
+  toggles the one audio; `aria-pressed` and `aria-label` ("Play The Farmer's Call, the MeatLookup theme song" /
+  "Pause The Farmer's Call") on all of them follow its play/pause events, every `.song-bar span` follows
+  timeupdate (no transition with reduced motion); never autoplays; pauses on `pagehide` and when the tab is hidden.
+  Hidden in print. Tabs stay 62px wide at 320 (76px at 390), 50px tall. Measured 2026-12-23 on the real pixels
+  (control hidden, worst pixel under it), light / dark: tab icon and label idle 4.82 / 6.87:1, playing 5.58 /
+  7.28:1; sidebar title 12.9 / 10.7:1, subtitle (`--text2` mixed 25% toward `--text`, plain `--text2` was 4.41:1 on
+  the watermark halo) 5.91 / 6.13:1, button icon 7.53 / 9.42:1. CLS 0 and no overflow at 320, 390, 1440 on /,
+  /state/, /recalls/.
+- The top line of every page is `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
 
 **Pages drawn by this system.** Home (`/`): body, sidebar and JSON-LD in `scripts/lib/page-home.mjs` (one call
 site in `build-site.mjs`, which passes the shared helpers). Sections: search, label card with help rows, finder
@@ -480,6 +516,12 @@ INSPECTED ... USDA" seal (imitates the mark of inspection; never draw it), examp
 Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); rabbit, which has none, keeps its letter square.
 
 ---
+
+### Build watermark (owner request 2026-12-23: "see at a glance which build is live")
+- `BUILD` in `scripts/build-site.mjs` is computed once per build: `v` + `git rev-list --count HEAD` (rises with every commit; `.github/workflows/build.yml` checks out with `fetch-depth: 0`, keep it, a shallow clone would give 1), else the short hash, else `dev`; the date is the build day (UTC). `navHtml()` returns `sideVer` and `phoneVer`, placed by `templates/layout.html` (bottom of `.side`, and just before `<main>`).
+- Markup: the big `.ver-num` and the `.ver-date` line are `aria-hidden`; an `.sr-only` says "Version 55, built December 23, 2026". Each mark's content is wrapped in `<!--stamp-->` (inside its div; the sidebar song row sits before it) so it never changes a page's sitemap `lastmod` hash.
+- Look (`ds.css`, before `.side-brand`): Georgia italic bold with a terracotta, plum, slate gradient text fill (stops mixed 28% toward `--text`, so they stay readable if the tokens change) and a faint watercolour halo. Desktop: 64px, sticky at the bottom of the sidebar (`.side` is a flex column; the mark fades the list behind it). Phones: 14px, top centre of the page (absolute, never pushes content, clear of the back link, `.pg-act` and facility buttons); on the home page 22px in the slim top bar, left of the info button.
+- Measured 2026-12-23 on the real pixels (text hidden vs shown, 75th percentile of text pixels, worst third of the gradient): big number 5.56:1 desktop, 6.57:1 phones; date line 4.71:1. CLS 0, no overflow and no text under the phone mark at 320, 390 and 1440 on /, /recalls/, /state/alabama/, /est/g1016/, /changes/, /saved/, /search/, /cell-cultured/, /help/, /about/methodology/. The site has no dark theme yet, so dark-scheme results equal light; recheck if one is added.
 
 ## Companies leaderboard, /company/ pages and Small vs big (2026-12-23, plan parts 6 and 6c)
 
@@ -595,7 +637,7 @@ removed). `scripts/lib/page-home.mjs` draws, top to bottom: the hero (`#lookup`,
   row is gone). `section.hero#lookup` is full bleed (phones `margin-inline: calc(50% - 50vw)`; from 900px
   `width: calc(100vw - var(--side-w))` with a matching negative left margin; `body.home { overflow-x: clip }` hides a
   scrollbar-width overshoot), `min-height` 60vh phones / 70vh from 900px, background `heroImg()` (art.mjs:
-  `/img/hero-field-1200|1680.webp`, the owner's 1680x720 field watercolour, never upscaled, eager,
+  `/img/hero-field-800|1200|1600.webp`, the owner's field watercolour (1600x686), eager,
   `fetchpriority="high"`, `object-fit: cover`, `object-position` 22% 0 phones / 50% 0 desktop so the sky stays
   behind the text and the barn shows below it). On top, centred: H1 "Who made your meat?", the subline, the one EST
   search (`#home-q`, white rounded field with Look up inside, soft shadow; `label.js` focuses it) and "Independent
@@ -662,17 +704,18 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `<name>-480/960/1344.webp` (cattle, pigs, sheep, goats, bison, chickens, turkeys, geese) | 5:2 strip cropped on the animals, q72; 1344 is 61 to 115 KB | Top banner of every state + animal list page (`animalBanner(slug)`, first in `.pp-list`; eager, `fetchpriority="high"`) |
 | `<name>-thumb.webp` (all ten, also hen-eggs and catfish) | 96x96 square, 2 to 3 KB, shown at 30px | State page "Find a processor by animal" rows (`animalIco`), home meatmap "Most plants by animal" rows, facility page "Animals" rows in place of the dot (egg products use hen-eggs, about 89 plants; "Catfish (Siluriformes)" uses catfish, about 98) |
 | `<name>-card.webp` (all ten) | 320x240 (4:3) crop on the animals, q76, 14 to 18 KB | Home animal cards (`cardImg()`, lazy, alt "Watercolor painting of ...") |
+| `<name>-card-128.webp` (all ten) | the card crop at 128x96, q78, 2.6 to 3.6 KB | Animal row tiles (2026-12-23): `thumbImg()` draws a 48px square, 12px radius (`.row-ico.ath`, `object-fit: cover`), srcset 128w + the 320w card, `sizes="64px"`, lazy, `alt=""` (the row text names the animal); state "Find a processor by animal", home meatmap and facility "Animals" rows. Rabbit (no painting) gets `animalTile()`, the letter on a colour in the same 48px tile. The `-thumb.webp` files are no longer used |
 | `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and of every state page without its own painting (`farmBanner()`, eager, high priority) |
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
-| `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Top of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, CSS `aspect-ratio` 5:2 on phones (centred between the sun and the barn, `object-position: 57% 50%`) and 4:1 from 600px, so nothing shifts; the footer text sits below it on the page background, never over it; hidden in print |
-| `../hero-field-1200/1680.webp` (in `static/img/`) | the whole 1680x720 field watercolour (source `field.png`), q80, 135 / 223 KB | Home hero (`heroImg()`) |
+| `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Full-bleed background of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, absolutely positioned behind the footer text under a 55% black overlay, `object-position: center bottom`, so nothing shifts when it loads; hidden in print |
+| `../hero-field-800/1200/1600.webp` (in `static/img/`) | the whole field watercolour (source `field.png`, 1680x720) at 800/1200/1600 wide, q76, 58 / 114 / 169 KB (every image stays under 200 KB) | Home hero (`heroImg()`) and the hero of state pages without a painting (`stateHero`) |
 
 - **Scene paintings** (owner, 2026-12-23): `static/img/scenes/<farm|processing|butcher|family|port>-480/960/1344.webp`,
   5:2 strips (47 to 123 KB at 1344), made by `python3 -I scripts/scene-images.py <src-dir> static/img/scenes` from the
   owner's 1344x896 PNGs (kept in `~/Pictures/MeatLookup/scenes/`). `sceneBanner(name, eager)` in `art.mjs`, class
   `.art-banner.art-scene`. Used: home `label` section (butcher), `sizes` (processing), `finder` (farm), FAQ (family),
   all lazy; help pages through a `"scene"` key in their front matter, eager: find-est-number (butcher),
-  book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). Port (container ship, cranes, container stacks, a refrigerated truck; source `port.png`, centre y 450, full width): top of `/imports/` (eager) and the home imports section (lazy); its containers and truck carry garbled painted lettering ("CCLUG", "PIG CU" and the like) that stays readable at desktop size, since cropping it out would lose the cranes; the owner decides. The script skips any name whose PNG is not in the source folder. They are
+  book-a-usda-processor (farm), inspected-vs-custom-exempt (processing), product-of-usa (family). Port (container ship, cranes, container stacks, a refrigerated truck; source `port.png`, centre y 450, full width): top of `/imports/` (eager) and the home imports section (lazy); its containers and truck carry garbled painted lettering ("CCLUG", "PIG CU" and the like) that stays readable at desktop size, since cropping it out would lose the cranes; the owner decides. The script skips any name whose PNG is not in the source folder. `/search/` and `/saved/` have no banner (owner decision); `/recalls/`, `/changes/`, `/cell-cultured/`, `/help/` and `/about/methodology/` use the section heroes below. A `SCENES` entry may be a `(centre y, side px)` pair. They are
   illustrations: never caption one as a real place, plant or business (the chalkboard and poster text is made-up).
 
 **Per-state banners (2026-12-23).** The owner painted one watercolour per state (sources 1344x896 PNG, outside the
@@ -681,12 +724,34 @@ repo; done: every state but North Dakota, 49 states; `alaska-cabin.png`, `alaska
 3:1 strip around a centre y per state (the `STATES` map in the script), writing `<slug>-800.webp` and
 `<slug>-1280.webp` (q74, 25 to 118 KB; no 1600 since the sources are 1344 wide). The centre y keeps painted words and
 signatures (Arkansas, California, Delaware, Kansas names; Colorado, Connecticut, Georgia, Hawaii, Illinois, Maine, Maryland, Massachusetts signatures, all below y 820; Kentucky and Massachusetts paper edges at top and bottom also stay out; Michigan to Pennsylvania signatures, the New Hampshire name and the Montana name, all below y 800; the Oklahoma state label sits in the top right sky above y 115; the Rhode Island line of text, the Wyoming text along the top edge (rows 0 to 5) and the South Dakota, Utah, Vermont, Washington, Wyoming and Alaska signatures stay out too; Utah, like North Dakota, uses a `(centre y, side px)` pair, 8 px more off each side for its wider paper edge) out of
-every size; check each output by eye after changing one. `stateBanner(slug, name)` in `scripts/lib/art.mjs` uses the
-painting when both files exist at build time, else `farmBanner()`; the figure keeps the `art-farm` box (3:1 phones,
-4:1 from 900px, cover), width/height 1280x427, eager, high priority. North Dakota is held back (no files, farm banner): faint ghost letters cross its clouds (rows about 420 to 463), which a `(centre y, side px)` entry of `(880, 40)` would avoid (strip from row 469, 1280 file upscaled about 4 percent), but a pale signature-like scribble in the sunflowers (x about 240 to 280, y about 740 to 765) is in every strip that keeps the house; it waits for the owner. Two states keep small in-scene lettering the crop cannot remove without losing the subject: the Oklahoma windmill's tail vane and the signpost by the New Hampshire covered bridge (both illegible scribbles). Oregon's mountain peak falls outside the strip (the barn wins). Alaska and Colorado lose their peak tops at 4:1: peaks and houses are further apart than a 3:1 strip, so the houses win. `STATE_POS` in `art.mjs` gives a state a desktop `object-position` (the 3:1 phone box shows the whole strip, so only the 4:1 crop moves): Oklahoma is `50% 100%`, so desktop shows the whole house and porch and cuts the windmill wheel. Alt text is in `STATE_ALT` (scene only, no
-claims). `/state/` and the state animal pages are unchanged (farm land and animal banners). **Add a state:** put its
-PNG in the source folder, add `'<slug>': <centre y>` to `STATES`, run the script, look at both sizes, add a
-`STATE_ALT` line, rebuild.
+every size; check each output by eye after changing one. `stateHero(slug, name, sub)` in `scripts/lib/art.mjs` draws
+the page hero (see "Page heroes" below) with the painting when both files exist at build time, else the home field
+painting (`hero-field-800/1200/1600`, its own alt "Watercolor painting of a red barn and green fields with grazing
+cows", since it is not a picture of that place: North Dakota and the territories); width/height 1280x426, srcset
+800w/1280w, eager, `fetchpriority="high"`. North Dakota is held back (no files, field fallback): faint ghost letters cross its clouds (rows about 420 to 463), which a `(centre y, side px)` entry of `(880, 40)` would avoid (strip from row 469, 1280 file upscaled about 4 percent), but a pale signature-like scribble in the sunflowers (x about 240 to 280, y about 740 to 765) is in every strip that keeps the house; it waits for the owner. Two states keep small in-scene lettering the crop cannot remove without losing the subject: the Oklahoma windmill's tail vane and the signpost by the New Hampshire covered bridge (both illegible scribbles). Oregon's mountain peak falls outside the strip (the barn wins). Alaska and Colorado lose their peak tops: peaks and houses are further apart than the strip, so the houses win. The hero crops with `object-position: center 60%`; `STATE_POS` in `art.mjs` overrides it where the house would be cut (x matters on phones, where the 3:1 strip is much wider than the 390x240 box; y on desktop, where the box is wider than 3:1): hawaii 15%, kansas 15%, montana 20%, nebraska 20%, tennessee 25%, virginia 75%, minnesota 80%, missouri 80% (all at 60%), washington `80% 100%`, oklahoma and colorado `50% 100%`. Check a new state at 390x240 and 1192x340 (cover). Alt is the same plain line for every state: "Watercolor painting of farmland in <State>". `/state/` and the state animal pages are unchanged (farm land and animal banners). **Add a state:** put its
+PNG in the source folder, add `'<slug>': <centre y>` to `STATES`, run the script, look at both sizes and both hero
+crops, add a `STATE_POS` entry if the house is cut, rebuild.
+
+**Page heroes (owner restyle 2026-12-23).** State pages and five section pages open with a full-bleed hero (`.ph`
+in `pages.css`): edge to edge (phones the viewport, from 900px the viewport minus the sidebar, same trick as the home
+hero; `body { overflow-x: clip }` hides a scrollbar-width overshoot), no corners, 240px tall on phones and 340px from
+900px, the image absolutely placed with `object-fit: cover`. The H1 (40px, 48px from 900px, bold, white) and on state
+pages the "N USDA-inspected meat and poultry facilities" line (17px) sit on it bottom-left, 20px padding (from 900px the
+text lines up with the content column). The shade box `.ph-text` fades from transparent to rgba(0,0,0,.58) over its
+top 64px and holds .58 behind every line (at least 45% of the hero); a plain transparent-to-.55 gradient over the
+bottom 45% measured 1.15:1 on the brightest pixels, because the H1 sat in its light upper half. The slim bar above it
+keeps "< States", the breadcrumb and "Change". On state pages the four number cards (`.ph-tiles`) overlap the hero by
+32px (`margin-top: -48px` against the hero's 16px bottom margin) with a soft shadow, and the hero text has 52px bottom
+padding to clear them. **Contrast is measured on the real pixels**: text made transparent, screenshot, then the
+brightest pixel under each text line box (Range client rects) against white, at 320, 390, 768 and 1440, every state
+and every section page; never ship a hero below 4.5:1. **Section pictures:** `static/img/sections/<recalls|changes|
+cell-cultured|help|methodology>-800/-1344.webp` (hero, `sectionHero(name, title)`) and `<name>-thumb.webp` (96px square,
+48px rounded thumbnail with 12px corners on the home Browse rows, `sectionThumb(name)`, decorative, lazy; `states-thumb`
+is the barn of the home field painting for the "Processors by state" row), made by `python3 -I
+scripts/section-images.py static/img/sections <src-dir>...` from the scene paintings: recalls = kitchen (no clipboard,
+oven plate or paper flecks), changes = ribbon (no sign), cell-cultured = processing (no poster or box label, so the hero
+is a low 1344x290 strip and is upscaled a little at 340px), help = porch, methodology = desk. The ribbon and kitchen
+scene banners and the porch and desk scene files were removed.
 
 - Code: `scripts/lib/art.mjs` (`ANIMAL_ART` maps group slug to file, alt and desktop `object-position`; `thumbImg`,
   `speciesArtKey`, `animalBanner`, `farmBanner`, `heroImg`, `cardImg`, `pastureImg`, `ANIMAL_TEX`). CSS: the "Owner's paintings"

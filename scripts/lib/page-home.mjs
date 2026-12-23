@@ -2,7 +2,7 @@
 // Homepage Upgrade v3" plan, section 3, top to bottom. Every number and row comes from data/out; nothing is invented.
 // Helpers (rowHtml, sideSec, animalIco, fmtShort) are passed in from build-site.mjs so all pages share one look.
 // Sections live in scripts/lib/home/<name>.mjs, each exporting <name>Section(d) where d is the ctx passed to homePage.
-import { heroImg, sceneBanner } from './art.mjs';
+import { heroImg, sceneBanner, sectionThumb } from './art.mjs';
 import fs from 'node:fs';
 import { esc, sha1 } from './util.mjs';
 import { icon, chev } from './icons.mjs';
@@ -96,12 +96,12 @@ export function homePage(ctx) {
   const faqSec = sec('Questions', `${sceneBanner('family')}<div class="group faq">${FAQ.map((x) => `<div class="faq-item"><h3>${esc(x.q)}</h3><p>${esc(x.a)} <a href="${x.link}">Read more</a></p></div>`).join('')}</div>`, '', 'home-faq', 'faq');
 
   const browseSec = sec('Browse', `<div class="group">
-    ${rowHtml({ url: '/state/', title: 'Processors by state', val: stateIndexItems.length })}
-    ${rowHtml({ url: '/recalls/', title: 'Recalls and alerts' })}
-    ${rowHtml({ url: '/changes/', title: 'New & closed plants' })}
-    ${rowHtml({ url: '/cell-cultured/', title: 'Cell-cultured facilities' })}
-    ${rowHtml({ url: '/help/', title: 'Help' })}
-    ${rowHtml({ url: '/about/methodology/', title: 'Methodology & data sources' })}
+    ${rowHtml({ url: '/state/', title: 'Processors by state', val: stateIndexItems.length, ico: sectionThumb('states') })}
+    ${rowHtml({ url: '/recalls/', title: 'Recalls and alerts', ico: sectionThumb('recalls') })}
+    ${rowHtml({ url: '/changes/', title: 'New & closed plants', ico: sectionThumb('changes') })}
+    ${rowHtml({ url: '/cell-cultured/', title: 'Cell-cultured facilities', ico: sectionThumb('cell-cultured') })}
+    ${rowHtml({ url: '/help/', title: 'Help', ico: sectionThumb('help') })}
+    ${rowHtml({ url: '/about/methodology/', title: 'Methodology & data sources', ico: sectionThumb('methodology') })}
   </div>`, '', 'mob-only');
 
   // Plan section 3 order. Optional slots (SLOT[...]) drop out when their module is not there.
