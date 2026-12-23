@@ -309,7 +309,7 @@ sidebar: these pages pass no `side` (the tile row and the phone rows replace the
   hidden on phones (the h1 still says the whole thing).
 - **Painting card** (`.st-art`, rounded 14px, eager, high priority, width/height + `aspect-ratio`): the state
   painting on the state page and special lists (field painting where the state has none), the animal painting on
-  animal lists (none for rabbit). Phones 16:9 (state page: after the cards; lists: after the notice), 900 to 1099px a
+  animal lists. Phones 16:9 (state page: after the cards; lists: after the notice), 900 to 1099px a
   4:1 strip, 1100px+ 4:3 at the top of the right column. No "Open full map" link: the site has no map.
 - **Tile row** (`nav.st-tiles`, 900px+): count and label per animal, then Custom-exempt, Religious exempt., Largest
   by volume; `auto-fit` so the row fills the width; the current list filled `--accent` / `--on-accent`. The 26px
@@ -400,7 +400,7 @@ Owner bug: "i click on plants by animal and it takes me nowhere" (the home cards
 CSS `static/css/lay-animal.css` (prefix `an-`, body `lay-an`, tokens only), sort buttons `static/js/animal.js`.
 
 - **`/animal/<slug>/`** for the home section's group animals only (`ANIMAL_PAGES`: beef, pork, chicken, turkey, lamb,
-  goat, duck, bison; rabbit has state lists but no home card, so no page). Hero like `/recalls/`: the animal's banner
+  goat, duck, bison, rabbit; rabbit added 2026-12-23). Hero like `/recalls/`: the animal's banner
   painting (`<file>-480/960/1344.webp`, eager) with a white card: visible trail Home > Plants by animal > <Animal>
   (`.crumbs.an-crumbs`, so `page()` draws no second trail; BreadcrumbList from `crumbs`, no Home step), H1
   "<Animal> processors by state", lede and four number tiles. Definitions match the state + animal lists: active
@@ -410,10 +410,14 @@ CSS `static/css/lay-animal.css` (prefix `an-`, body `lay-an`, tokens only), sort
   are hidden by a `<noscript>` style). Phones: stacked rows (name, "N slaughter · N processing only", count), whole
   row is the link (56px); a real table from 640px. Links to the home finder (`/?animal=<slug>#finder`), `/state/`
   and `/animal/`. ItemList JSON-LD of the state pages.
-- **`/animal/`** hub: farm scene hero, ten cards like the home section (eggs link `/help/est-prefixes/`, catfish no
-  link: FSIS species, not animal groups, no state lists, so no page), note saying so.
+- **`/animal/`** hub: farm scene hero, the same nine cards as the home section, all linked (eggs and catfish removed
+  2026-12-23). Three across below 1100px (3 x 3), one row of nine from 1100px.
+- **No painting:** an animal without files gets a hero with the white card alone (`.an-hero.an-noimg`) and a plain
+  4:3 blank box on its cards (`.card-blank`, `--field`), never a broken image; for rabbit the build prints
+  "WARN rabbit painting missing" (see "Animal paintings").
 - 2026-12-23 data: beef 3,073 plants, pork 3,050, chicken 2,109 (279 slaughter, 52 states and territories), lamb
-  1,172, goat 703, turkey 518, bison 123, duck 99. Measured on real pixels (text transparent, 10th percentile, fixed
+  1,172, goat 703, turkey 518, bison 123, duck 99, rabbit 6 (all slaughter; Arkansas, Connecticut, Idaho, Illinois,
+  Wisconsin). Measured on real pixels (text transparent, 10th percentile, fixed
   bars and the PricePrint tab hidden) at 320, 390, 1440: light 5.26 or better, dark 6.37 or better; CLS 0; no overflow.
 
 ## Data files and outputs
@@ -627,7 +631,7 @@ written by the facility page bookmark; it stays on the device.
 search field, "Or use your location" on the home finder (near-me works on list pages only; the 2026-12-23 layout
 mockups ask for both again, still left out), the round "U.S.
 INSPECTED ... USDA" seal (imitates the mark of inspection; never draw it), example rows and counts from the mockups.
-Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); rabbit, which has none, keeps its letter square.
+Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); an animal without one keeps its letter square.
 
 ---
 
@@ -879,14 +883,14 @@ is full bleed whether or not a sidebar exists.
   content stamp), through `page({ head })` and `{{{head}}}` in `layout.html` (on the pages.css line, so other pages'
   bytes and sitemap lastmod do not change). The layout's own rules are `home-layout.css`. Old home rules in
   `site.css` (`.home-tiles`, `.state-grid-all`, `.label-row`, `.home-stack`, ...) are unused now.
-- **Animal cards** (`animals.mjs`, `.ha-*`): beef, pork, chicken, turkey, eggs, lamb, goat, duck & goose, bison,
-  catfish; each the 320x240 `<file>-card.webp` (lazy, width/height set), name and plant count. Groups count like the
-  meatmap rows (slaughter or process the group: 3,073 / 3,050 / 2,109 / 518 / 1,172 / 703 / 99 / 123 on 2026-12-23)
-  and link to their national page `/animal/<slug>/` (see "Plants by animal pages"; before 2026-12-23 they linked to
-  `/?animal=<slug>#finder`, the same page, so a click looked like nothing happened). Eggs = plants whose species list has "Egg products" (89, the facility page
-  rows), linked to `/help/est-prefixes/` (G numbers); catfish = species "Catfish (Siluriformes)" (98), no page, so no
-  link (owner deciding on a catfish section). Phones: a sideways-scrolling row of 140px cards; from 900px two rows
-  of five.
+- **Animal cards** (`animals.mjs`, `.ha-*`): the `ANIMAL_PAGES` list of `page-animal.mjs`, in its order: beef, pork,
+  chicken, turkey, lamb, goat, duck & goose, bison, rabbit; each the 320x240 `<file>-card.webp` (lazy, width/height
+  set), name and plant count. Groups count like the meatmap rows (slaughter or process the group: 3,073 / 3,050 /
+  2,109 / 518 / 1,172 / 703 / 99 / 123 / 6 on 2026-12-23) and link to their national page `/animal/<slug>/` (see
+  "Plants by animal pages"; before 2026-12-23 they linked to `/?animal=<slug>#finder`, the same page, so a click
+  looked like nothing happened). Eggs and Catfish cards were removed and Rabbit added 2026-12-23 (owner); the
+  hen-eggs and catfish paintings stay for the facility species rows. Phones: a sideways-scrolling row of 140px
+  cards; 900 to 1099px five across (5 + 4); from 1100px one row of nine.
 - Old home rules left in `site.css` (`.home-head`, `.home-desk`, `.home-mobile-search`, `.home-disclaimer`) are unused.
 - **Numbers** (`numbers.mjs`, 2x2 on phones, fifth tile full width, 5 across from 900px): plants; slaughter beef
   (`animals.slaughter` has beef); slaughter or process chicken; inactive in the 90 days before the data date;
@@ -981,12 +985,20 @@ The owner's own pictures (watercolour animals, a farm land photo, a pasture phot
 pasture 1904x2544, farmland 2944x1648, field 1680x720); `python3 -I scripts/animal-images.py <src-dir> static/img/animals` (Pillow
 with WebP) remakes every file with the crop boxes written in that script. Never commit the PNGs.
 
+**Rabbit (added 2026-12-23):** source `~/Pictures/MeatLookup/animals/rabbit.png` (owner, 1344x896, three rabbits in
+clover). Output name `rabbits` (`SRC_NAME` in the script maps it to `rabbit.png`); remake only it with
+`python3 -I scripts/animal-images.py ~/Pictures/MeatLookup/animals static/img/animals rabbits` (names after the
+out dir limit the run to those paintings and skip the landscapes). Files: `rabbits-480.webp`, `rabbits-960.webp`,
+`rabbits-1344.webp`, `rabbits-card.webp`, `rabbits-card-128.webp`, `rabbits-thumb.webp`. `art.mjs` adds rabbit to
+`ANIMAL_ART` only when all six exist (`RABBIT_ART`); otherwise the build prints "WARN rabbit painting missing" and
+rabbit cards, the `/animal/rabbit/` hero, list banners and row tiles are drawn without a picture.
+
 | Files | Shape, sizes | Used in |
 |---|---|---|
-| `<name>-480/960/1344.webp` (cattle, pigs, sheep, goats, bison, chickens, turkeys, geese) | 5:2 strip cropped on the animals, q72; 1344 is 61 to 115 KB | Top banner of every state + animal list page (`animalBanner(slug)`, first in `.pp-list`; eager, `fetchpriority="high"`) |
-| `<name>-thumb.webp` (all ten, also hen-eggs and catfish) | 96x96 square, 2 to 3 KB, shown at 30px | State page "Find a processor by animal" rows (`animalIco`), home meatmap "Most plants by animal" rows, facility page "Animals" rows in place of the dot (egg products use hen-eggs, about 89 plants; "Catfish (Siluriformes)" uses catfish, about 98) |
-| `<name>-card.webp` (all ten) | 320x240 (4:3) crop on the animals, q76, 14 to 18 KB | Home animal cards (`cardImg()`, lazy, alt "Watercolor painting of ...") |
-| `<name>-card-128.webp` (all ten) | the card crop at 128x96, q78, 2.6 to 3.6 KB | Animal row tiles (2026-12-23): `thumbImg()` draws a 48px square, 12px radius (`.row-ico.ath`, `object-fit: cover`), srcset 128w + the 320w card, `sizes="64px"`, lazy, `alt=""` (the row text names the animal); state "Find a processor by animal", home meatmap and facility "Animals" rows. Rabbit (no painting) gets `animalTile()`, the letter on a colour in the same 48px tile. The `-thumb.webp` files are no longer used |
+| `<name>-480/960/1344.webp` (cattle, pigs, sheep, goats, bison, chickens, turkeys, geese, rabbits) | 5:2 strip cropped on the animals, q72; 1344 is 61 to 115 KB | Top banner of every state + animal list page (`animalBanner(slug)`, first in `.pp-list`; eager, `fetchpriority="high"`) |
+| `<name>-thumb.webp` (all eleven, also hen-eggs and catfish) | 96x96 square, 2 to 3 KB, shown at 30px | State page "Find a processor by animal" rows (`animalIco`), home meatmap "Most plants by animal" rows, facility page "Animals" rows in place of the dot (egg products use hen-eggs, about 89 plants; "Catfish (Siluriformes)" uses catfish, about 98) |
+| `<name>-card.webp` (all eleven) | 320x240 (4:3) crop on the animals, q76, 14 to 18 KB | Home animal cards (`cardImg()`, lazy, alt "Watercolor painting of ...") |
+| `<name>-card-128.webp` (all eleven) | the card crop at 128x96, q78, 2.6 to 3.6 KB | Animal row tiles (2026-12-23): `thumbImg()` draws a 48px square, 12px radius (`.row-ico.ath`, `object-fit: cover`), srcset 128w + the 320w card, `sizes="64px"`, lazy, `alt=""` (the row text names the animal); state "Find a processor by animal", home meatmap and facility "Animals" rows. An animal with no painting gets `animalTile()`, the letter on a colour in the same 48px tile. The `-thumb.webp` files are no longer used |
 | `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | `farmBanner()` (eager, high priority); no longer on `/state/` (design v2 hub uses the farm scene) |
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
 | `home/thanks-farm-480/800/1280.webp` | owner's country-road farm watercolour (source `thanks-farm.png`, 1344x896): torn paper off the bottom (about 20 px), cropped 1344x672 (2:1, y 204 to 876) keeping the road, the truck, the cattle, the farmhouse, barns and silo; sides untouched; q80, 38 / 93 / 185 KB | Home "Thank you, farmers and ranchers" card (`thanksSection()` in `scripts/lib/home/thanks.mjs`, lazy, srcset, alt "Watercolor painting of a country road through farmland, with grazing cattle, a farmhouse and red barns") |
@@ -1042,14 +1054,14 @@ scene banners and the porch and desk scene files were removed.
   5:2, 3:1 from 900px; farm 3:1, 4:1 from 900px; cards 4:3) plus width/height on the img, so nothing shifts.
 - Alt: banners say what the picture shows ("Watercolour of three cows in a grassy field"); thumbnails sit next to a
   text label and are `alt=""`. The farm land and pasture pictures are not real US places: never caption them as one.
-  No text sits on any picture except the home hero (on its sky, behind the white glow). Rabbit and species without a painting keep the letter square or dot.
+  No text sits on any picture except the home hero (on its sky, behind the white glow). Species without a painting keep the letter square or dot.
 - **Page textures** (owner request): each state + animal list page has `body class="tex tex-<slug>"` and a tiling SVG
   of its animal (`static/img/tex/<slug>.svg`, 0.5 to 1.7 KB: cow-hide patches, pink with bristle flecks, wool curls,
   hair strokes, shaggy fur strokes, feather scallops, barred feather fans, water ripples) on a `position: fixed`
   full-viewport `body.tex::before` layer, so it stays put while the page scrolls. Never `background-attachment:
   fixed` (iOS), `will-change`, animation or `backdrop-filter`. `scripts/textures.py` writes them and lightens every
   colour until `--text2` and `--accent` keep 4.5:1; measured on rendered pixels: worst 4.60:1 (accent on lamb). The
-  desktop sidebar keeps its own grey. Rabbit has no texture (no painting); catfish and eggs have no page of their own,
+  desktop sidebar keeps its own grey. Rabbit has no texture (its painting came later; none was made); catfish and eggs have no page of their own,
   so no texture was made for them.
 - No og:image: the layout has no og:image slot today.
 - Dist growth on 2026-12-23: about 2.7 MB (images about 1.9 MB of disk blocks, the rest thumbnail tags in HTML).

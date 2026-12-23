@@ -1,5 +1,5 @@
 // /animal/ and /animal/<slug>/ ("Plants by animal", 2026-12-23). The home "Plants by animal" cards link here.
-// One national page per animal group the home section shows (beef, pork, chicken, turkey, lamb, goat, duck, bison):
+// One national page per animal group the home section shows (beef, pork, chicken, turkey, lamb, goat, duck, bison, rabbit):
 // hero with the owner's painting and a white card, national counts, then every state and territory with at least
 // one such plant, linked to /state/<state>/<animal>/. Same definitions as the state + animal list pages: a plant
 // counts when its slaughter or processing groups (FSIS species, past 360 days) include the animal; "slaughter" =
@@ -14,7 +14,7 @@ import { chev } from './icons.mjs';
 const num = (n) => Number(n).toLocaleString('en-US');
 const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
 // Home section order and names (scripts/lib/home/animals.mjs); only these get a page.
-export const ANIMAL_PAGES = ['beef', 'pork', 'chicken', 'turkey', 'lamb', 'goat', 'duck', 'bison'];
+export const ANIMAL_PAGES = ['beef', 'pork', 'chicken', 'turkey', 'lamb', 'goat', 'duck', 'bison', 'rabbit'];
 const NAME = { lamb: 'Lamb', duck: 'Duck & goose' };
 // H1 wording per animal ("Chicken processors by state").
 const H1 = { lamb: 'Lamb and sheep', duck: 'Duck and goose' };
@@ -36,7 +36,7 @@ export function animalPages({ facilities, GROUPS }) {
   for (const k of ANIMAL_PAGES) {
     const g = groupBySlug[k];
     const art = ANIMAL_ART[k];
-    if (!g || !art) continue;
+    if (!g) continue;
     const all = facilities.filter((f) => has(f, k));
     if (!all.length) continue;
     const nS = all.filter((f) => f.animals.slaughter.includes(k)).length;
@@ -52,8 +52,9 @@ export function animalPages({ facilities, GROUPS }) {
     const title = `${H1[k] ?? g.label} processors by state`;
     const url = `/animal/${k}/`;
     const lname = g.label.toLowerCase();
-    const hero = `<section class="an-hero">
-${heroImg(`/img/animals/${art.file}`, art.alt, art.pos)}
+    // No painting (rabbit if its files are missing): the white card alone, no picture behind it (.an-noimg).
+    const hero = `<section class="an-hero${art ? '' : ' an-noimg'}">
+${art ? heroImg(`/img/animals/${art.file}`, art.alt, art.pos) : ''}
 <div class="an-card">
 ${crumbsHtml([hubCrumb, { name: NAME[k] ?? g.label, url }])}
 <p class="an-total">FSIS · ${plural(all.length, 'plant')}</p>
@@ -118,7 +119,7 @@ ${crumbsHtml([hubCrumb])}
   pages.push({
     url: '/animal/',
     title: 'USDA Meat & Poultry Processors by Animal',
-    description: 'USDA-inspected plants that slaughter or process beef, pork, chicken, turkey, lamb, goat, duck and goose, and bison, counted by state.',
+    description: 'USDA-inspected plants that slaughter or process beef, pork, chicken, turkey, lamb, goat, duck and goose, bison and rabbit, counted by state.',
     crumbs: [hubCrumb],
     body: `<div class="an">${hubHero}<section class="an-hub" aria-labelledby="an-hub-h"><h2 class="an-h2" id="an-hub-h">Animals</h2><ul class="an-cards">${cards}</ul>
 <p class="an-foot">A plant counts once for each animal it slaughtered or processed in the past 360 days.</p></section>

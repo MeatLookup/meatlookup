@@ -6,7 +6,8 @@
 #   farmland-<w>.webp   4:1 landscape strip, widths 800/1600
 #   pasture-<w>.webp    2:1 strip of the portrait pasture (sky and grass), widths 480/800
 #   ../hero-field-<w>.webp  home hero and the state-page fallback, the whole 1680x720 field watercolour, widths 800/1200/1600
-# Usage: python3 -I animal-images.py <src-dir> <out-dir>   (needs Pillow with WebP)
+# Usage: python3 -I animal-images.py <src-dir> <out-dir> [name ...]   (needs Pillow with WebP)
+#   With names (e.g. rabbits) only those paintings are made, and the landscapes are skipped.
 import sys, os
 from PIL import Image
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -17,7 +18,11 @@ ART = {
   'goats': (470, 650, 470, 600), 'bison': (540, 660, 580, 440), 'chickens': (470, 640, 450, 620),
   'turkeys': (460, 700, 470, 700), 'geese': (430, 660, 430, 560),
   'hen-eggs': (None, 660, 470, 820), 'catfish': (None, 700, 480, 700),
+  'rabbits': (450, 680, 450, 720),
 }
+# Output name -> source PNG name, where the owner's file is named differently.
+SRC_NAME = {'rabbits': 'rabbit'}
+ONLY = sys.argv[3:]
 def strip(im, ratio, cy):
     W, H = im.size
     h = round(W / ratio)
@@ -27,7 +32,9 @@ def save(im, w, path, q=Q):
     im.resize((w, round(im.size[1] * w / im.size[0])), Image.LANCZOS).save(path, 'WEBP', quality=q, method=6)
 os.makedirs(OUT, exist_ok=True)
 for name, (by, cx, cy, s) in ART.items():
-    im = Image.open(os.path.join(SRC, name + '.png')).convert('RGB')
+    if ONLY and name not in ONLY:
+        continue
+    im = Image.open(os.path.join(SRC, SRC_NAME.get(name, name) + '.png')).convert('RGB')
     W, H = im.size
     if by is not None:
         st = strip(im, 2.5, by)
@@ -40,6 +47,8 @@ for name, (by, cx, cy, s) in ART.items():
     card = im.crop((x0, y0, x0 + cw, y0 + ch))
     save(card, 320, os.path.join(OUT, f'{name}-card.webp'), 76)
     save(card, 128, os.path.join(OUT, f'{name}-card-128.webp'), 78)
+if ONLY:
+    sys.exit(0)
 farm = Image.open(os.path.join(SRC, 'farmland.png')).convert('RGB')
 st = strip(farm, 4, 560)
 for w in (800, 1600):
