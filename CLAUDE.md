@@ -27,7 +27,8 @@ Two audiences, two doors on the home page:
 Break none of these. They protect visitors, small farms and the owner.
 
 - **Not affiliated with USDA or FSIS.** The header notice and the footer fine print say so on every page
-  (`templates/layout.html`: the `.disclaimer` line at the top of `main` and the footer fine print). Never use the USDA mark of inspection, seals or logos. The label drawing
+  (`templates/layout.html`: the `.disclaimer` line at the top of `main` and the footer fine print; on the home page
+  that `.disclaimer` is hidden and the hero shows the same line under the search). Never use the USDA mark of inspection, seals or logos. The label drawing
   (`static/img/est-label.svg`) is our own drawing of a package, not the mark.
 - **Religious fields are exemptions, not certifications.** Write "halal (religious) slaughter exemption on file",
   never "certified halal" or "certified kosher". Every religious list page carries the "Exemption, not
@@ -428,7 +429,7 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
   optional `.pg-act` (right link, `page({ action: {name, url} })`). `page()` draws it from `crumbs`; a body that
   contains `class="pg-nav"` or `class="crumbs"` draws its own and the layout skips it (the facility page passes
   `crumbTrail(facilityCrumbs(f))` so both match). Trail rules (owner, 2026-12-23): it is the first line of the
-  main column (the "Independent site" line sits above it only on the home page; the footer carries it elsewhere);
+  main column (the home page has no trail and carries the "Independent site" line in its hero; the footer carries it elsewhere);
   no "Home" step, it starts at the section ("States > Alabama > Beef", "Recalls > 2024"); a facility ends in the
   plant name, never the EST number or an animal; a one-step trail (Recalls, Help, States) shows no trail and no
   BreadcrumbList, phones still get "< Home". 13px, `--text2` current item, accent links, `--text3` chevron; 44px
@@ -574,8 +575,8 @@ From README and the blueprint's section 14. Details and status in `TODO.md`.
 
 Owner plan "MeatLookup Homepage Upgrade v3", section 3. This supersedes the home sections listed under "Design
 system" above (national tiles, recalls card, new/closed card, animal list, special cases, label key, states grid were
-removed). `scripts/lib/page-home.mjs` draws, top to bottom: the compact EST search (`#lookup`; phones: the header-row
-field, desktop: H1 + a 46px field), then `numbers`, `meatmap`, `label`, `leaderboard`, `labgrown`, `sizes`,
+removed). `scripts/lib/page-home.mjs` draws, top to bottom: the hero (`#lookup`, see "Home hero" below), then
+`numbers`, `animals`, `meatmap`, `label`, `leaderboard`, `labgrown`, `sizes`,
 `imports`, `thisweek`, `statetable`, `finder` (smaller finder + "Where's the number?" card, `#finder` kept for
 `/?animal=<slug>#finder`), the FAQ (same text as the FAQPage JSON-LD) and the phone Browse rows. Desktop sidebar:
 "On this page" jump links (only sections present), Top states, About.
@@ -589,6 +590,30 @@ field, desktop: H1 + a 46px field), then `numbers`, `meatmap`, `label`, `leaderb
   content stamp), through `page({ head })` and `{{{head}}}` in `layout.html` (on the pages.css line, so other pages'
   bytes and sitemap lastmod do not change). The layout's own rules are `home-layout.css`. Old home rules in
   `site.css` (`.home-tiles`, `.state-grid-all`, `.label-row`, `.home-stack`, ...) are unused now.
+- **Home hero** (owner's redesign 2026-12-23, `home-hero.css`): phones get a slim top bar (`.home-bar`: small logo,
+  info icon to `/about/methodology/`); desktop has no bar (the sidebar carries the logo; the old big "MeatLookup" title
+  row is gone). `section.hero#lookup` is full bleed (phones `margin-inline: calc(50% - 50vw)`; from 900px
+  `width: calc(100vw - var(--side-w))` with a matching negative left margin; `body.home { overflow-x: clip }` hides a
+  scrollbar-width overshoot), `min-height` 60vh phones / 70vh from 900px, background `heroImg()` (art.mjs:
+  `/img/hero-field-1200|1680.webp`, the owner's 1680x720 field watercolour, never upscaled, eager,
+  `fetchpriority="high"`, `object-fit: cover`, `object-position` 22% 0 phones / 50% 0 desktop so the sky stays
+  behind the text and the barn shows below it). On top, centred: H1 "Who made your meat?", the subline, the one EST
+  search (`#home-q`, white rounded field with Look up inside, soft shadow; `label.js` focuses it) and "Independent
+  site. Not affiliated with USDA or FSIS." (the layout's top `.disclaimer` is hidden on home, the hero carries it).
+  Readability is a white radial glow (`.hero-in::before`, white 0.9 to clear, no dark overlay). Measured on rendered
+  pixels (text made transparent, worst pixel under each text line) 2026-12-23: H1 13.5 to 15.3, subline 15.2 to
+  15.3, independence line 5.15 (390x844) to 9.1; at 320, 390, 768, 1440. Recheck after changing the picture, the
+  glow or the text size. `<title>`, description and JSON-LD did not change with the hero. The numbers section
+  follows with `margin-top: -75px` so the tiles overlap the picture by about 40px, its header a white pill on the
+  picture; tiles have a soft shadow. CLS 0 at 320, 390, 768 and 1440 (cold load, PerformanceObserver).
+- **Animal cards** (`animals.mjs`, `.ha-*`): beef, pork, chicken, turkey, eggs, lamb, goat, duck & goose, bison,
+  catfish; each the 320x240 `<file>-card.webp` (lazy, width/height set), name and plant count. Groups count like the
+  meatmap rows (slaughter or process the group: 3,073 / 3,050 / 2,109 / 518 / 1,172 / 703 / 99 / 123 on 2026-12-23)
+  and link to `/?animal=<slug>#finder`. Eggs = plants whose species list has "Egg products" (89, the facility page
+  rows), linked to `/help/est-prefixes/` (G numbers); catfish = species "Catfish (Siluriformes)" (98), no page, so no
+  link (owner deciding on a catfish section). Phones: a sideways-scrolling row of 140px cards; from 900px two rows
+  of five.
+- Old home rules left in `site.css` (`.home-head`, `.home-desk`, `.home-mobile-search`, `.home-disclaimer`) are unused.
 - **Numbers** (`numbers.mjs`, 2x2 on phones, fifth tile full width, 5 across from 900px): plants; slaughter beef
   (`animals.slaughter` has beef); slaughter or process chicken; inactive in the 90 days before the data date;
   FSIS recalls in the data year (public health alerts counted apart). 2026-12-23 data: 7,260; 961; 2,109; 71; 29
@@ -629,24 +654,25 @@ field, desktop: H1 + a 46px field), then `numbers`, `meatmap`, `label`, `leaderb
 
 The owner's own pictures (watercolour animals, a farm land photo, a pasture photo), committed as WebP in
 `static/img/animals/` (about 1.4 MB for all 36 files). Sources are PNGs kept outside the repo (animals 1344x896,
-pasture 1904x2544, farmland 2944x1648); `python3 -I scripts/animal-images.py <src-dir> static/img/animals` (Pillow
+pasture 1904x2544, farmland 2944x1648, field 1680x720); `python3 -I scripts/animal-images.py <src-dir> static/img/animals` (Pillow
 with WebP) remakes every file with the crop boxes written in that script. Never commit the PNGs.
 
 | Files | Shape, sizes | Used in |
 |---|---|---|
 | `<name>-480/960/1344.webp` (cattle, pigs, sheep, goats, bison, chickens, turkeys, geese) | 5:2 strip cropped on the animals, q72; 1344 is 61 to 115 KB | Top banner of every state + animal list page (`animalBanner(slug)`, first in `.pp-list`; eager, `fetchpriority="high"`) |
 | `<name>-thumb.webp` (all ten, also hen-eggs and catfish) | 96x96 square, 2 to 3 KB, shown at 30px | State page "Find a processor by animal" rows (`animalIco`), home meatmap "Most plants by animal" rows, facility page "Animals" rows in place of the dot (egg products use hen-eggs, about 89 plants; "Catfish (Siluriformes)" uses catfish, about 98) |
-| `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and every state page (`farmBanner()`, eager, high priority); home band from 900px |
-| `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | Home band under the search on phones (`homeBand()`, `<picture>`, eager, normal priority so the search stays first); `/saved/` empty state (`pastureImg()`, decorative, lazy) |
+| `<name>-card.webp` (all ten) | 320x240 (4:3) crop on the animals, q76, 14 to 18 KB | Home animal cards (`cardImg()`, lazy, alt "Watercolor painting of ...") |
+| `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and every state page (`farmBanner()`, eager, high priority) |
+| `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
+| `../hero-field-1200/1680.webp` (in `static/img/`) | the whole 1680x720 field watercolour (source `field.png`), q80, 135 / 223 KB | Home hero (`heroImg()`) |
 
 - Code: `scripts/lib/art.mjs` (`ANIMAL_ART` maps group slug to file, alt and desktop `object-position`; `thumbImg`,
-  `speciesArtKey`, `animalBanner`, `farmBanner`, `homeBand`, `pastureImg`, `ANIMAL_TEX`). CSS: the "Owner's paintings"
+  `speciesArtKey`, `animalBanner`, `farmBanner`, `heroImg`, `cardImg`, `pastureImg`, `ANIMAL_TEX`). CSS: the "Owner's paintings"
   and "Animal page textures" blocks at the end of `static/css/pages.css`. Boxes have a fixed `aspect-ratio` (animal
-  5:2, 3:1 from 900px; farm 3:1, 4:1 from 900px; home band 5:2 phones, 4:1 desktop) plus width/height on the img, so
-  nothing shifts.
+  5:2, 3:1 from 900px; farm 3:1, 4:1 from 900px; cards 4:3) plus width/height on the img, so nothing shifts.
 - Alt: banners say what the picture shows ("Watercolour of three cows in a grassy field"); thumbnails sit next to a
   text label and are `alt=""`. The farm land and pasture pictures are not real US places: never caption them as one.
-  No text sits on any picture. Rabbit and species without a painting keep the letter square or dot.
+  No text sits on any picture except the home hero (on its sky, behind the white glow). Rabbit and species without a painting keep the letter square or dot.
 - **Page textures** (owner request): each state + animal list page has `body class="tex tex-<slug>"` and a tiling SVG
   of its animal (`static/img/tex/<slug>.svg`, 0.5 to 1.7 KB: cow-hide patches, pink with bristle flecks, wool curls,
   hair strokes, shaggy fur strokes, feather scallops, barred feather fans, water ripples) on a `position: fixed`

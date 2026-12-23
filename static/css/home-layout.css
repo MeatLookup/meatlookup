@@ -1,16 +1,6 @@
 /* Home page layout (Homepage Upgrade v3, section 3): numbers strip, This week, Plants by state, the smaller
-   lookup + finder block, and the compact top search. Loaded on the home page only (page-home.mjs loads every
+   lookup + finder block. The hero is home-hero.css. Loaded on the home page only (page-home.mjs loads every
    static/css/home-*.css). Tokens from ds.css only. */
-
-/* Compact top search on desktop (phones keep the header-row field from site.css). */
-@media (min-width: 900px) {
-  .home-desk h1 { font-size: 36px; margin: 2px 0 6px; }
-  .home-desk .lede { font-size: 16px; color: var(--text2); margin: 0; }
-  .home-search { margin: 12px 0 4px; }
-  .home-search .sfield { min-height: 46px; }
-  .home-search .sfield input { font-size: 17px; }
-  .home-search .btn { min-height: 46px; font-size: 17px; }
-}
 
 /* 1. Big numbers: 2x2 on phones (the fifth spans the row), 5 across from 900px. */
 .hn-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

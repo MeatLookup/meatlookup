@@ -51,10 +51,24 @@ export function farmBanner() {
   return `<figure class="art-banner art-farm"><img src="${src(1600)}" srcset="${src(800)} 800w, ${src(1600)} 1600w" sizes="${SIZES}" width="1600" height="400" alt="Green farm fields beside a river at sunrise" fetchpriority="high" decoding="async"></figure>`;
 }
 
-// Home band under the search: the pasture (2:1) on phones, the farm land (4:1) from 900px. Eager, normal priority
-// (the search stays the first thing on the page).
-export function homeBand() {
-  return `<figure class="art-banner art-home"><picture><source media="(min-width: 900px)" srcset="${DIR}/farmland-800.webp 800w, ${DIR}/farmland-1600.webp 1600w" sizes="900px"><img src="${DIR}/pasture-800.webp" srcset="${DIR}/pasture-480.webp 480w, ${DIR}/pasture-800.webp 800w" sizes="calc(100vw - 32px)" width="800" height="400" alt="Green pasture and farm fields under an open sky" decoding="async"></picture></figure>`;
+// Home hero: the owner's field watercolour (1680x720), full width behind the headline and search. The page's first
+// image: eager, high priority. Text sits on the sky, so the crop keeps the top (object-position in home-hero.css).
+export function heroImg() {
+  const src = (w) => `/img/hero-field-${w}.webp`;
+  return `<img class="hero-img" src="${src(1200)}" srcset="${src(1200)} 1200w, ${src(1680)} 1680w" sizes="(min-width: 900px) calc(100vw - 248px), 100vw" width="1680" height="720" alt="Watercolor painting of a red barn and green fields with grazing cows" fetchpriority="high" decoding="async">`;
+}
+
+// Home animal cards: 320x240 crops (<file>-card.webp). Lazy, with width/height so nothing shifts.
+const CARD_ALT = {
+  cattle: 'Watercolor painting of three cows in a grassy field', pigs: 'Watercolor painting of three piglets in the grass',
+  chickens: 'Watercolor painting of three chickens in a meadow', turkeys: 'Watercolor painting of three turkeys in a field',
+  'hen-eggs': 'Watercolor painting of a hen beside a basket of eggs', sheep: 'Watercolor painting of sheep grazing in a field',
+  goats: 'Watercolor painting of three white goats in a field', geese: 'Watercolor painting of white geese in a pond',
+  bison: 'Watercolor painting of bison grazing on a prairie', catfish: 'Watercolor painting of catfish swimming underwater',
+};
+export function cardImg(key) {
+  const f = thumbFile(key);
+  return f ? `<img src="${DIR}/${f}-card.webp" width="320" height="240" alt="${esc(CARD_ALT[f])}" loading="lazy" decoding="async">` : '';
 }
 
 // /saved/ empty state: the calm pasture, decorative.

@@ -2,11 +2,12 @@
 // Homepage Upgrade v3" plan, section 3, top to bottom. Every number and row comes from data/out; nothing is invented.
 // Helpers (rowHtml, sideSec, animalIco, fmtShort) are passed in from build-site.mjs so all pages share one look.
 // Sections live in scripts/lib/home/<name>.mjs, each exporting <name>Section(d) where d is the ctx passed to homePage.
-import { homeBand } from './art.mjs';
+import { heroImg } from './art.mjs';
 import fs from 'node:fs';
 import { esc, sha1 } from './util.mjs';
 import { icon, chev } from './icons.mjs';
 import { numbersSection } from './home/numbers.mjs';
+import { animalsSection } from './home/animals.mjs';
 import { thisweekSection } from './home/thisweek.mjs';
 import { statetableSection } from './home/statetable.mjs';
 
@@ -35,7 +36,7 @@ function homeCss() {
 
 // Jump links for the desktop sidebar (only sections that are on the page).
 const JUMP = [
-  ['numbers', 'By the numbers'], ['meatmap', 'Where meat comes from'], ['label', 'Read a meat label'],
+  ['numbers', 'By the numbers'], ['animals', 'Plants by animal'], ['meatmap', 'Where meat comes from'], ['label', 'Read a meat label'],
   ['leaderboard', 'Who owns the most plants'], ['labgrown', 'Lab-grown meat'], ['sizes', 'Small vs big'],
   ['imports', 'Imported meat'], ['thisweek', 'This week'], ['statetable', 'Plants by state'], ['finder', 'Find a processor'],
 ];
@@ -58,10 +59,10 @@ export function homePage(ctx) {
   const sortedStates = [...stateIndexItems].sort((a, b) => b.n - a.n);
   const stateOptions = stateIndexItems.map((s) => `<option value="${s.slug}">${esc(s.name)}</option>`).join('');
 
-  const homeSearch = (id, results, desk) => `<form class="${desk ? 'home-search' : 'home-mobile-search'}" action="/search/" method="get" role="search" data-est-search data-results="${results}">
-  <label class="sr-only" for="${id}">EST number</label>
-  <div class="sfield">${icon('search')}<input id="${id}" name="q" type="search" autocomplete="off" placeholder="${desk ? 'EST. 1234, P-1234, 01632 G, m17798' : 'EST number, e.g. P-1234'}">${desk ? '' : '<button type="submit">Look up</button>'}</div>
-  ${desk ? '<button class="btn" type="submit">Look up</button>' : ''}
+  // The one EST search, in the hero: white field with the Look up button inside it.
+  const homeSearch = `<form class="hero-search" action="/search/" method="get" role="search" data-est-search data-results="home-results">
+  <label class="sr-only" for="home-q">EST number</label>
+  <div class="sfield">${icon('search')}<input id="home-q" name="q" type="search" autocomplete="off" placeholder="EST number, e.g. P-1234"><button type="submit">Look up</button></div>
 </form>`;
 
   const sec = (title, inner, foot = '', cls = '', id = '') => `<section class="home-sec${cls ? ` ${cls}` : ''}"${id ? ` id="${id}"` : ''}><h2 class="sec-h">${title}</h2>${inner}${foot ? `<p class="group-foot">${foot}</p>` : ''}</section>`;
@@ -106,6 +107,7 @@ export function homePage(ctx) {
   // Plan section 3 order. Optional slots (SLOT[...]) drop out when their module is not there.
   const parts = {
     numbers: numbersSection(ctx),
+    animals: animalsSection(ctx),
     meatmap: SLOT.meatmap?.(ctx),
     label: SLOT.label?.(ctx),
     leaderboard: SLOT.leaderboard?.(ctx),
@@ -117,19 +119,19 @@ export function homePage(ctx) {
     finder: finderSec,
   };
 
-  const body = `<div class="home-head"><p class="brand-title" aria-hidden="true">MeatLookup</p><a class="home-info" href="/about/methodology/" aria-label="About the data">${icon('info')}</a></div>
-<div id="lookup" class="home-lookup">
-${homeSearch('home-q', 'home-results', false)}
-<p class="home-disclaimer">Independent site. Not affiliated with USDA or FSIS.</p>
-<div id="home-results" class="results" aria-live="polite"></div>
-<div class="home-desk">
-  <h1>Who made my meat?</h1>
-  <p class="lede">Every USDA-inspected package carries an establishment number. Type it to see the plant, its size, what it handles, and any recalls.</p>
-  ${homeSearch('home-qd', 'home-results-d', true)}
-  <div id="home-results-d" class="results" aria-live="polite"></div>
+  // Phones: slim bar (small logo, info icon); desktop: the sidebar carries the logo. Then the hero (owner's
+  // redesign 2026-12-23): field watercolour, a soft white glow behind the text, H1, subline, search, independence line.
+  const body = `<div class="home-bar"><a class="home-logo" href="/"><span class="side-logo">${icon('search')}</span>MeatLookup</a><a class="home-info" href="/about/methodology/" aria-label="About the data">${icon('info')}</a></div>
+<section id="lookup" class="hero">
+${heroImg()}
+<div class="hero-in">
+  <h1>Who made your meat?</h1>
+  <p class="hero-sub">Look up any USDA-inspected plant by the EST number on the package.</p>
+  ${homeSearch}
+  <p class="hero-note">Independent site. Not affiliated with USDA or FSIS.</p>
+  <div id="home-results" class="results" aria-live="polite"></div>
 </div>
-</div>
-${homeBand()}
+</section>
 ${Object.values(parts).filter(Boolean).join('\n')}
 ${faqSec}
 ${browseSec}`;

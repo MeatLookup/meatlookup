@@ -1,0 +1,58 @@
+/* Home hero (owner's redesign 2026-12-23): the field watercolour full width behind the headline and search, a soft
+   white glow behind the text (no dark overlay), the numbers cards overlapping its bottom by about 40px, then the
+   animal cards. Loaded on the home page only. Text contrast measured on the rendered pixels (CLAUDE.md, home). */
+
+body.home { overflow-x: clip; } /* the full-bleed hero may overshoot by a scrollbar width; never a sideways scroll */
+body.home .disclaimer { display: none; } /* the hero carries the independence line on the home page */
+
+/* Phones: slim top bar with a small logo and the info icon. Desktop: the sidebar has the logo, so no bar. */
+.home-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.home-logo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 17px; }
+.home-logo .side-logo { width: 26px; height: 26px; border-radius: 7px; }
+.home-logo .side-logo .ico { width: 15px; height: 15px; }
+
+.hero { position: relative; z-index: 0; display: flex; flex-direction: column; align-items: center; min-height: 60vh;
+  margin-inline: calc(50% - 50vw); overflow: hidden; background: #b9cde0; }
+.hero-img { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 22% 0; }
+.hero-in { position: relative; width: 100%; max-width: 640px; padding: 22px 16px 104px; text-align: center; }
+/* The glow: white in the middle of the text block, fading to clear well past its edges. */
+.hero-in::before { content: ""; position: absolute; z-index: -1; inset: -40px -45% 64px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255,255,255,0.9) 62%, rgba(255,255,255,0.72) 80%, rgba(255,255,255,0)); }
+.hero h1 { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px; color: var(--text); }
+.hero-sub { font-size: 17px; line-height: 1.35; margin: 0 auto 16px; max-width: 30em; color: var(--text); }
+.hero-search .sfield { background: #fff; border-radius: 14px; min-height: 56px; padding: 0 6px 0 14px; box-shadow: 0 6px 20px rgba(20,30,40,0.14), 0 1px 3px rgba(20,30,40,0.1); }
+.hero-search .sfield input { font-size: 17px; }
+.hero-search .sfield button { min-height: 44px; padding: 0 18px; border-radius: 10px; font-size: 16px; }
+.hero-note { font-size: 13px; line-height: 1.35; margin: 10px 0 0; color: #3a3a3c; }
+.hero .results { text-align: left; }
+@media (max-width: 359px) { .hero h1 { font-size: 28px; } .hero-search .sfield button { padding: 0 12px; } }
+
+/* Numbers cards overlap the hero's bottom by about 40px; their header sits on the picture as a white pill. */
+.hero + .hs-numbers { position: relative; margin-top: -75px; }
+.hero + .hs-numbers > .sec-h { width: fit-content; margin: 0 0 8px 4px; padding: 5px 12px; background: var(--card); border-radius: 999px; color: var(--text2); box-shadow: 0 2px 8px rgba(20,30,40,0.12); }
+.hs-numbers .hn-tile { box-shadow: 0 4px 14px rgba(20,30,40,0.1), 0 1px 2px rgba(20,30,40,0.08); }
+
+/* Animal cards: a sideways-scrolling row on phones, two rows of five from 900px. */
+.ha-row { list-style: none; display: flex; gap: 10px; margin: 0 -16px; padding: 2px 16px 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; -webkit-overflow-scrolling: touch; }
+.ha-row li { flex: 0 0 140px; scroll-snap-align: start; }
+.ha-card { display: flex; flex-direction: column; height: 100%; background: var(--card); border-radius: var(--radius); overflow: hidden; color: var(--text); text-decoration: none; box-shadow: 0 3px 12px rgba(20,30,40,0.09), 0 1px 2px rgba(20,30,40,0.07); }
+.ha-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #e9e9ee; }
+.ha-name { padding: 8px 10px 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.ha-n { padding: 1px 10px 10px; font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; }
+a.ha-card:hover .ha-name, a.ha-card:focus-visible .ha-name { color: var(--accent); }
+
+@media (min-width: 900px) {
+  .home-bar { display: none; }
+  .hero { min-height: 70vh; width: calc(100vw - var(--side-w)); margin-inline: 0; margin-left: calc(50% - (100vw - var(--side-w)) / 2); }
+  .hero-img { object-position: 50% 0; }
+  .hero-in { max-width: 720px; padding: 56px 24px 112px; }
+  .hero-in::before { inset: -40px -30% 72px; }
+  .hero h1 { font-size: 48px; margin-bottom: 10px; }
+  .hero-sub { font-size: 19px; margin-bottom: 22px; }
+  .hero-search { max-width: 580px; margin: 0 auto; }
+  .hero-search .sfield { min-height: 60px; }
+  .hero-search .sfield input { font-size: 18px; }
+  .hero-search .sfield button { min-height: 48px; padding: 0 24px; font-size: 17px; }
+  .hero-note { font-size: 14px; margin-top: 12px; }
+  .ha-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 2px 0 4px; overflow: visible; }
+}
