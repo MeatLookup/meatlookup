@@ -52,7 +52,12 @@ writeFile(path.join(DIST, 'js', 'search.js'), searchJs);
 writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+
+// Footer theme song ("The Farmer's Call", owner's whistle version): the button is drawn only when the mp3 exists.
+const SONG = "The Farmer's Call";
+const songOn = fs.existsSync(p('static', 'audio', 'the-farmers-call.mp3'));
+const songHtml = songOn ? `<div class="song"><button type="button" class="song-btn" aria-pressed="false" aria-label="Play ${SONG}, the MeatLookup theme song"><svg class="song-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="song-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" fill="currentColor"/></svg></button><span class="song-txt"><span class="song-t">${SONG}</span><span class="song-s">Our theme song</span><span class="song-bar" aria-hidden="true"><span></span></span></span><audio preload="none" src="/audio/the-farmers-call.mp3"></audio></div>` : '';
 
 // ---------- template ----------
 const layout = fs.readFileSync(p('templates', 'layout.html'), 'utf8');
@@ -157,6 +162,8 @@ ${action ? `<a class="pg-act" href="${action.url}">${esc(action.name)}</a>` : ''
     dataDateLong: fmtDate(meta.dataDate),
     cssVersion, pagesCssVersion, jsVersion, bodyClass,
     scripts: scripts.map((s) => `<script src="/js/${s}?v=${jsVersion}" defer></script>`).join('\n'),
+    song: songHtml,
+    songScript: songOn ? `\n<script src="/js/song.js?v=${jsVersion}" defer></script>` : '',
   });
   const file = url.endsWith('/') ? path.join(DIST, url, 'index.html') : path.join(DIST, url);
   writeFile(file, html);

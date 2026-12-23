@@ -454,9 +454,22 @@ Tap targets: rows, pills, segments, tabs, back links and footer links are 44px o
   `.side-h`, `.side-row`, `.side-n`, `.side-row.on`). Each state page passes `stateSide(cur)` (by animal, special
   cases).
 - `.mob-only` / `.desk-only` (site.css) show a block only under / from 900px.
-- Footer (inside `main`): the `<!--stamp-->` "USDA data updated" line, links (Contact goes to `/about/contact/`,
-  labeled "Contact us"), the independence fine print and the analytics note. The top line of every page is
-  `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
+- Footer (`.site-footer`, right after `</main>` so it spans the whole content column, right of the sidebar from
+  900px): the owner's sunset as a full-bleed background (lazy `<img class="footer-art">`, absolutely positioned,
+  `object-fit: cover`, `object-position: center bottom`, srcset 800/1600, `alt=""`) under a `rgba(0,0,0,.55)`
+  overlay (`.45` measured 3.36:1 under the links, so it was raised), and on it, in `.footer-in`: the theme song
+  button, the `<!--stamp-->` "USDA data updated" line, links (2 columns under 600px; Contact goes to
+  `/about/contact/`, labeled "Contact us"), the independence fine print and the analytics note, all white, links
+  underlined. Contrast on the real pixels (text made transparent, lightest pixel under each text box) 4.74:1 or
+  better at 390, 768 and 1440 (2026-12-23); re-measure after changing the image or the overlay.
+- Theme song (`.song`, `static/js/song.js`, under 1 KB, defer): the owner's "The Farmer's Call" (whistle version,
+  `static/audio/the-farmers-call.mp3`, 57 s, 1.1 MB). `build-site.mjs` draws the button and loads the script only
+  when the mp3 exists. A real 44px round `<button>` (white SVG play/pause on a dark translucent circle with a white
+  ring), `aria-pressed` and `aria-label` ("Play The Farmer's Call, the MeatLookup theme song" / "Pause The Farmer's
+  Call") follow the audio's play/pause events, `<audio preload="none">`, never autoplays, a thin progress line
+  (timeupdate, no transition with reduced motion) shows only while playing, pauses on `pagehide` and when the tab is
+  hidden. Hidden in print.
+- The top line of every page is `.disclaimer` "Independent site. Not affiliated with USDA or FSIS."
 
 **Pages drawn by this system.** Home (`/`): body, sidebar and JSON-LD in `scripts/lib/page-home.mjs` (one call
 site in `build-site.mjs`, which passes the shared helpers). Sections: search, label card with help rows, finder
@@ -665,7 +678,7 @@ with WebP) remakes every file with the crop boxes written in that script. Never 
 | `<name>-card-128.webp` (all ten) | the card crop at 128x96, q78, 2.6 to 3.6 KB | Animal row tiles (2026-12-23): `thumbImg()` draws a 48px square, 12px radius (`.row-ico.ath`, `object-fit: cover`), srcset 128w + the 320w card, `sizes="64px"`, lazy, `alt=""` (the row text names the animal); state "Find a processor by animal", home meatmap and facility "Animals" rows. Rabbit (no painting) gets `animalTile()`, the letter on a colour in the same 48px tile. The `-thumb.webp` files are no longer used |
 | `farmland-800/1600.webp` | 4:1 strip, 19 / 66 KB | Top banner of `/state/` and of every state page without its own painting (`farmBanner()`, eager, high priority) |
 | `pasture-480/800.webp` | 2:1 strip (sky and grass), 11 / 34 KB | `/saved/` empty state (`pastureImg()`, decorative, lazy) |
-| `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Top of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, CSS `aspect-ratio` 5:2 on phones (centred between the sun and the barn, `object-position: 57% 50%`) and 4:1 from 600px, so nothing shifts; the footer text sits below it on the page background, never over it; hidden in print |
+| `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Full-bleed background of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, absolutely positioned behind the footer text under a 55% black overlay, `object-position: center bottom`, so nothing shifts when it loads; hidden in print |
 | `../hero-field-1200/1680.webp` (in `static/img/`) | the whole 1680x720 field watercolour (source `field.png`), q80, 135 / 223 KB | Home hero (`heroImg()`) |
 
 - **Scene paintings** (owner, 2026-12-23): `static/img/scenes/<farm|processing|butcher|family|port|ribbon|kitchen>-480/960/1344.webp`,
