@@ -579,7 +579,7 @@ page('/cell-cultured/', {
 });
 
 // ---------- imports (scripts/lib/home/imports.mjs) ----------
-for (const pg of importsPages({ facilities, groups: GROUPS, meta })) page(pg.url, pg);
+for (const pg of importsPages({ facilities, groups: GROUPS, meta })) page(pg.url, { ...pg, head: LAY_HEAD, bodyClass: 'lay-st lay-imp', scripts: ['list.js'] });
 
 // ---------- recalls (scripts/lib/page-recalls.mjs, v2 design) ----------
 const rcHead = `\n<link rel="stylesheet" href="/css/lay-recalls.css?v=${rcCssVersion}"><noscript><style>.rc-js{display:none!important}</style></noscript>`;

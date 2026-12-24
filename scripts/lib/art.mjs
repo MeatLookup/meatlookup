@@ -166,6 +166,13 @@ const SCENES = {
   family: { alt: 'Watercolor painting of a family sharing a meal at an outdoor table', pos: '50% 40%' },
   port: { alt: 'Watercolor of a container ship at a port with cranes and stacked shipping containers', pos: '50% 60%' },
 };
+// List pages v3 hero (.lh-img, lay-state.css) from a scene painting: full width, the page's first image (/imports/).
+export function sceneHero(name) {
+  const s = SCENES[name];
+  if (!s) return '';
+  const src = (w) => `/img/scenes/${name}-${w}.webp`;
+  return `<img class="lh-img" src="${src(1344)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="100vw" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" fetchpriority="high" decoding="async">`;
+}
 // eager = the page's first image (help pages); home sections are further down, so lazy.
 export function sceneBanner(name, eager = false) {
   const s = SCENES[name];

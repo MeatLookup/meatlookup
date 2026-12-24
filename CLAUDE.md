@@ -391,6 +391,33 @@ table. Code: `listHero`, `listTools`, `listBlock`, `animalListPage` in `scripts/
   7,025; Texas beef 142,679 / 19,940 -> 137,028 / 20,039; California pork (largest list page) 196,606 / 25,326 ->
   186,971 / 25,327; Texas 324,088 / 40,037 -> 308,790 / 40,021.
 
+## Imports page v3 (2026-12-23, branch importsv3)
+
+`/imports/` (the only page `importsPages` makes) uses the list pages v3 blocks: `listHero` + `listBlock` from
+`page-list.mjs`, `lay-state.css`, `list.js`; body `lay-st lay-imp`, `LAY_HEAD` and `list.js` passed by the build-site call.
+- **Hero:** the port painting full width (`sceneHero('port')` in `art.mjs`, eager; an illustration, never captioned
+  as a real port), the white card: chip "N import inspection facilities", crumbs Home > Import inspection (visible
+  only; the page still has one crumb, so no BreadcrumbList, as before), h1 "Import inspection plants", a lede from
+  real counts (facilities, states and territories, only an I number vs other EST numbers too, FSIS link), "Use my
+  location". Cards: facilities, states and territories, hold only an I number, also hold other EST numbers.
+- **List:** state jump pills (one scrolling row on phones), the table grouped by state (`tbody.bd-grp`, band row =
+  state name + count, `id` = state slug so the old `/imports/#<state>` links from the home section still land),
+  Facility + the I number(s), City · State, Work chips (size when FSIS lists one, Slaughter / Processing /
+  Custom-exempt from the data, "Imported product" and "Export certification" from FSIS activities), phone pill, Save.
+- **Aside:** notice "An I number covers the re-inspection of imported product..." (link to Processors by state), CSV
+  (adds a State column; file `import-inspection-facilities.csv`), print, the count map ("Where they are", kept from
+  the old page), Related (FSIS import procedures, Processors by state, Recalls, Methodology).
+- **Shared code, additive only:** `listBlock` options `groupBy`, `stateCell`, `estOf`, `sizeChip`, `cityHead`,
+  `notice`; `listTools` option `noSeg`; `asideHtml` `notice`; rows get `data-st` with `stateCell`; `list.js` reads a
+  band chip only when there is one, a row's own `data-st` for Save, `data-csv` for the file name, a State CSV column
+  when rows carry `.stn`. Every other page builds byte-identical.
+- **Kept:** title, description, canonical, ItemList JSON-LD, the map, state pills, FSIS link, the "other EST
+  numbers" note. **Removed:** the old section banner, `pg-head`, the separate notice above the map, the row lists
+  (replaced by the table).
+- **Measured 2026-12-23:** no overflow, no console errors or broken images, CLS 0 at 320, 390, 1440 light and dark;
+  text on real pixels 4.93:1 or better (the notice link, dark), 5.47 light; phone targets 44px (inline lede link
+  excepted).
+
 ## New plants, recall links, ZIP fix (2026-12-23, branch home-fixes)
 
 - **New = grant date in the past 90 days** (`RECENT_SINCE` in `build-site.mjs`, 90 days before the data date). No
@@ -819,7 +846,7 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); an
 | `scripts/lib/home/maputil.mjs` | `mapData(d)` (uses `d.facilities`, `d.GROUPS`, `d.meta` from page-home's ctx, else reads `data/out`), `row()`, `num`, `plural`, `fmtLong`, `hasI`. |
 | `scripts/lib/home/meatmap.mjs` | `meatmapSection(d)`: plants per state per animal (`animals.slaughter` + `animals.processing`, one count per plant per animal), each state coloured by its top animal, ties split, fact rows "Most <animal> plants: <State>" for animals with 50+ plants nationwide, and a closed details list of every state's top animal. Labelled "Number of USDA plants, not pounds of meat". Map, legend, side panel and panel data are in `meatmap-parts.mjs` (redesign 2026-12-23, see below). |
 | `scripts/lib/home/labgrown.mjs` | `labgrownSection(d)` and `cellExplainerHtml()` (home only since the 2026-12-23 v2 `/cell-cultured/` page): neutral explainer checked on FDA's "Human Food Made with Cultured Animal Cells" page, plus the one line "Some states restrict the sale of lab-grown meat. Check your state's laws." Never name states. |
-| `scripts/lib/home/imports.mjs` | `importsSection(d)` and `importsPages(d)` (`/imports/`, one call in build-site): plants with an I number, map shaded in three count bands cut from the data (terciles), list by state. Links FSIS's "FSIS Import Procedures for Meat, Poultry & Egg Products" page (URL from a web search, not fetched). |
+| `scripts/lib/home/imports.mjs` | `importsSection(d)` and `importsPages(d)` (`/imports/`, one call in build-site, v3 list design, see "Imports page v3"): plants with an I number, map shaded in three count bands cut from the data (terciles), table grouped by state. Links FSIS's "FSIS Import Procedures for Meat, Poultry & Egg Products" page (URL from a web search, not fetched). |
 
 - **Cell-cultured data:** the supplement has four grant columns (`meat|poultry_harvest|further_process_cell_cultured`), each with its own `<column>_last_edit_date` ("most recent date the grant was edited or changed", FSIS demographic documentation). build-data now writes `f.cellGrants = [{ type, edited }]`; pages say "Cell-cultured grant last changed <date>", and only fall back to "Plant's USDA grant date" when that is blank. On 2026-12-23 all four columns are blank for every row (checked in the raw CSV, not a parsing bug), so the box says 0 and shows no map. Upside's plant (M47807) is listed as ordinary meat and poultry processing; Mission Barns and Believer Meats are in the inactive file, which has no cell-cultured fields.
 - CSS: the map, legend and `/imports/` rules are in `pages.css` (every page); section-only rules in `static/css/home-meatmap.css`, `home-labgrown.css`, `home-imports.css` (home page only). Tile text contrast: white on every animal colour 5.81+, band inks 5.96+ (`#d9826b` with `#1c1c1e`), empty tiles `#636366` on `#e9e9ee` 4.95.
