@@ -622,7 +622,7 @@ function fragment(dir, slug) {
 const helpSlugs = fs.readdirSync(p('templates', 'help')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''));
 const helpOrder = ['find-est-number', 'est-prefixes', 'product-of-usa', 'book-a-usda-processor', 'inspected-vs-custom-exempt', 'deer-and-wild-game'];
 helpSlugs.sort((a, b) => (helpOrder.indexOf(a) + 1 || 99) - (helpOrder.indexOf(b) + 1 || 99));
-const HELP_ON = HELP_V3.filter((s) => ['est-prefixes', 'product-of-usa'].includes(s));
+const HELP_ON = HELP_V3.filter((s) => ['est-prefixes', 'product-of-usa', 'inspected-vs-custom-exempt'].includes(s));
 const helpPages = helpSlugs.map((s) => ({ slug: s, ...fragment('help', s) }));
 for (const h of helpPages) {
   // Booking page (design v2): body from scripts/lib/page-book.mjs, CSS static/css/lay-book.css, JS static/js/book.js.
