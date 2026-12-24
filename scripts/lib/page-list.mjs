@@ -65,7 +65,8 @@ export function tileRow({ base, animalPages, custom, religious, largest, cur = '
 
 // One table row. animal = group slug (work for that animal), else any animal. extra(f) = more chips.
 // sizeChip: the size chip goes in the Work cell when the list is not grouped by size band (largest).
-function rowHtml(f, i, { animal, groupLabel, allGroups, extra, sizeChip }) {
+// withState: City · State (company pages span states) instead of City · County.
+function rowHtml(f, i, { animal, groupLabel, allGroups, extra, sizeChip, withState }) {
   const sl = animal ? f.animals.slaughter.includes(animal) : f.animals.slaughter.length > 0;
   const pr = animal ? f.animals.processing.includes(animal) : f.animals.processing.length > 0;
   const phone = fmtPhone(f.phone);
@@ -77,7 +78,7 @@ function rowHtml(f, i, { animal, groupLabel, allGroups, extra, sizeChip }) {
   const sz = sizeChip ? (f.size ? `<span class="chip sz ${SIZE_CHIP[f.size]}">${esc(f.size)}</span>` : '<span class="chip sz">Size not listed</span>') : '';
   return `<tr ${attrs}>
 <td class="c-fac"><a class="fac" href="${f.url}">${esc(f.company)}</a><span class="mono est">${esc(f.primary)}</span></td>
-<td class="c-city"><span class="ci">${esc(f.city ?? '')}</span>${f.county ? ` · <span class="co">${esc(f.county)}</span>` : ''}${an ? `<span class="c-an">${esc(an)}</span>` : ''}</td>
+<td class="c-city"><span class="ci">${esc(f.city ?? '')}</span>${withState ? (f.state ? ` · <span class="cst">${esc(f.state)}</span>` : '') : f.county ? ` · <span class="co">${esc(f.county)}</span>` : ''}${an ? `<span class="c-an">${esc(an)}</span>` : ''}</td>
 <td class="c-work">${sz}${sl ? '<span class="chip chip-slaughter">Slaughter</span>' : ''}${pr ? '<span class="chip chip-processing">Processing</span>' : ''}${f.exemptions.custom ? '<span class="chip chip-exempt">Custom-exempt</span>' : ''}${extra ? extra(f) : ''}</td>
 <td class="c-phone">${phone ? `<a class="tel" href="tel:${phone.tel}">${esc(phone.display)}</a>` : '<span class="muted">No phone listed</span>'}</td>
 <td class="c-save"></td>
@@ -127,15 +128,20 @@ export function listTools(list, { animal = null, noCustomPill, noRelPill, noSize
 // The list block: heading, (tools), count, table, aside, notes.
 // Returns the list section and the aside as siblings (both direct children of .pp-list, placed by lay-state.css).
 // opt: { heading, caption, list, animal, ctx: { groupLabel, allGroups }, extra, nearby, asideExtra, art, intro, foot,
-//        hideHeadOnPhones, hideHead, toolsInHero, noCustomPill, noRelPill, order }
+//        hideHeadOnPhones, hideHead, toolsInHero, noCustomPill, noRelPill, order,
+//        groups: [{ headHtml, list }] (own row groups, e.g. by state on company pages; list must equal their concat),
+//        withState, cityHead }
 export function listBlock(opt) {
   const { heading, caption, list, animal = null, ctx = {}, extra, nearby, asideExtra = '', art = '', intro = '', foot = '', order = 'smallest first' } = opt;
   const n = list.length;
   // Grouped by FSIS size band when the list is in size order (every list but "largest").
-  const banded = list.every((f, i) => i === 0 || list[i - 1].sizeRank <= f.sizeRank);
-  const rc = { animal, groupLabel: ctx.groupLabel, allGroups: ctx.allGroups, extra, sizeChip: !banded };
+  const banded = !opt.groups && list.every((f, i) => i === 0 || list[i - 1].sizeRank <= f.sizeRank);
+  const rc = { animal, groupLabel: ctx.groupLabel, allGroups: ctx.allGroups, extra, sizeChip: !banded, withState: opt.withState };
   let body;
-  if (banded) {
+  if (opt.groups) {
+    let i = 0;
+    body = opt.groups.map((g) => `<tbody class="bd">\n<tr class="band"><th colspan="5" scope="rowgroup">${g.headHtml}</th></tr>\n${g.list.map((f) => rowHtml(f, i++, rc)).join('\n')}\n</tbody>`).join('\n');
+  } else if (banded) {
     const groups = [];
     list.forEach((f, i) => {
       if (!groups.length || groups[groups.length - 1].rank !== f.sizeRank) groups.push({ rank: f.sizeRank, rows: [] });
@@ -153,9 +159,9 @@ ${opt.toolsInHero ? '' : listTools(list, opt)}
 </div>
 <div class="lst-bar"><p class="sec-h count-line" id="row-count" aria-live="polite">Showing ${fmt(n)} of ${fmt(n)} · ${esc(order)}</p><p class="lst-hint">Tap a name for the plant · phone calls from your device</p></div>
 <p id="nearme-status" class="group-foot no-print" aria-live="polite"></p>
-<div class="group list-wrap"><table class="plist${banded ? ' banded' : ''}">
+<div class="group list-wrap"><table class="plist${banded || opt.groups ? ' banded' : ''}">
 <caption class="sr-only">${esc(caption)}</caption>
-<thead><tr><th scope="col">Facility</th><th scope="col">City · County</th><th scope="col">Work</th><th scope="col">Phone</th><th scope="col" class="c-sv"><span class="sr-only">Save</span></th><th scope="col" class="c-dist" hidden>Distance</th></tr></thead>
+<thead><tr><th scope="col">Facility</th><th scope="col">${esc(opt.cityHead ?? 'City · County')}</th><th scope="col">Work</th><th scope="col">Phone</th><th scope="col" class="c-sv"><span class="sr-only">Save</span></th><th scope="col" class="c-dist" hidden>Distance</th></tr></thead>
 ${body}
 </table></div>
 <div class="lst-foot">${foot}</div>

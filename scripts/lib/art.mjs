@@ -174,3 +174,10 @@ export function sceneBanner(name, eager = false) {
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
   return `<figure class="art-banner art-scene"><img src="${src(960)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="${SIZES}" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" ${load} decoding="async"></figure>`;
 }
+// Company pages (page-company.mjs, v3 list hero .lh-img): a scene painting full width, the page's first image. A
+// generic illustration (no company has its own painting): never caption it as that company's plant.
+export function sceneHero(name) {
+  const s = SCENES[name];
+  const src = (w) => `/img/scenes/${name}-${w}.webp`;
+  return `<img class="lh-img" src="${src(1344)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="100vw" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" fetchpriority="high" decoding="async">`;
+}

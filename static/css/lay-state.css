@@ -235,3 +235,12 @@ table.plist .sv:focus-visible, table.plist a.tel:focus-visible { outline: 2px so
   table.plist .c-chev { display: none !important; }
 }
 @media print and (min-width: 900px) { .lay-st table.plist td.c-phone { display: table-cell !important; } }
+
+/* Company pages (body.lay-co, scripts/lib/page-company.mjs): the same v3 hero and table, rows grouped by state
+   (tbody.bd headed by the state name, its plant count and a link to that state's page). */
+table.plist tr.band .bst { font-size: 15px; font-weight: 700; color: var(--text); }
+table.plist tr.band .bnote a { font-weight: 600; }
+@media (max-width: 899.98px) {
+  table.plist tr.band .bnote a { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; }
+}
+.lay-co .lst-more .group-pad p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text2); }

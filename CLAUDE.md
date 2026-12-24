@@ -807,6 +807,22 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); an
   `COMPANY_PAGE_MIN` (3) or more active plants (180 pages on 2026-12-23; 2+ would have been 519 thin pages). Plants by
   state, the exact grant spellings, the not-parent-ownership notice, ItemList JSON-LD, crumbs Companies > name.
   One call line in `build-site.mjs`; sitemap through `page()`.
+- **Company pages v3 (2026-12-23, branch companyv3):** `/company/<slug>/` uses the list pages v3 blocks
+  (`listHero`, `listTools`, `listBlock` from `page-list.mjs`; body `lay-st lay-co`, `lay-state.css`, `list.js`).
+  Hero: the processing scene painting (`sceneHero('processing')` in `art.mjs`, a generic illustration, never shown
+  as that company's plant), chip "N plants under USDA inspection", crumbs Companies > name, h1 the company name,
+  lede from real counts (plants, states, slaughter / process without slaughtering / other work, animals on file),
+  the filters, four cards (states, slaughter, process only, large). Table grouped by state, most plants first
+  (`listBlock` option `groups`, head row: state, "N plants", link "All N USDA plants in <State>"); rows show City ·
+  State (`withState`, `.cst`; `cityHead`), size as a chip in Work. Grouped by state rather than size band because
+  a company's plants span states and a band per state would make tiny groups. `list.js`: size falls back to the
+  row chip, Save uses the row's `.cst`, the CSV gets a State column when rows carry `.cst` and takes its name from
+  `data-csv` (`<slug>-usda-plants.csv`). Aside: the booking notice, CSV, print, "How companies are grouped" (the
+  not-parent-ownership note), "Names on the USDA grants", links to the leaderboard and all companies. Title, meta,
+  canonical and ItemList JSON-LD unchanged; the `/company/` index is unchanged. Sizes raw / gzip: Lineage Logistics
+  (biggest, 125 plants) 86,400 / 8,743 -> 96,610 / 13,901; Crider (3 plants) 11,534 / 3,198 -> 15,092 / 4,402.
+  Measured headless Chrome at 320, 390, 1440 light and dark (Lineage, Crider, Abbyland Foods, National Beef): no
+  overflow, no console errors or broken images, CLS 0 to 0.003, text 5.11:1 or better on real pixels.
 - `scripts/lib/home/sizes.mjs` `sizesSection(d)` (`#sizes`): active plants by the directory `size` field, Very small,
   Small, Large and "Size not listed" (FSIS "N / A" or blank), one stacked bar, FSIS's definitions quoted from
   `docs/Data-Documentation-MPI-Directory-Documentation.pdf` (size field), link to `#finder`. CSS `static/css/home-sizes.css`.

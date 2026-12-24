@@ -684,7 +684,7 @@ page('/search/', {
   });
 }
 
-for (const s of companyPages({ facilities, SITE })) page(s.url, s); // /company/ pages (lib/page-company.mjs)
+for (const s of companyPages({ facilities, SITE, crumbTrail, groupLabel, allGroups, head: LAY_HEAD })) page(s.url, s); // /company/ pages (lib/page-company.mjs)
 
 // ---------- saved (on this device only) ----------
 page('/saved/', {
