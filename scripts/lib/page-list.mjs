@@ -4,7 +4,8 @@
 // white card over its lower edge (chip, crumbs, h1, intro, filters), four number cards beside it, the tile row, a
 // table grouped by FSIS size band (Facility + EST, City · County, Work, Phone pill, Save), and an aside: the animal
 // painting, booking notice, CSV export, print, nearby states with that list's own counts.
-// The state page itself keeps the v2 title block (stHead) and painting card; only the shared table changed there.
+// The state page (/state/<slug>/) uses the same v3 hero, cards, tiles, table and aside since 2026-12-23
+// (the state loop in build-site.mjs, stateLede below); its phone animal rows (.state-grid) stay under the hero.
 // Page CSS: static/css/lay-state.css (only on these pages). Every row stays in the HTML; static/js/list.js only
 // hides, sorts, adds distance, Save buttons and exports CSV. Nothing invented.
 import { esc, fmtPhone } from './util.mjs';
@@ -24,18 +25,13 @@ const BANDS = {
   9: ['Size not listed', 'FSIS lists no size for these plants'],
 };
 
-// Title block (state page): h1 + summary left, number cards right (desktop). cards = [[n, label], ...].
-export function stHead({ titleHtml, subHtml, cards, phoneCards = true }) {
-  return `<header class="st-head">
-<div class="st-title"><h1>${titleHtml}</h1><p class="st-sub">${subHtml}</p></div>
-${statCards(cards, phoneCards)}
-</header>`;
-}
+// Number cards (list hero, desktop). cards = [[n, label], ...].
 const statCards = (cards, phoneCards = true) => `<div class="st-cards${phoneCards ? '' : ' st-cards-dt'}">${cards.map(([n, label]) => `<div class="st-card"><b>${fmt(n)}</b><span>${esc(label)}</span></div>`).join('')}</div>`;
 
 // List pages hero: the state painting (img, from art.mjs stateHero) full width, a white card over its lower edge
 // with a plain chip (no seal), the crumb trail, h1, intro and the filters; the number cards beside it (desktop).
-export function listHero({ img, chip, crumbsHtml, titleHtml, ledeHtml, toolsHtml, cards }) {
+// afterTools: extra HTML under the filters (state page: a phone line with the live count that jumps to the list).
+export function listHero({ img, chip, crumbsHtml, titleHtml, ledeHtml, toolsHtml, cards, afterTools = '' }) {
   return `<section class="lh">
 ${img}
 <div class="lh-in">
@@ -44,17 +40,19 @@ ${img}
 ${crumbsHtml}
 <h1>${titleHtml}</h1>
 <p class="lh-lede">${ledeHtml}</p>
-${toolsHtml}
+${toolsHtml}${afterTools}
 </div>
 ${statCards(cards, false)}
 </div>
 </section>`;
 }
 
-// Desktop row of tiles: each animal, then Custom-exempt, Religious exempt., Largest by volume. cur = current slug.
-export function tileRow({ base, animalPages, custom, religious, largest, cur = '' }) {
-  const t = (slug, n, label) => `<a class="st-tile${cur === slug ? ' on' : ''}" href="${base}${slug}/"${cur === slug ? ' aria-current="page"' : ''}><b>${fmt(n)}</b><span>${label}</span></a>`;
+// Desktop row of tiles: All plants (the state page), each animal, then Custom-exempt, Religious exempt., Largest by
+// volume. cur = current slug, '' on the state page (All plants is then the current tile). all = the state's count.
+export function tileRow({ base, animalPages, custom, religious, largest, all, cur = '' }) {
+  const t = (slug, n, label) => `<a class="st-tile${cur === slug ? ' on' : ''}" href="${base}${slug ? `${slug}/` : ''}"${cur === slug ? ' aria-current="page"' : ''}><b>${fmt(n)}</b><span>${label}</span></a>`;
   const tiles = [
+    all && t('', all, 'All plants'),
     ...animalPages.map((x) => t(x.g.slug, x.list.length, esc(x.g.label))),
     custom.length && t('custom', custom.length, 'Custom-exempt'),
     religious.length && t('religious-exemption', religious.length, 'Religious exempt.'),
@@ -168,6 +166,15 @@ ${asideHtml({ nearby, extraHtml: asideExtra, art })}`;
 function animalLede(n, nS, g, name) {
   const work = nS === 0 ? 'none slaughter, all process only' : nS === n ? (n === 1 ? 'it slaughters' : 'all slaughter') : `${fmt(nS)} slaughter, the rest process only`;
   return `${fmt(n)} USDA-inspected ${n === 1 ? 'plant handles' : 'plants handle'} ${esc(g.noun)} in ${esc(name)}: ${work}. Smallest plants are listed first; they're the most likely to take animals from local farms.`;
+}
+
+// State page hero lede: real counts. Slaughter = slaughters any animal; process only = processes an animal and
+// slaughters none (the Processing only filter); the rest have no animal recorded by FSIS in the past 360 days.
+export function stateLede(name, n, nS, nP) {
+  const rest = n - nS - nP;
+  const work = [nS ? `${fmt(nS)} slaughter` : 'none slaughter', nP && `${fmt(nP)} process only`].filter(Boolean).join(', ');
+  const restTxt = rest ? ` FSIS recorded no animal for ${rest === n ? 'any of them' : `the other ${fmt(rest)}`} in the past 360 days.` : '';
+  return `${fmt(n)} USDA-inspected meat and poultry ${n === 1 ? 'facility' : 'facilities'} in ${esc(name)}: ${work}.${restTxt} Smallest plants are listed first. Pick an animal, then call the plant.`;
 }
 
 // State + animal list body (/state/<state>/<animal>/). tiles = tileRow(...) for this animal.

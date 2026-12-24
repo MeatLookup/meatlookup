@@ -212,7 +212,7 @@ functions), and run `npm test` after any change.
 | Alias number | `/est/<alias>/` | Tiny page: canonical to the primary, `noindex, follow`, meta refresh. Not in the sitemap. |
 | Inactive facility | `/est/<number>/` | Plants inactive in the past 3 years, "No longer active" callout, warning that numbers can be reused. |
 | States index | `/state/` | |
-| State | `/state/<state-slug>/` | Counts, links to sub-pages, full filterable list (see "State and list page layout"), ItemList. |
+| State | `/state/<state-slug>/` | v3 hero, counts, tiles, full filterable list (see "List pages v3", state page item), ItemList. |
 | State + animal | `/state/<state>/<animal>/` | Animals from `aliases.json` groups: beef, pork, lamb, goat, bison, chicken, turkey, duck, rabbit. Smallest first. |
 | Custom exempt | `/state/<state>/custom/` | |
 | Religious exemptions | `/state/<state>/religious-exemption/`, `halal-exemption/`, `kosher-exemption/` | Each only when that state has some. The blueprint had only halal/kosher pages. |
@@ -352,9 +352,8 @@ sidebar: these pages pass no `side` (the tile row and the phone rows replace the
 
 ## List pages v3 (2026-12-23, branch listv3, owner mockup "Beef processors · Alabama · wide")
 
-Every state + animal list and the special lists (custom, religious-exemption, halal-exemption, kosher-exemption,
-largest). The state page (`/state/<slug>/`) keeps the v2 title block and painting card above; it shares only the new
-table. Code: `listHero`, `listTools`, `listBlock`, `animalListPage` in `scripts/lib/page-list.mjs`, `stateHero` and
+Every state + animal list, the special lists (custom, religious-exemption, halal-exemption, kosher-exemption,
+largest) and, since branch statev3, the state page itself (see "State page v3" at the end of this section). Code: `listHero`, `listTools`, `listBlock`, `animalListPage` in `scripts/lib/page-list.mjs`, `stateHero` and
 `animalArt(slug, lazy)` in `scripts/lib/art.mjs`, `subPage` / `nearbyStates` in `build-site.mjs`, `static/js/list.js`,
 `static/css/lay-state.css` (sections "v3 hero", "Size band rows", "Phone pill and Save button").
 - **Hero (`section.lh`, before `.pp-list`):** the state painting full width (`img.lh-img`, eager, high priority,
@@ -390,6 +389,22 @@ table. Code: `listHero`, `listTools`, `listBlock`, `animalListPage` in `scripts/
   targets 44px on phones (inline text links excepted). Sizes raw / gzip: Alabama beef 35,133 / 6,849 -> 35,297 /
   7,025; Texas beef 142,679 / 19,940 -> 137,028 / 20,039; California pork (largest list page) 196,606 / 25,326 ->
   186,971 / 25,327; Texas 324,088 / 40,037 -> 308,790 / 40,021.
+
+- **State page v3 (2026-12-23, branch statev3):** `/state/<slug>/` uses the same `listHero`, `listTools`, tile row,
+  `listBlock` and aside (no fork; `.pp-list` carries `pp-sub pp-state`). Chip "Alabama · 100 plants", trail States >
+  Alabama, h1 "Meat and poultry plants in Alabama" (title tag, meta, canonical and ItemList unchanged), lede from
+  `stateLede` (real counts: N slaughter, M process only, and "FSIS recorded no animal for the other K in the past 360
+  days" when some plants have no animal recorded; 26 of 100 in Alabama, 236 of 527 in Texas). Number cards for the
+  whole state: very small plants, slaughter plants (slaughter any animal), process only (process an animal and
+  slaughter none, same as the Processing only filter), custom-exempt. The tile row starts with "All plants" on every
+  state page and list (`tileRow({ all })`, links the state page; current with `aria-current="page"` on the state page).
+  From 1100px the tiles are `minmax(86px, 1fr)` so 12 fit one row; states with 13 or 14 lists wrap to a second row.
+  Aside: notice, Export CSV, Print, "Recent changes in <State>" (desktop, only real rows), "Nearby states · all
+  plants" (5 closest within 600 mi, each state's total). Phones keep the animal rows, Special cases and Recent changes
+  (`.state-grid`) between the hero and the list, so the hero card adds a line with the live count that links down to
+  the list (`a.lh-jump`, `afterTools`; list.js updates every `.count-line`). Removed: the v2 `stHead` title block
+  (and its `.st-head` CSS), the separate state painting card (`stateArt` is now unused; the painting is the hero),
+  the old cards "slaughter livestock" / "slaughter poultry". Print hides the phone rows and the jump line.
 
 ## New plants, recall links, ZIP fix (2026-12-23, branch home-fixes)
 
