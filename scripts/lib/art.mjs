@@ -127,6 +127,12 @@ export function sectionHero(name, titleHtml) {
   const img = `<img src="${src(1344)}" srcset="${src(800)} 800w, ${src(1344)} ${s.w}w" sizes="${HERO_SIZES}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" fetchpriority="high" decoding="async">`;
   return heroBox(`ph-sec ph-${name}`, img, `<h1>${titleHtml}</h1>`);
 }
+// The same section painting as the full-width v3 hero image (img.lh-img, listHero in page-list.mjs).
+export function sectionLhImg(name) {
+  const s = SECTIONS[name];
+  const src = (w) => `/img/sections/${name}-${w}.webp`;
+  return `<img class="lh-img" src="${src(1344)}" srcset="${src(800)} 800w, ${src(1344)} ${s.w}w" sizes="100vw" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" fetchpriority="high" decoding="async">`;
+}
 export function sectionThumb(name) {
   return SECTIONS[name] || name === 'states' ? `<img class="row-ico ath ath48" src="/img/sections/${name}-thumb.webp" width="48" height="48" alt="" loading="lazy" decoding="async">` : null;
 }

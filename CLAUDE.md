@@ -1166,6 +1166,36 @@ scene banners and the porch and desk scene files were removed.
 - Dist growth on 2026-12-23: about 2.7 MB (images about 1.9 MB of disk blocks, the rest thumbnail tags in HTML).
 - Catfish has no animal group or page; its picture is used only on facility rows that FSIS lists as Siluriformes.
 
+## New & closed page v3 (2026-12-23, branch changesv3, list pages v3 look)
+
+`/changes/`: `changesBody` in `scripts/lib/page-changes.mjs` (called from build-site.mjs), CSS `static/css/lay-state.css`
+plus `static/css/lay-changes.css` (`body.lay-st.lay-ch`), filters, Save, CSV and print in `static/js/changes.js`.
+Reuses `listHero` (page-list.mjs) and the v3 table, phone pill, Save and aside rules; `sectionLhImg(name)` in
+art.mjs (additive) gives the section painting as `img.lh-img`.
+- **Hero:** the "changes" section painting (ribboned building) full width, white card: plain chip "Past 90 days · N new
+  · N inactive", crumbs (Home > New & closed, visible only: `crumbs` passed to `page()` is unchanged, so no new
+  BreadcrumbList), the same h1, title, description and canonical, a lede with the definitions (new = FSIS grant date in
+  the past 90 days; no longer active = on FSIS's inactive establishment list with an inactive date in the past 90
+  days), then the filters: segmented All / New / No longer active, a search (name, DBA, EST numbers, city, state,
+  county; "EST", "No." and leading zeros ignored) and a state select (states with changes, with counts). Filters are
+  hidden without JS (`.ch-js` noscript style). Number cards: new, gone inactive, net (new minus inactive, labelled
+  gain or loss), states affected.
+- **Table:** `tbody#new-grants` (band row `th#new`) then `tbody#inactive`, each newest first. Columns Facility + EST,
+  City · State, Date ("Granted" / "Inactive"), Work (Slaughter / Processing chips from the past 360 days, else "No
+  animals recorded"; empty for inactive plants, FSIS keeps no animals for them), Phone pill (active plants only),
+  Save (same `ml_saved` list). Phones: cards; inactive rows have no phone line, Save sits beside the date. A
+  hashchange to #new-grants / #inactive clears the filters so the band is there.
+- **Aside:** notice (the old "a new grant can also mean a new owner or a new number" and "closed, merged or changed
+  numbers" notes, plus "Call to check availability and prices"), Export this list as CSV (rows shown: change, date,
+  EST, facility, city, state, slaughter, processing, phone), Print-friendly list, "By state" counts (most changes
+  first, new and inactive split) linking to the state page (plain row when the state has no page).
+- **Kept:** h1, title, meta, canonical, every plant link, both definitions, the weekly directory diffs section
+  (`#weekly`, still only when `history.json` has diffs in the window, now under the table). **Removed:** the old
+  separate h2 headings for the two lists (the band rows say it) and the plain `sectionHero` header.
+- Measured 2026-12-23 (headless Chrome): no overflow, no console errors or broken images, CLS 0 to 0.0003 at 320,
+  390, 1440, light and dark; text on real pixels 5.15:1 or better (count line, light), 6.14 dark; 44px targets on
+  phones.
+
 ## Recalls page v2 (2026-12-23, branch recallsv2, owner mockup "Recalls · wide")
 
 `scripts/lib/page-recalls.mjs` (`recallsPages`, called from build-site.mjs), CSS `static/css/lay-recalls.css`
