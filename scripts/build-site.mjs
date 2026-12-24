@@ -18,6 +18,7 @@ import { homePage } from './lib/page-home.mjs';
 import { recallsPages } from './lib/page-recalls.mjs';
 import { bookBody, BOOK_HEAD } from './lib/page-book.mjs';
 import { helpEstPage } from './lib/page-help-est.mjs';
+import { helpArticle, helpIndex, HELP_V3, HELP_SHORT } from './lib/page-help.mjs';
 import { companyPages } from './lib/page-company.mjs';
 import { importsPages } from './lib/home/imports.mjs';
 import { cellPage } from './lib/page-cell.mjs';
@@ -62,6 +63,7 @@ const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + 
 const facCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-facility.css'), 'utf8')).slice(0, 8);
 const chCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-state.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'lay-changes.css'), 'utf8')).slice(0, 8);
 const rcCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-recalls.css'), 'utf8')).slice(0, 8);
+const hpHead = `\n<link rel="stylesheet" href="/css/lay-help.css?v=${sha1(fs.readFileSync(p('static', 'css', 'lay-help.css'), 'utf8')).slice(0, 8)}">`;
 const heCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-help-est.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
 const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js', 'statehub.js', 'recalls.js', 'changes.js', 'help-est.js', 'book.js', 'mail.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
@@ -632,6 +634,7 @@ function fragment(dir, slug) {
 const helpSlugs = fs.readdirSync(p('templates', 'help')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''));
 const helpOrder = ['find-est-number', 'est-prefixes', 'product-of-usa', 'book-a-usda-processor', 'inspected-vs-custom-exempt', 'deer-and-wild-game'];
 helpSlugs.sort((a, b) => (helpOrder.indexOf(a) + 1 || 99) - (helpOrder.indexOf(b) + 1 || 99));
+const HELP_ON = HELP_V3;
 const helpPages = helpSlugs.map((s) => ({ slug: s, ...fragment('help', s) }));
 for (const h of helpPages) {
   // Booking page (design v2): body from scripts/lib/page-book.mjs, CSS static/css/lay-book.css, JS static/js/book.js.
@@ -646,6 +649,11 @@ for (const h of helpPages) {
     });
     continue;
   }
+  // Help articles v3: body from scripts/lib/page-help.mjs, CSS static/css/lay-help.css (body.lay-hp).
+  if (HELP_ON.includes(h.slug)) {
+    page(`/help/${h.slug}/`, { title: h.title, description: h.description, crumbs: [{ name: 'Help', url: '/help/' }, { name: HELP_SHORT[h.slug], url: `/help/${h.slug}/` }], head: hpHead, bodyClass: 'lay-hp', body: helpArticle(h.slug, h, helpPages) });
+    continue;
+  }
   page(`/help/${h.slug}/`, {
     title: h.title, description: h.description,
     crumbs: [{ name: 'Help', url: '/help/' }, { name: h.title.split(/[:?(]/)[0].trim(), url: `/help/${h.slug}/` }],
@@ -656,7 +664,8 @@ page('/help/', {
   title: 'Help: EST Numbers, Labels and Finding a Processor',
   description: 'How to read the EST number on meat, what the prefixes mean, "Product of USA" labels, and how farmers book a USDA processor.',
   crumbs: [{ name: 'Help', url: '/help/' }],
-  body: `${sectionHero('help', 'Help')}<ul class="prose">${helpPages.map((h) => `<li><a href="/help/${h.slug}/">${esc(h.title)}</a><br><span class="muted small">${esc(h.description)}</span></li>`).join('')}</ul>`,
+  head: hpHead, bodyClass: 'lay-hp',
+  body: helpIndex(helpPages),
 });
 // Methodology body: scripts/lib/page-method.mjs; CSS static/css/lay-method.css (only on that page).
 const METHOD_HEAD = `\n<link rel="stylesheet" href="/css/lay-method.css?v=${sha1(fs.readFileSync(p('static', 'css', 'lay-method.css'), 'utf8')).slice(0, 8)}">`;

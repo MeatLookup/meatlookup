@@ -1352,3 +1352,26 @@ JS `static/js/book.js` (in the `jsVersion` list) and `statepick.js` (it also pic
   sources line (eCFR 303.1, 317.2, Part 412, 321.3 for Cooperative Interstate Shipment).
 - Measured 2026-12-23 (text transparent, 10th percentile under each text box) at 390 and 1440, light and dark:
   5.15:1 or better. CLS 0, no overflow, no console errors, no broken images at 320, 390, 1440; phone targets 44px.
+
+## Help index and help articles v3 (2026-12-23, branch helpv3)
+
+`/help/` and four articles (`est-prefixes`, `product-of-usa`, `inspected-vs-custom-exempt`, `deer-and-wild-game`) are
+built by `scripts/lib/page-help.mjs` (`helpIndex(helpPages)`, `helpArticle(slug, h, helpPages)`, `HELP_V3`,
+`HELP_SHORT`), called from the help loop in `build-site.mjs`. Titles, descriptions and the `scene` key stay in the
+template front matter; the article text lives in `BODIES` in page-help.mjs (the template bodies are not read). CSS
+`static/css/lay-help.css` (`body.lay-hp`, prefix `hp-`, tokens only), linked only on these five pages.
+- **Hero** as on /help/find-est-number/: full-bleed painting (eager), white card with a plain chip, crumbs
+  Home > Help > short name (`HELP_SHORT`; BreadcrumbList JSON-LD uses the same short name), H1 = page title, lede,
+  "Independent site, not affiliated with USDA or FSIS."
+- **Paintings** (`ART`): butcher, family, farm, processing scenes; est-prefixes and deer-and-wild-game had no scene, so
+  they use the methodology desk painting and the home thanks-card farmland painting. Never retouch them.
+- **Body:** section heads, a styled table (real table from 600px, stacked label rows on phones: prefixes, inspected vs
+  custom-exempt), tiles, the four-step "born, raised, slaughtered, processed" row, link cards, sources line (eCFR
+  9 CFR 317.2, 381.123, 590.413, Parts 352 and 354, 412.3, 303.1; Federal Register 2024-05479). Side column from 900px
+  (under the article on phones): Related help (the other help pages with thumbnails) and Lists (real list pages).
+- **Index:** hero card plus one card per help page in `helpOrder` (painting, title, description).
+- **Text changed for accuracy:** product-of-usa said "except small amounts of spices and flavorings"; 9 CFR 412.3(b)(2)
+  says spices and flavorings need not be domestic, with no amount, so "small amounts of" was dropped.
+- Measured 2026-12-23 (text transparent, 10th percentile under each text box, fixed bars hidden) at 390 and 1440:
+  light 5.02:1 or better (table heads), dark 5.58:1 or better. CLS 0, no overflow, no console errors, no broken images
+  at 320, 390, 1440; phone targets 44px.
