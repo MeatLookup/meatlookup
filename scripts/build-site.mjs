@@ -11,7 +11,7 @@ import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-facility.mjs';
 import { animalListPage, listBlock, tileRow, stHead, listHero, listTools } from './lib/page-list.mjs';
 import { methodologyBody } from './lib/page-method.mjs';
-import { aboutBody, savedBody } from './lib/page-about.mjs';
+import { aboutBody, savedBody, searchBody, notFoundBody } from './lib/page-about.mjs';
 import { thumbImg, animalTile, farmBanner, stateArt, stateHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
@@ -672,10 +672,8 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
 page('/search/', {
   title: 'EST Number Lookup', description: 'Look up a USDA establishment (EST) number from a meat, poultry or egg product package.',
   crumbs: [{ name: 'Search', url: '/search/' }], noindex: true,
-  body: `<h1>EST number lookup</h1>
-<form id="search-page" class="big-search" action="/search/" method="get" data-est-search data-results="search-results"><label class="sr-only" for="q">EST number</label><input id="q" name="q" placeholder="EST. 1234, P-1234, G1632" autofocus><button>Look up</button></form>
-<div id="search-results" class="results" aria-live="polite"></div>
-<noscript><p>Search needs JavaScript. You can browse <a href="/state/">facilities by state</a> instead.</p></noscript>`,
+  head: LAY_HEAD + ABOUT_HEAD, bodyClass: 'lay-st lay-ab',
+  body: searchBody(),
 });
 
 // ---------- home ---------- (body, sidebar and JSON-LD in scripts/lib/page-home.mjs)
@@ -701,9 +699,8 @@ page('/saved/', {
 // ---------- 404, robots, sitemap, headers ----------
 page('/404.html', {
   title: 'Page not found', description: 'Page not found.', noindex: true,
-  body: `<h1>Page not found</h1><p>The facility may no longer be in FSIS's directory, or the number may have changed. Try the lookup:</p>
-<form class="big-search" action="/search/" method="get" data-est-search data-results="nf-results"><input name="q" placeholder="EST. 1234" aria-label="EST number"><button>Look up</button></form><div id="nf-results" class="results"></div>
-<p><a href="/">Home</a> · <a href="/state/">Browse by state</a></p>`,
+  head: LAY_HEAD + ABOUT_HEAD, bodyClass: 'lay-st lay-ab',
+  body: notFoundBody(),
 });
 writeFile(path.join(DIST, 'robots.txt'), meta.fixture ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 sitemap.sort((a, b) => a.url.localeCompare(b.url));
