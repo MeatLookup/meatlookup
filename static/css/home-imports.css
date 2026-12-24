@@ -1,6 +1,21 @@
 /* Home section "Where imported meat is checked" (scripts/lib/home/imports.mjs). Tokens from ds.css only;
-   map and legend rules are in pages.css (shared with /imports/). */
+   map and legend rules are in pages.css (shared with /imports/). Map 3fr and side panel 2fr from 1000px, stacked below. */
+.hs-imports .im-card { display: grid; gap: 16px; }
+.hs-imports .im-map, .hs-imports .im-side { min-width: 0; }
 .hs-imports .im-count { margin: 0 0 6px; font-size: 15px; }
 .hs-imports .im-count b { font-size: 22px; }
-.hs-imports .im-explain { margin: 10px 0 0; font-size: 15px; }
-.hs-imports .group + .group { margin-top: 12px; }
+.hs-imports .im-h { margin: 0 0 8px; font-size: 20px; line-height: 1.25; color: var(--text); }
+.hs-imports .im-top { margin: 0; box-shadow: 0 0 0 1px var(--sep); }
+.hs-imports .im-facts { margin: 12px 0 0; padding: 0 0 0 18px; font-size: 15px; line-height: 1.45; color: var(--text); }
+.hs-imports .im-facts li + li { margin-top: 6px; }
+.hs-imports .im-go { margin-top: 14px; }
+.hs-imports .im-go:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.hs-imports .im-explain { margin: 0; font-size: 15px; }
+@media (min-width: 1000px) {
+  .hs-imports .im-card { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px 32px; align-items: start; padding: 22px; }
+  .hs-imports .im-map .usmap-small { max-width: none; }
+  .hs-imports .im-map { grid-row: 1 / 3; }
+  .hs-imports .im-side { display: flex; flex-direction: column; }
+  .hs-imports .im-go { align-self: flex-start; }
+  .hs-imports .im-explain { grid-column: 2; align-self: end; padding-top: 14px; border-top: 1px solid var(--sep); color: var(--text2); }
+}

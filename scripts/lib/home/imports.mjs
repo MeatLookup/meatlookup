@@ -48,19 +48,38 @@ function importMap({ byState, band, ranges }, linkTo) {
 
 const iNums = (f) => f.numbers.filter((n) => /^I/.test(n));
 
+// Home section: on wide screens (1000px+) a two-column card like the meat map (map 3fr, side panel 2fr); stacked below.
+// Side panel facts are all computed here: top five states, their share, states with none, I-only vs other numbers.
 export function importsSection(d) {
   const data = importData(d);
-  const top = Object.entries(data.byState).sort((a, b) => b[1].length - a[1].length || STATES[a[0]].localeCompare(STATES[b[0]])).slice(0, 5);
-  const nStates = Object.keys(data.byState).length;
+  const ranked = Object.entries(data.byState).sort((a, b) => b[1].length - a[1].length || STATES[a[0]].localeCompare(STATES[b[0]]));
+  const top = ranked.slice(0, 5);
+  const n = data.list.length;
+  const nStates = ranked.length;
+  const nAll = Object.keys(STATES).length;
+  const topSum = top.reduce((s, [, l]) => s + l.length, 0);
+  const onlyI = data.list.filter((f) => f.numbers.every((x) => /^I/.test(x))).length;
+  const facts = [
+    `The top ${top.length} hold <b>${num(topSum)}</b> of the ${num(n)} plants (${Math.round((topSum / n) * 100)}%).`,
+    `<b>${num(nAll - nStates)}</b> of the ${num(nAll)} states and territories on the map have none.`,
+    `<b>${num(onlyI)}</b> hold only an I number; ${num(n - onlyI)} also hold other EST numbers.`,
+  ];
   return `<section class="hs hs-imports" id="imports">
 <h2 class="sec-h">Where imported meat is checked</h2>
 ${sceneBanner('port')}
 <div class="group group-pad im-card">
-<p class="im-count"><b>${num(data.list.length)}</b> official import inspection plants in ${plural(nStates, 'state or territory', 'states and territories')}. Their EST numbers start with I.</p>
+<div class="im-map">
+<p class="im-count"><b>${num(n)}</b> official import inspection plants in ${plural(nStates, 'state or territory', 'states and territories')}. Their EST numbers start with I.</p>
 ${importMap(data, (code) => `/imports/#${stateSlug(code)}`)}
+</div>
+<div class="im-side">
+<h3 class="im-h">Most import plants</h3>
+<div class="group im-top">${top.map(([code, l]) => row({ url: `/imports/#${stateSlug(code)}`, title: STATES[code], val: num(l.length) })).join('')}</div>
+<ul class="im-facts">${facts.map((x) => `<li>${x}</li>`).join('')}</ul>
+<a class="btn im-go" href="/imports/">See all ${num(n)} plants by state</a>
+</div>
 <p class="im-explain">${EXPLAIN} <a href="${FSIS_IMPORT_URL}" rel="nofollow noopener" target="_blank">FSIS import procedures</a>.</p>
 </div>
-<div class="group">${top.map(([code, l]) => row({ url: `/imports/#${stateSlug(code)}`, title: STATES[code], val: num(l.length) })).join('')}${row({ url: '/imports/', title: 'All import inspection plants', sub: 'Listed by state' })}</div>
 </section>`;
 }
 

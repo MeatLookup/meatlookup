@@ -930,6 +930,7 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); an
   Measured on real pixels (text transparent, 10th percentile): 4.62:1 or better at 390 and 1440, light and dark
   (pork tiles 4.62, chicken 4.68; panel and chips higher). Tiles 51.6px at 1440, 25px at 390, 19px at 320 (smaller
   than 44px on phones, as before; every state is also in the lists under the map). CLS 0, no overflow at 320 to 1920.
+- **Home imports section, two columns (2026-12-23, branch homeimports):** from 1000px the white card is a grid like the meat map (map 3fr spanning two rows, side panel 2fr): the count line and the tile map, which drops `usmap-small`'s 460px cap there and fills its column (tiles about 52px at 1440); the side panel "Most import plants" (top five states as rows to `/imports/#<state>`, three computed facts: the top five's share of all plants, how many of the 56 states and territories on the map have none, I-only vs other EST numbers) and a "See all N plants by state" button to `/imports/`; the FSIS sentence sits under the panel. Below 1000px it all stacks in one column (the top-states rows moved from a separate group into the card). Measured: no overflow and CLS 0 at 320, 390, 1440, 2560; text on real pixels 5.99:1 or better light, 7.09:1 dark.
 - Phone tap size: map tiles are about 25px wide at 390px (12 columns); every state link is also in the lists under the map (fact rows, top states rows, the details list, `/imports/` state pills).
 
 ---
