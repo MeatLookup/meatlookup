@@ -11,6 +11,7 @@ import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-facility.mjs';
 import { animalListPage, listBlock, tileRow, listHero, listTools, stateLede } from './lib/page-list.mjs';
 import { methodologyBody } from './lib/page-method.mjs';
+import { changesBody } from './lib/page-changes.mjs';
 import { thumbImg, animalTile, farmBanner, stateHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
@@ -59,10 +60,11 @@ writeFile(path.join(DIST, 'js', 'search.js'), searchJs);
 writeJSON(path.join(DIST, 'data', 'est-index.json'), estIndex, false);
 const cssVersion = sha1(fs.readFileSync(p('static', 'css', 'ds.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'site.css'), 'utf8')).slice(0, 8);
 const facCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-facility.css'), 'utf8')).slice(0, 8);
+const chCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-state.css'), 'utf8') + fs.readFileSync(p('static', 'css', 'lay-changes.css'), 'utf8')).slice(0, 8);
 const rcCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-recalls.css'), 'utf8')).slice(0, 8);
 const heCssVersion = sha1(fs.readFileSync(p('static', 'css', 'lay-help-est.css'), 'utf8')).slice(0, 8);
 const pagesCssVersion = sha1(fs.readFileSync(p('static', 'css', 'pages.css'), 'utf8')).slice(0, 8);
-const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js', 'statehub.js', 'recalls.js', 'help-est.js', 'book.js', 'mail.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
+const jsVersion = sha1(searchJs + ['nearme.js', 'filters.js', 'report.js', 'saved.js', 'list.js', 'facility.js', 'song.js', 'scrollbtn.js', 'pptab.js', 'trail.js', 'statehub.js', 'recalls.js', 'changes.js', 'help-est.js', 'book.js', 'mail.js'].map((f) => fs.existsSync(p('static', 'js', f)) ? fs.readFileSync(p('static', 'js', f), 'utf8') : '').join('')).slice(0, 8);
 
 // Theme song ("The Farmer's Call", owner's whistle version), drawn only when the mp3 exists: a "Song" tab in the
 // phone tab bar and a round play button with a progress ring in the desktop top bar. One <audio> (songScript) for
@@ -593,28 +595,30 @@ for (const pg of importsPages({ facilities, groups: GROUPS, meta })) page(pg.url
 const rcHead = `\n<link rel="stylesheet" href="/css/lay-recalls.css?v=${rcCssVersion}"><noscript><style>.rc-js{display:none!important}</style></noscript>`;
 for (const pg of recallsPages({ recalls, facByKey, cfg, meta })) page(pg.url, { ...pg, head: rcHead, bodyClass: 'lay-rc', scripts: ['recalls.js'] });
 
-// ---------- changes ----------
+// ---------- changes (scripts/lib/page-changes.mjs, list pages v3 look) ----------
+const CH_HEAD = `\n<link rel="stylesheet" href="/css/lay-state.css?v=${chCssVersion}"><link rel="stylesheet" href="/css/lay-changes.css?v=${chCssVersion}"><noscript><style>.ch-js{display:none!important}</style></noscript>`;
 const event = { date: changes.date, added: changes.added, removed: changes.removed };
 const fullHistory = changes.baseline && (changes.added.length || changes.removed.length) ? [event, ...history.filter((h) => h.date !== event.date)] : history;
 // Weekly diffs use the same 90-day window as the grant-date and inactive lists, so every number on the page
 // covers the same period. The weekly section is left out while no diff has been recorded.
 const recent = fullHistory.filter((h) => h.date >= RECENT_SINCE);
 const changeRows = (arr, linkIt) => arr.map((x) => `<li>${linkIt && facByKey.has(x.key) ? `<a href="/est/${x.key}/">${esc(x.company)}</a>` : esc(x.company)} <span class="muted">EST. ${esc(x.primary ?? x.key.toUpperCase())} · ${esc([x.city, x.state].filter(Boolean).join(', '))}</span></li>`).join('');
+const closedRecent = inactive.filter((f) => f.inactiveDate && f.inactiveDate >= RECENT_SINCE).sort((a, b) => b.inactiveDate.localeCompare(a.inactiveDate) || a.company.localeCompare(b.company));
+const grantsRecent = facilities.filter((f) => f.grantDate && f.grantDate >= RECENT_SINCE).sort((a, b) => b.grantDate.localeCompare(a.grantDate) || a.company.localeCompare(b.company));
+const stateSlugByCode = new Map(statesWithFacilities.map((c) => [c, facilities.find((f) => f.state === c)?.stateSlug]));
 page('/changes/', {
   title: 'New and Closed USDA Meat & Poultry Facilities',
   description: 'USDA-inspected meat and poultry facilities with a new grant of inspection or gone inactive in the past 90 days, from FSIS grant dates and FSIS\'s inactive establishment list.',
   crumbs: [{ name: 'New & closed', url: '/changes/' }],
-  body: `${sectionHero('changes', 'New and no-longer-listed facilities')}
-<p class="lede">New grants of inspection and plants gone inactive in the past 90 days${recent.length ? ', plus weekly differences in FSIS\'s directory over the same 90 days' : ''}. A plant counts as new when its FSIS grant date falls in the past 90 days. ${recent.length ? '"No longer listed" and "gone inactive" can' : '"Gone inactive" can'} mean a plant closed, merged or changed numbers.</p>
-${(() => {
-  const closed = inactive.filter((f) => f.inactiveDate && f.inactiveDate >= RECENT_SINCE).sort((a, b) => b.inactiveDate.localeCompare(a.inactiveDate));
-  const grants = facilities.filter((f) => f.grantDate && f.grantDate >= RECENT_SINCE).sort((a, b) => b.grantDate.localeCompare(a.grantDate) || a.company.localeCompare(b.company));
-  return (grants.length ? `<h2 id="new-grants">New grants of inspection in the past 90 days (${grants.length})</h2><p class="small muted">From the grant date in FSIS's directory. A new grant can also mean a new owner or a new number for an existing plant.</p><ul>${grants.map((f) => `<li><a href="${f.url}">${esc(f.company)}</a> <span class="muted">EST. ${esc(f.primary)} · ${esc(cityLine(f))} · granted ${fmtDate(f.grantDate)}</span></li>`).join('')}</ul>` : '<h2 id="new-grants">New grants of inspection in the past 90 days (0)</h2><p>No facility in this week\'s FSIS directory has a grant date in the past 90 days.</p>')
-    + (closed.length ? `<h2 id="inactive">Gone inactive in the past 90 days (${closed.length})</h2><p class="small muted">From FSIS's inactive establishment list.</p><ul>${closed.map((f) => `<li><a href="${f.url}">${esc(f.company)}</a> <span class="muted">EST. ${esc(f.primary)} · ${esc(cityLine(f))} · inactive ${fmtDate(f.inactiveDate)}</span></li>`).join('')}</ul>` : '');
-})()}
-${recent.length ? `<h2 id="weekly">Weekly directory changes in the past 90 days</h2>${recent.map((h) => `<h3>Week of ${fmtDate(h.date)}</h3>
+  head: CH_HEAD, bodyClass: 'lay-st lay-ch', scripts: ['changes.js'],
+  body: changesBody({
+    grants: grantsRecent, closed: closedRecent,
+    crumbsHtml: crumbTrail([{ name: 'Home', url: '/' }, { name: 'New & closed', url: '/changes/' }]),
+    stateUrl: (c) => (stateSlugByCode.get(c) ? `/state/${stateSlugByCode.get(c)}/` : null),
+    weeklyHtml: recent.length ? `<section class="ch-weekly prose"><h2 id="weekly">Weekly directory changes in the past 90 days</h2>${recent.map((h) => `<h3>Week of ${fmtDate(h.date)}</h3>
 ${h.added.length ? `<h4>Added (${h.added.length})</h4><ul>${changeRows(h.added, true)}</ul>` : ''}
-${h.removed.length ? `<h4>No longer listed (${h.removed.length})</h4><ul>${changeRows(h.removed, false)}</ul>` : ''}`).join('')}` : ''}`,
+${h.removed.length ? `<h4>No longer listed (${h.removed.length})</h4><ul>${changeRows(h.removed, false)}</ul>` : ''}`).join('')}</section>` : '',
+  }),
 });
 
 // ---------- help + about ----------
