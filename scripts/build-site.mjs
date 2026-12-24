@@ -12,7 +12,7 @@ import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-f
 import { animalListPage, listBlock, tileRow, listHero, listTools, stateLede } from './lib/page-list.mjs';
 import { methodologyBody } from './lib/page-method.mjs';
 import { changesBody } from './lib/page-changes.mjs';
-import { thumbImg, animalTile, farmBanner, stateHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
+import { thumbImg, animalTile, farmBanner, stateHero, plantHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { recallsPages } from './lib/page-recalls.mjs';
@@ -513,7 +513,7 @@ ${listBlock({
       crumbs: [...crumbsBase, { name: g.label, url: `${base}${g.slug}/` }],
       jsonld: [itemList(`USDA ${g.label.toLowerCase()} processors in ${name}`, sorted)],
       scripts: ['list.js'], head: LAY_HEAD, bodyClass: 'lay-st',
-      body: animalListPage({ g, name, code: st, sorted, nS, tiles: tiles(g.slug), heroImg, crumbsHtml: crumbTrail([...crumbsBase, { name: g.label, url: `${base}${g.slug}/` }]),
+      body: animalListPage({ g, name, code: st, sorted, nS, tiles: tiles(g.slug), heroImg: plantHero(g.slug) || heroImg, crumbsHtml: crumbTrail([...crumbsBase, { name: g.label, url: `${base}${g.slug}/` }]),
         nearby: nearbyStates(st, g.slug, `Nearby states · ${g.label.toLowerCase()} plants`) }),
     });
   }

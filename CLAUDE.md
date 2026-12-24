@@ -356,7 +356,7 @@ Every state + animal list, the special lists (custom, religious-exemption, halal
 largest) and, since branch statev3, the state page itself (see "State page v3" at the end of this section). Code: `listHero`, `listTools`, `listBlock`, `animalListPage` in `scripts/lib/page-list.mjs`, `stateHero` and
 `animalArt(slug, lazy)` in `scripts/lib/art.mjs`, `subPage` / `nearbyStates` in `build-site.mjs`, `static/js/list.js`,
 `static/css/lay-state.css` (sections "v3 hero", "Size band rows", "Phone pill and Save button").
-- **Hero (`section.lh`, before `.pp-list`):** the state painting full width (`img.lh-img`, eager, high priority,
+- **Hero (`section.lh`, before `.pp-list`):** the state painting full width (on state + animal lists the plant painting since 2026-12-23, see "Plant paintings") (`img.lh-img`, eager, high priority,
   width/height; the home field painting where the state has none, North Dakota and territories), a white card over
   its lower edge: a plain chip ("Alabama · 28 beef plants"; the mockup's round stamp is not drawn), the crumb trail
   (the body carries `class="crumbs"`, so `page()` writes no `.pg-nav`; the BreadcrumbList JSON-LD is unchanged),
@@ -851,8 +851,8 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); an
   One call line in `build-site.mjs`; sitemap through `page()`.
 - **Company pages v3 (2026-12-23, branch companyv3):** `/company/<slug>/` uses the list pages v3 blocks
   (`listHero`, `listTools`, `listBlock` from `page-list.mjs`; body `lay-st lay-co`, `lay-state.css`, `list.js`).
-  Hero: the processing scene painting (`sceneHero('processing')` in `art.mjs`, a generic illustration, never shown
-  as that company's plant), chip "N plants under USDA inspection", crumbs Companies > name, h1 the company name,
+  Hero: the "mixed" plant painting (`plantHero('mixed')` in `art.mjs`, since 2026-12-23; was `sceneHero('processing')`;
+  a generic illustration, never shown as that company's plant, see "Plant paintings"), chip "N plants under USDA inspection", crumbs Companies > name, h1 the company name,
   lede from real counts (plants, states, slaughter / process without slaughtering / other work, animals on file),
   the filters, four cards (states, slaughter, process only, large). Table grouped by state, most plants first
   (the same `listBlock` options as /imports/: `groupBy` with `noteHtml` for the link "All N USDA plants in
@@ -1162,6 +1162,21 @@ rabbit cards, the `/animal/rabbit/` hero, list banners and row tiles are drawn w
 | `../footer-sunset-800/1600.webp` (in `static/img/`) | owner's sunset panorama (source `footer-sunset.png`, 2176x544; 12 px of torn paper off top and bottom, 4 px off the sides), q66, 21 / 75 KB | Full-bleed background of the footer on every page (`templates/layout.html`, `.footer-art` in `ds.css`): decorative (`alt=""`), lazy, width/height 1600x384, absolutely positioned behind the footer text under a 55% black overlay, `object-position: center bottom`, so nothing shifts when it loads; hidden in print |
 | `../hero-field-800/1200/1600.webp` (in `static/img/`) | the whole field watercolour (source `field.png`, 1680x720) at 800/1200/1600 wide, q76, 58 / 114 / 169 KB (every image stays under 200 KB) | Home hero (`heroArt()` in `scripts/lib/home/top.mjs`; `heroImg()` in art.mjs is no longer used) and the hero of state pages without a painting (`stateHero`) |
 
+- **Plant paintings** (owner, 2026-12-23, branch plantart): `static/img/plants/<kind>-800/1280.webp`, 3:1 strips like
+  the state paintings (q74, 38 to 68 KB at 800, 81 to 138 KB at 1280), made by `python3 -I scripts/plant-images.py
+  ~/Pictures/MeatLookup/plants static/img/plants` from the owner's 1344x896 PNGs (`<kind>.png`, never committed; the
+  script trims only the paper edge or black bars a painting came with: goat, bison, chicken, and cuts the strip at a
+  centre y per painting). Kinds: beef, pork, chicken, turkey, lamb, goat, bison, duck, rabbit, mixed,
+  processing-only. `PLANT_ART` + `plantHero(key)` in `art.mjs` (img.lh-img, eager, high priority, width/height
+  1280x427; `pos` = object-position, x picks the phone crop, y the desktop band above the white card). Used: the hero
+  of every state + animal list `/state/<state>/<animal>/` (`plantHero(g.slug) || heroImg` in `build-site.mjs`; an
+  animal without one would keep the state painting) and of every `/company/<slug>/` (mixed). The state page and the
+  special lists (custom, religious, halal, kosher, largest) keep the state painting. processing-only is made but not
+  used: the site has no process-only list page (Processing only is a filter); use it if one is added.
+  `beef-2.png` in the source folder is the owner's second beef painting (red barn), unused. Garbled painted text,
+  left as painted (owner decides): mixed ("AMID FAQUSE PROCESING" on the white building; `pos: 0% 0%` keeps it at
+  the phone crop's right edge, still visible beside the card on desktop), beef (small lettering on the truck),
+  beef-2 ("PLANT BEEF" on the barn, unused). Illustrations: never caption one as a real plant or place.
 - **Scene paintings** (owner, 2026-12-23): `static/img/scenes/<farm|processing|butcher|family|port>-480/960/1344.webp`,
   5:2 strips (47 to 123 KB at 1344), made by `python3 -I scripts/scene-images.py <src-dir> static/img/scenes` from the
   owner's 1344x896 PNGs (kept in `~/Pictures/MeatLookup/scenes/`). `sceneBanner(name, eager)` in `art.mjs`, class
