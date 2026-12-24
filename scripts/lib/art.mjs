@@ -172,7 +172,8 @@ const SCENES = {
   family: { alt: 'Watercolor painting of a family sharing a meal at an outdoor table', pos: '50% 40%' },
   port: { alt: 'Watercolor of a container ship at a port with cranes and stacked shipping containers', pos: '50% 60%' },
 };
-// List pages v3 hero (.lh-img, lay-state.css) from a scene painting: full width, the page's first image (/imports/).
+// List pages v3 hero (.lh-img, lay-state.css) from a scene painting: full width, the page's first image (/imports/,
+// company pages: a generic illustration, never captioned as that company's plant).
 export function sceneHero(name) {
   const s = SCENES[name];
   if (!s) return '';

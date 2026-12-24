@@ -1,10 +1,16 @@
 // /company/ (index) and /company/<slug>/ pages: active plants grouped by the company name on their USDA grant
 // (scripts/lib/companies.mjs). Pages only for names with COMPANY_PAGE_MIN or more plants. Returns page specs for
 // build-site's page(url, spec): [{ url, title, description, crumbs, jsonld, body }].
-// Input: d.facilities (else data/out/facilities.json) and d.SITE (absolute URLs in JSON-LD; else site.config.json).
+// Input: d.facilities (else data/out/facilities.json) and d.SITE (absolute URLs in JSON-LD; else site.config.json);
+// for the v3 company pages also d.crumbTrail, d.groupLabel, d.allGroups and d.head (lay-state.css link) from
+// build-site. Company pages (v3 2026-12-23, branch companyv3) reuse the list pages v3 blocks (page-list.mjs): the
+// processing scene painting as hero (a generic illustration, not the company's plant), white card, filters, number
+// cards, the plants table grouped by state, aside with the notice, CSV, print, grouping note and grant spellings.
 import { p, readJSON, esc, loadConfig } from './util.mjs';
 import { icon, chev } from './icons.mjs';
 import { groupCompanies, COMPANY_PAGE_MIN } from './companies.mjs';
+import { listHero, listTools, listBlock } from './page-list.mjs';
+import { sceneHero } from './art.mjs';
 
 const num = (n) => n.toLocaleString('en-US');
 const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
@@ -34,6 +40,9 @@ export function companyPages(d = {}) {
 <p class="group-foot">Names with fewer than ${COMPANY_PAGE_MIN} plants have no page here; find them with the <a href="/">lookup</a> or on their <a href="/state/">state page</a>.</p>`,
   });
 
+  const groupLabel = d.groupLabel ?? ((x) => x);
+  const allGroups = d.allGroups ?? ((f) => [...new Set([...f.animals.slaughter, ...f.animals.processing])]);
+  const crumbTrail = d.crumbTrail;
   for (const g of groups) {
     const n = g.plants.length;
     const byState = new Map();
@@ -41,24 +50,50 @@ export function companyPages(d = {}) {
       if (!byState.has(f.stateName)) byState.set(f.stateName, []);
       byState.get(f.stateName).push(f);
     }
+    // Grouped by state (most plants first): a company's plants span states, and "where are its plants" is what the
+    // page answers; size is a chip on each row (a size band per state would split the list into tiny groups).
     const states = [...byState].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+    const list = states.flatMap(([, l]) => l);
     const large = g.plants.filter((f) => f.size === 'Large').length;
-    const tiles = [[n, n === 1 ? 'plant' : 'plants'], [g.states.length, g.states.length === 1 ? 'state' : 'states'], [g.makers, 'slaughter or process'], [large, 'large (500+ staff)']];
-    const sections = states.map(([stateName, list]) => `<h2 class="sec-h">${esc(stateName)} · ${num(list.length)}</h2>
-<div class="group">${list.map((f) => row({ url: f.url, title: [f.city, f.state].filter(Boolean).join(', '), sub: [f.primary, f.company, f.size].filter(Boolean).join(' · ') })).join('')}${row({ url: `/state/${list[0].stateSlug}/`, title: `All USDA plants in ${stateName}`, val: stateCount.get(list[0].stateSlug) })}</div>`).join('\n');
+    const nS = g.plants.filter((f) => f.animals.slaughter.length).length;
+    const nP = g.plants.filter((f) => !f.animals.slaughter.length && f.animals.processing.length).length;
+    const nO = n - nS - nP;
+    const animalCount = new Map();
+    for (const f of g.plants) for (const a of allGroups(f)) animalCount.set(a, (animalCount.get(a) ?? 0) + 1);
+    const animals = [...animalCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([a]) => groupLabel(a).toLowerCase());
+    const andList = (l) => (l.length < 3 ? l.join(' and ') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
+    const work = [nS && `${num(nS)} slaughter`, nP && `${num(nP)} process without slaughtering`, nO && `${num(nO)} list other work, such as storage, freezing or export certification`].filter(Boolean);
+    const lede = `${plural(n, 'active USDA-inspected plant')} in ${plural(g.states.length, 'state')} ${n === 1 ? 'holds a grant' : 'hold grants'} under this company name: ${andList(work)}.${animals.length ? ` Animals on file: ${esc(andList(animals))}.` : ''}`;
+    const crumbs = [{ name: 'Companies', url: '/company/' }, { name: g.name, url: g.url }];
+    const stateNote = new Map(states.map(([stateName, l]) => [l[0].state, `<a href="/state/${l[0].stateSlug}/">All ${num(stateCount.get(l[0].stateSlug))} USDA plants in ${esc(stateName)}</a>`]));
+    const asideExtra = `<h2 class="sec-h">How companies are grouped</h2>
+<div class="group group-pad"><p>${esc(NOTE)}</p></div>
+<h2 class="sec-h">Names on the USDA grants</h2>
+<div class="group group-pad"><p>${g.spellings.map(esc).join('; ')}</p></div>
+<p class="group-foot"><a href="/#leaderboard">Who owns the most plants</a> · <a href="/company/">All companies</a></p>`;
     pages.push({
       url: g.url,
       title: `${g.name}: ${plural(n, 'USDA-Inspected Plant')}`,
       description: `The ${plural(n, 'active USDA-inspected plant')} under the company name ${g.name} on USDA grants of inspection, in ${plural(g.states.length, 'state')}, with EST numbers and towns.`,
-      crumbs: [{ name: 'Companies', url: '/company/' }, { name: g.name, url: g.url }],
+      crumbs,
       jsonld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: `${g.name} USDA-inspected plants`, numberOfItems: n, itemListElement: g.plants.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: `${f.company}, ${[f.city, f.state].filter(Boolean).join(', ')}`, url: SITE + f.url })) }],
-      body: `<div class="pg-head"><h1>${esc(g.name)}</h1><p class="pg-sub">${plural(n, 'active USDA-inspected plant')} in ${plural(g.states.length, 'state')} under this company name.</p></div>
-<div class="notice">${icon('info')}<p>${esc(NOTE)}</p></div>
-<div class="tiles" role="list">${tiles.map(([v, l]) => `<div class="tile" role="listitem"><b>${num(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
-${sections}
-<h2 class="sec-h">Names on the USDA grants</h2>
-<div class="group group-pad"><p>${g.spellings.map(esc).join('; ')}</p></div>
-<p class="group-foot">"Slaughter or process" counts plants FSIS lists for slaughter or processing; the others hold grants for storage, freezing, export certification or species testing. Active plants only. <a href="/#leaderboard">Who owns the most plants</a> · <a href="/company/">All companies</a></p>`,
+      scripts: ['list.js'], head: d.head ?? '', bodyClass: 'lay-st lay-co',
+      body: `${listHero({
+        img: sceneHero('processing'),
+        chip: `${plural(n, 'plant')} under USDA inspection`,
+        crumbsHtml: crumbTrail ? crumbTrail(crumbs) : '',
+        titleHtml: esc(g.name),
+        ledeHtml: lede,
+        toolsHtml: listTools(list),
+        cards: [[g.states.length, g.states.length === 1 ? 'state' : 'states'], [nS, 'slaughter'], [nP, 'process only'], [large, 'large (500+ staff)']],
+      })}
+<div class="pp pp-list pp-sub pp-co" data-animal="company" data-state="${esc(g.name)}" data-st="" data-csv="${esc(g.slug)}-usda-plants.csv">
+${listBlock({
+        heading: `${esc(g.name)} · ${plural(n, 'plant')}`, caption: `${g.name} USDA-inspected plants`, list, ctx: { groupLabel, allGroups },
+        groupBy: (f) => ({ key: f.state, label: f.stateName ?? f.state, noteHtml: stateNote.get(f.state) }), stateCell: true, sizeChip: true, cityHead: 'City · State', order: 'by state', hideHead: true, toolsInHero: true, asideExtra,
+        foot: `<p class="group-foot">Slaughter and processing are what FSIS recorded for each plant in the past 360 days; plants with neither hold grants for other work such as storage, freezing, export certification, egg products or species testing. Active plants only. Distance is a straight line from your location, which stays on this device.</p>`,
+      })}
+</div>`,
     });
   }
   return pages;

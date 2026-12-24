@@ -128,7 +128,8 @@ export function listTools(list, { animal = null, noCustomPill, noRelPill, noSize
 // Returns the list section and the aside as siblings (both direct children of .pp-list, placed by lay-state.css).
 // opt: { heading, caption, list, animal, ctx: { groupLabel, allGroups }, extra, nearby, asideExtra, art, intro, foot,
 //        hideHeadOnPhones, hideHead, toolsInHero, noCustomPill, noRelPill, order,
-//        groupBy(f) -> { key, label, id } (one tbody per run of rows with the same key, headed by label; replaces the
+//        groupBy(f) -> { key, label, id, noteHtml } (one tbody per run of rows with the same key, headed by label and
+//        the optional noteHtml (trusted HTML, e.g. a link); replaces the
 //        size bands), stateCell, estOf, sizeChip, cityHead, notice }
 export function listBlock(opt) {
   const { heading, caption, list, animal = null, ctx = {}, extra, nearby, asideExtra = '', art = '', intro = '', foot = '', order = 'smallest first' } = opt;
@@ -144,7 +145,7 @@ export function listBlock(opt) {
       if (!groups.length || groups[groups.length - 1].key !== g.key) groups.push({ ...g, rows: [] });
       groups[groups.length - 1].rows.push(rowHtml(f, i, rc));
     });
-    body = groups.map((g) => `<tbody class="bd bd-grp">\n<tr class="band"><th colspan="5" scope="rowgroup"${g.id ? ` id="${esc(g.id)}"` : ''}><span class="bst">${esc(g.label)}</span><span class="bn">${plants(g.rows.length)}</span></th></tr>\n${g.rows.join('\n')}\n</tbody>`).join('\n');
+    body = groups.map((g) => `<tbody class="bd bd-grp">\n<tr class="band"><th colspan="5" scope="rowgroup"${g.id ? ` id="${esc(g.id)}"` : ''}><span class="bst">${esc(g.label)}</span><span class="bn">${plants(g.rows.length)}</span>${g.noteHtml ? `<span class="bnote">${g.noteHtml}</span>` : ''}</th></tr>\n${g.rows.join('\n')}\n</tbody>`).join('\n');
   } else if (banded) {
     const groups = [];
     list.forEach((f, i) => {
