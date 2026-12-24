@@ -58,8 +58,21 @@
 
   function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+  // v3 rows (/search/ and /404.html: results box with data-rows): the list pages' table look, a tip card when none.
+  function renderRows(out, res) {
+    if (res.none) {
+      out.innerHTML = '<div class="mt-box ab-msg"><p class="msg">' + esc(res.none) + '</p><p class="ab-tip">Try the number exactly as printed, with its letter if there is one (M, P, G, I or V), or a few letters of the company name. <a href="/help/find-est-number/">Where is the EST number?</a></p></div>';
+      return;
+    }
+    var rows = res.list.map(function (c) {
+      return '<tr><td class="c-fac"><a class="fac" href="' + c.fac.url + '">' + esc(c.fac.company) + '</a><span class="mono est">' + esc(c.est) + '</span></td><td class="c-city">' + esc([c.fac.city, c.fac.state].filter(Boolean).join(', ')) + '</td><td class="c-work">' + (c.fac.inactive ? '<span class="chip chip-processing">No longer active</span>' : '<span class="chip chip-exempt">Active</span>') + '</td></tr>';
+    }).join('');
+    out.innerHTML = '<p class="ab-count">' + esc(res.title) + '</p><div class="group list-wrap"><table class="plist ab-plist ab-sres"><caption class="sr-only">Search results</caption><thead><tr><th scope="col">Facility</th><th scope="col">City</th><th scope="col">Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
   function render(out, res) {
     if (!out) return;
+    if (out.hasAttribute('data-rows')) { renderRows(out, res); return; }
     if (res.none) { out.innerHTML = '<p class="msg">' + esc(res.none) + '</p>'; return; }
     var html = '<p>' + esc(res.title) + '</p><ul>';
     res.list.forEach(function (c) {

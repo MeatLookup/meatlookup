@@ -224,7 +224,7 @@ functions), and run `npm test` after any change.
 | Help | `/help/`, `/help/<slug>/` | find-est-number, est-prefixes, product-of-usa, book-a-usda-processor, inspected-vs-custom-exempt, deer-and-wild-game. Order in `helpOrder`. |
 | About | `/about/contact/`, `disclaimer/`, `methodology/`, `privacy/` | Methodology carries the Dataset JSON-LD (`"dataset": true` front matter). |
 | Search | `/search/?q=` | noindex, no Google tag. |
-| Saved | `/saved/` | noindex, not in the sitemap. Lists facilities saved on this device (`localStorage.ml_saved`, `static/js/saved.js`). |
+| Saved | `/saved/` | noindex, not in the sitemap. Lists facilities saved on this device (`localStorage.ml_saved`, `static/js/saved.js`, inlined). See "About, saved, search and 404 pages". |
 | 404 | `/404.html` | noindex. |
 
 State slugs come from `lib/states.mjs` (50 states, DC, PR, GU, VI, AS, MP). Every page whose trail has two or
@@ -485,6 +485,33 @@ The Dataset JSON-LD (publisher Artivico Lab) stays in `build-site.mjs`; its desc
 - **Measured 2026-12-23** (real pixels, text transparent, 10th percentile per text box, 390 and 1440): light 5.17 or
   better (`.sec-h`), dark 6.41 or better; CLS 0 and no overflow at 320, 390, 1440. Page 19,598 bytes (5,892 gzip),
   lay-method.css about 7 KB (1.9 KB gzip).
+
+## About, saved, search and 404 pages (v3, 2026-12-23, branch aboutv3)
+
+Code: `scripts/lib/page-about.mjs` (`aboutBody`, `savedBody`, `searchBody`, `notFoundBody`), `paintingImg(kind, name, cls)`
+in `art.mjs`, CSS `static/css/lay-about.css` (prefix `ab-`, tokens only, linked as `ABOUT_HEAD` on these pages only).
+- **Disclaimer, privacy, contact** (`body.lay-mt.lay-ab`, with `lay-method.css`): the methodology hero (full-bleed
+  painting, white card with a "Look up > Page" crumb trail, plain chip, h1, lede), then cards. The copy lives in
+  `templates/about/*.html`: front matter `title`, `description`, `art` (`scene:processing`, `scene:farm`,
+  `section:help`), `chip`, `lede`; `<!--ico:name-->` in the body becomes an icon. The page crumbs stay one step, so no
+  BreadcrumbList is added. Every legal and privacy sentence is the same as before (only split into cards with plain
+  headings); the disclaimer still starts with "not affiliated ... It is created and managed by Artivico Lab." The
+  contact page keeps `<button type="button" class="btn" data-mail>Email us</button>` (mail.js), its `<noscript>` line,
+  and the hide / remove / corrections guidance. Never click it in a test browser (it opens the owner's Mail app).
+- **/saved/** (`body.lay-st.lay-ab`, with `lay-state.css`): list pages v3 hero (`.lh`, field painting, chip "Saved on
+  this device only"), then a v3 `table.plist` (Facility + EST, City, Phone pill, Save toggle) drawn by
+  `static/js/saved.js`, which is INLINED right after its markup (so rows or the empty card are in the first paint,
+  CLS 0). The phone is not stored in `ml_saved`, so saved.js reads it from the plant's own page (`a.fx-acc` /
+  `a.fx-btn-main` tel link, 4 at a time); an invisible "Loading phone" pill holds the space. Save toggles remove and
+  re-add (the row stays until reload). Empty state links to `/state/` and `/`.
+- **/search/** and **/404.html**: the same form and `data-est-search` code; a results box with `data-rows` gets v3
+  rows from `renderRows` in `search-main.js` (Facility + EST, City, Active / No longer active chip; the index has no
+  phone) and a tip card when nothing matches; other boxes (top bar, home) render as before. With `?q=` an inline line
+  adds `.ab-busy`, which keeps room under the box so the "Not finding it? Try these" links never jump (CLS 0).
+  404 is a small card (no painting) with the search box and the same links. Titles, meta, canonical, noindex unchanged.
+- **Measured 2026-12-23** (headless Chrome, 320/390/1440, light and dark): no overflow, no console errors, no broken
+  images, CLS 0 (0.002 to 0.005 on a no-match search), text on real pixels 4.97:1 or better light (search result
+  title line), 6.14 dark.
 
 ## Plants by animal pages (2026-12-23, branch animalpages)
 

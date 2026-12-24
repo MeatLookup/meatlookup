@@ -1,0 +1,84 @@
+/* About pages (disclaimer, privacy, contact: body.lay-mt.lay-ab, after lay-method.css), /saved/, /search/ and /404.html
+   (body.lay-st.lay-ab, after lay-state.css). Markup: scripts/lib/page-about.mjs, templates/about/*.html,
+   static/js/saved.js, search-main.js (renderRows). Prefix ab-. Tokens only. */
+
+/* About hero: the methodology card with a crumb trail instead of the kicker */
+.ab-hero .crumbs { display: block; margin: 0 0 4px; }
+.ab-hero .crumbs a, .ab-lh .crumbs a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }
+.ab-hero .crumbs ol { padding: 2px 0; }
+.ab-hero .mt-chip { margin: 6px 0 0; }
+.ab-hero .mt-card h1 { margin-top: 8px; }
+.ab .mt-pic img { object-position: 50% 55%; }
+
+/* Body cards */
+.ab-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ab-card { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); }
+.ab-card h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+.ab-card p { margin: 4px 0 0 !important; font-size: 15px; line-height: 1.5; color: var(--text2); }
+.ab-card a, .ab-lead a, .ab-note a, .ab-tip a, .ab-empty p a:not(.btn) { color: var(--accent); }
+.ab-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-press); }
+.ab-ico svg { width: 20px; height: 20px; }
+.ab-lead { display: flex; gap: 12px; align-items: flex-start; }
+.ab-lead p { font-size: 16px; line-height: 1.5; }
+.ab-after { margin-top: 12px; }
+.ab-mail { display: flex; flex-direction: column; gap: 12px; }
+.ab-mail-btn .btn { min-height: 48px; padding: 0 26px; font-size: 17px; }
+.ab-note { font-size: 15px; line-height: 1.5; color: var(--text2); }
+
+/* /saved/, /search/, /404.html */
+.ab-page { padding-bottom: 8px; }
+.ab-lh .crumbs { display: block; margin: 0 0 6px; }
+.ab-lh .lh-lede { max-width: 60ch; }
+.ab-search { margin-top: 16px; }
+.ab-search input { box-shadow: 0 0 0 1px var(--sep); background: var(--field); font-size: 17px; min-height: 48px; }
+.ab-search button { min-height: 48px; }
+.ab-count { margin: 20px 16px 8px; font-size: 14px; line-height: 1.4; color: var(--text2); }
+.ab-count[hidden] { display: none; }
+.ab-results:empty { display: none; }
+.ab-results .ab-msg { margin-top: 20px; }
+.ab-msg .msg { margin: 0; font-size: 16px; line-height: 1.5; }
+.ab-tip { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--text2); }
+.lay-ab table.plist .c-phone a.ab-wait { visibility: hidden; }
+table.ab-plist .c-phone .muted { font-size: 14px; }
+.ab-empty { display: flex; gap: 14px; align-items: flex-start; margin-top: 20px; }
+.ab-empty h2 { margin: 2px 0 4px; font-size: 20px; line-height: 1.25; }
+.ab-empty p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text2); }
+.ab-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px !important; }
+.ab-next { margin-top: 8px; }
+.ab-next .sec-h { margin-top: 28px; }
+.ab-ri { background: var(--accent-soft); color: var(--accent-press); }
+.ab-404 { padding-top: 12px; }
+.ab-nf { max-width: 760px; }
+.ab-nf h1 { margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; }
+
+@media (prefers-color-scheme: dark) {
+  .ab-ico, .ab-ri { background: var(--field); color: var(--accent); }
+}
+
+@media (min-width: 640px) {
+  .ab-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-wide { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) {
+  .ab-hero .crumbs { padding-right: 260px; }
+  .ab-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ab-cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-page { max-width: 1180px; margin: 0 auto; }
+  .ab-count { margin: 20px 4px 8px; }
+  .ab-lh .lh-in { display: block; }
+  .ab-lh .lh-card { max-width: 760px; }
+  .ab-lh .crumbs { padding-right: 260px; }
+  .lay-ab table.ab-plist th:nth-child(2) { width: 28%; }
+  .lay-ab table.ab-plist th:nth-child(3) { width: 190px; }
+  .lay-ab table.ab-plist th:nth-child(4) { width: 60px; }
+  .lay-ab table.ab-sres th:nth-child(3) { width: 190px; }
+  .lay-ab table.ab-plist td.c-save { padding: 6px 12px 6px 4px; text-align: right; }
+  .ab-nf { padding: 28px 28px 24px; }
+  .ab-nf h1 { font-size: 40px; }
+  .ab-404 { padding-top: 24px; }
+}
+@media print { .ab-hero .mt-pic, .ab-search, .ab-next, .c-save, .c-sv { display: none !important; } }
+/* /search/?q=: results load after the index; the box keeps room so the links under it do not jump */
+.ab-results.ab-busy { display: block; min-height: calc(100vh - 430px); }
+@media (min-width: 900px) { .ab-results.ab-busy { min-height: calc(100vh - 510px); } }
+.ab-empty[hidden] { display: none; }

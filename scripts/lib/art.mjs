@@ -188,3 +188,18 @@ export function sceneBanner(name, eager = false) {
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
   return `<figure class="art-banner art-scene"><img src="${src(960)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="${SIZES}" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" ${load} decoding="async"></figure>`;
 }
+
+// About, saved, search and 404 heroes (scripts/lib/page-about.mjs): a section or scene painting as a plain full-width
+// <img> (the page's first image: eager, high priority, width/height set). kind = 'section' | 'scene' | 'field'.
+export function paintingImg(kind, name, cls = '') {
+  const c = cls ? ` class="${cls}"` : '';
+  if (kind === 'field') return fieldImg(cls, '100vw');
+  if (kind === 'section') {
+    const s = SECTIONS[name];
+    const src = (w) => `/img/sections/${name}-${w}.webp`;
+    return `<img${c} src="${src(1344)}" srcset="${src(800)} 800w, ${src(1344)} ${s.w}w" sizes="100vw" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" fetchpriority="high" decoding="async">`;
+  }
+  const s = SCENES[name];
+  const src = (w) => `/img/scenes/${name}-${w}.webp`;
+  return `<img${c} src="${src(1344)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="100vw" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" fetchpriority="high" decoding="async">`;
+}

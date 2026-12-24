@@ -12,6 +12,7 @@ import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-f
 import { animalListPage, listBlock, tileRow, listHero, listTools, stateLede } from './lib/page-list.mjs';
 import { methodologyBody } from './lib/page-method.mjs';
 import { changesBody } from './lib/page-changes.mjs';
+import { aboutBody, savedBody, searchBody, notFoundBody } from './lib/page-about.mjs';
 import { thumbImg, animalTile, farmBanner, stateHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
@@ -668,6 +669,8 @@ page('/help/', {
   body: helpIndex(helpPages),
 });
 // Methodology body: scripts/lib/page-method.mjs; CSS static/css/lay-method.css (only on that page).
+// About, saved, search, 404 extras: static/css/lay-about.css (prefix ab-).
+const ABOUT_HEAD = `\n<link rel="stylesheet" href="/css/lay-about.css?v=${sha1(fs.readFileSync(p('static', 'css', 'lay-about.css'), 'utf8')).slice(0, 8)}">`;
 const METHOD_HEAD = `\n<link rel="stylesheet" href="/css/lay-method.css?v=${sha1(fs.readFileSync(p('static', 'css', 'lay-method.css'), 'utf8')).slice(0, 8)}">`;
 for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''))) {
   const a = fragment('about', slug);
@@ -682,17 +685,16 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
     spatialCoverage: 'United States',
   }] : [];
   if (slug === 'methodology') { page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, head: METHOD_HEAD, bodyClass: 'lay-mt', body: methodologyBody({ meta, cfg }) }); continue; }
-  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, body: `<h1>${esc(a.title)}</h1>${a.html}` });
+  // Disclaimer, privacy, contact (aboutv3): methodology hero + cards (lib/page-about.mjs, lay-method.css + lay-about.css).
+  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, head: METHOD_HEAD + ABOUT_HEAD, bodyClass: 'lay-mt lay-ab', body: aboutBody(a) });
 }
 
 // ---------- search page ----------
 page('/search/', {
   title: 'EST Number Lookup', description: 'Look up a USDA establishment (EST) number from a meat, poultry or egg product package.',
   crumbs: [{ name: 'Search', url: '/search/' }], noindex: true,
-  body: `<h1>EST number lookup</h1>
-<form id="search-page" class="big-search" action="/search/" method="get" data-est-search data-results="search-results"><label class="sr-only" for="q">EST number</label><input id="q" name="q" placeholder="EST. 1234, P-1234, G1632" autofocus><button>Look up</button></form>
-<div id="search-results" class="results" aria-live="polite"></div>
-<noscript><p>Search needs JavaScript. You can browse <a href="/state/">facilities by state</a> instead.</p></noscript>`,
+  head: LAY_HEAD + ABOUT_HEAD, bodyClass: 'lay-st lay-ab',
+  body: searchBody(),
 });
 
 // ---------- home ---------- (body, sidebar and JSON-LD in scripts/lib/page-home.mjs)
@@ -711,19 +713,15 @@ for (const s of companyPages({ facilities, SITE, crumbTrail, groupLabel, allGrou
 page('/saved/', {
   title: 'Saved facilities', description: 'Facilities you saved on this device.', noindex: true, inSitemap: false,
   crumbs: [{ name: 'Saved', url: '/saved/' }],
-  scripts: ['saved.js'],
-  body: `<div class="pg-head"><h1>Saved</h1><p class="pg-sub">Facilities you saved stay on this device. Nothing is sent anywhere.</p></div>
-<div id="saved-list" class="group" hidden></div>
-<div id="saved-empty" class="group group-pad">${pastureImg()}<p class="saved-empty">No saved facilities yet. Tap the bookmark on a facility page to keep it here.</p></div>
-<noscript><p class="group-foot">Saving needs JavaScript.</p></noscript>`,
+  head: LAY_HEAD + ABOUT_HEAD, bodyClass: 'lay-st lay-ab',
+  body: savedBody(),
 });
 
 // ---------- 404, robots, sitemap, headers ----------
 page('/404.html', {
   title: 'Page not found', description: 'Page not found.', noindex: true,
-  body: `<h1>Page not found</h1><p>The facility may no longer be in FSIS's directory, or the number may have changed. Try the lookup:</p>
-<form class="big-search" action="/search/" method="get" data-est-search data-results="nf-results"><input name="q" placeholder="EST. 1234" aria-label="EST number"><button>Look up</button></form><div id="nf-results" class="results"></div>
-<p><a href="/">Home</a> · <a href="/state/">Browse by state</a></p>`,
+  head: LAY_HEAD + ABOUT_HEAD, bodyClass: 'lay-st lay-ab',
+  body: notFoundBody(),
 });
 writeFile(path.join(DIST, 'robots.txt'), meta.fixture ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 sitemap.sort((a, b) => a.url.localeCompare(b.url));
