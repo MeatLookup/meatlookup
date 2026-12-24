@@ -203,3 +203,28 @@ export function paintingImg(kind, name, cls = '') {
   const src = (w) => `/img/scenes/${name}-${w}.webp`;
   return `<img${c} src="${src(1344)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="100vw" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" fetchpriority="high" decoding="async">`;
 }
+// Plant paintings (owner, 2026-12-23; static/img/plants/<file>-800/-1280.webp, 3:1, made by scripts/plant-images.py):
+// the v3 list hero (.lh-img) of every state + animal list (plantHero(animal slug)) and of /company/* (mixed).
+// Illustrations, never captioned as a real plant. pos = object-position: x picks the phone crop (the 3:1 strip is
+// cut on the sides there), y the desktop band above the white card. Some carry garbled painted sign text (mixed,
+// beef truck); mixed is positioned so its sign sits under the card on desktop and mostly off the phone crop.
+export const PLANT_ART = {
+  beef: { file: 'beef', alt: 'Watercolor painting of a white plant building with a refrigerated truck, a cow by a wooden fence and a driveway', pos: '55% 75%' },
+  pork: { file: 'pork', alt: 'Watercolor painting of a white barn with a blue roof and a silo beyond rows of green crops', pos: '55% 100%' },
+  chicken: { file: 'chicken', alt: 'Watercolor painting of white farm buildings under tall pines at sunset, with chickens on a dirt road', pos: '45% 80%' },
+  turkey: { file: 'turkey', alt: 'Watercolor painting of a long white building with grain silos, autumn trees and turkeys in a field at sunset', pos: '70% 80%' },
+  lamb: { file: 'lamb', alt: 'Watercolor painting of a stone cottage by a stream with a stone bridge and sheep on a far hill', pos: '70% 20%' },
+  goat: { file: 'goat', alt: 'Watercolor painting of a wooden house among desert plants, with goats on a red rock and a saguaro cactus', pos: '50% 60%' },
+  bison: { file: 'bison', alt: 'Watercolor painting of a log lodge below snowy mountains, with bison grazing in a wildflower meadow', pos: '50% 75%' },
+  duck: { file: 'duck', alt: 'Watercolor painting of a white house by a pond with willow trees and two white ducks on the water', pos: '35% 55%' },
+  rabbit: { file: 'rabbit', alt: 'Watercolor painting of a green cottage with a vegetable garden, flowers and rabbits by the path', pos: '50% 75%' },
+  mixed: { file: 'mixed', alt: 'Watercolor painting of a white farm building and a red barn in green hills, with a cow, a pig, a sheep and chickens', pos: '0% 0%' },
+  'processing-only': { file: 'processing-only', alt: 'Watercolor painting of a brick main street at sunset with shops, parked cars and a white truck', pos: '40% 50%' },
+};
+// '' when there is no plant painting for that key (callers fall back to stateHero).
+export function plantHero(key) {
+  const a = PLANT_ART[key];
+  if (!a) return '';
+  const src = (w) => `/img/plants/${a.file}-${w}.webp`;
+  return `<img class="lh-img" src="${src(1280)}" srcset="${src(800)} 800w, ${src(1280)} 1280w" sizes="100vw" width="1280" height="427" alt="${esc(a.alt)}" style="object-position:${a.pos}" fetchpriority="high" decoding="async">`;
+}

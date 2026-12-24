@@ -10,7 +10,7 @@ import { p, readJSON, esc, loadConfig } from './util.mjs';
 import { icon, chev } from './icons.mjs';
 import { groupCompanies, COMPANY_PAGE_MIN } from './companies.mjs';
 import { listHero, listTools, listBlock } from './page-list.mjs';
-import { sceneHero } from './art.mjs';
+import { plantHero } from './art.mjs';
 
 const num = (n) => n.toLocaleString('en-US');
 const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
@@ -79,7 +79,7 @@ export function companyPages(d = {}) {
       jsonld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: `${g.name} USDA-inspected plants`, numberOfItems: n, itemListElement: g.plants.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: `${f.company}, ${[f.city, f.state].filter(Boolean).join(', ')}`, url: SITE + f.url })) }],
       scripts: ['list.js'], head: d.head ?? '', bodyClass: 'lay-st lay-co',
       body: `${listHero({
-        img: sceneHero('processing'),
+        img: plantHero('mixed'),
         chip: `${plural(n, 'plant')} under USDA inspection`,
         crumbsHtml: crumbTrail ? crumbTrail(crumbs) : '',
         titleHtml: esc(g.name),
