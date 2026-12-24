@@ -22,7 +22,7 @@
   // Size label per row: its band's chip, else its own size chip (lists not grouped by band).
   rows.forEach(function (r) {
     r._tb = r.parentNode;
-    var c = r._tb.classList.contains('bd') ? r._tb.querySelector('tr.band .chip') : r.querySelector('.chip.sz');
+    var c = (r._tb.classList.contains('bd') && r._tb.querySelector('tr.band .chip')) || r.querySelector('.chip.sz');
     r._sz = c ? c.textContent.trim() : '';
   });
 
@@ -124,7 +124,7 @@
       if (!m) return;
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'sv';
-      b._k = m[1]; b._u = u; b._n = a.textContent; b._c = [((r.querySelector('.ci') || {}).textContent || ''), st].filter(Boolean).join(', ');
+      b._k = m[1]; b._u = u; b._n = a.textContent; b._c = [((r.querySelector('.ci') || {}).textContent || ''), r.getAttribute('data-st') || st].filter(Boolean).join(', ');
       cell.appendChild(b);
       btns.push(b);
     });
@@ -158,16 +158,18 @@
     exp.hidden = false;
     exp.addEventListener('click', function () {
       var q = function (v) { v = String(v == null ? '' : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-      var out = [['EST number', 'Facility', 'City', 'County', 'Size', 'Slaughter', 'Processing', 'Custom-exempt', 'Phone', 'Miles'].join(',')];
+      // National lists (rows with a state name, /imports/) add a State column after City.
+      var hasSt = !!table.querySelector('.stn');
+      var out = [['EST number', 'Facility', 'City'].concat(hasSt ? ['State'] : []).concat(['County', 'Size', 'Slaughter', 'Processing', 'Custom-exempt', 'Phone', 'Miles']).join(',')];
       Array.prototype.forEach.call(table.querySelectorAll('tbody tr[data-i]'), function (r) {
         if (r.hidden) return;
         var w = r.getAttribute('data-work') || '';
         var ph = r.querySelector('.c-phone a');
-        out.push([txt(r, '.est'), txt(r, 'a.fac'), txt(r, '.ci'), txt(r, '.co'), r._sz,
+        out.push([txt(r, '.est'), txt(r, 'a.fac'), txt(r, '.ci')].concat(hasSt ? [txt(r, '.stn')] : []).concat([txt(r, '.co'), r._sz,
           w.indexOf('s') !== -1 ? 'yes' : '', w.indexOf('p') !== -1 ? 'yes' : '', r.hasAttribute('data-custom') ? 'yes' : '',
-          ph ? ph.textContent : '', state.near && isFinite(r._mi) ? r._mi.toFixed(1) : ''].map(q).join(','));
+          ph ? ph.textContent : '', state.near && isFinite(r._mi) ? r._mi.toFixed(1) : '']).map(q).join(','));
       });
-      var name = ((root && root.getAttribute('data-state')) || 'state') + '-' + ((root && root.getAttribute('data-animal')) || 'list') + '-processors.csv';
+      var name = (root && root.getAttribute('data-csv')) || ((root && root.getAttribute('data-state')) || 'state') + '-' + ((root && root.getAttribute('data-animal')) || 'list') + '-processors.csv';
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([out.join('\r\n') + '\r\n'], { type: 'text/csv' }));
       a.download = name.toLowerCase().replace(/\s+/g, '-');

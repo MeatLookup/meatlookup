@@ -6,7 +6,9 @@ import { esc, loadConfig } from '../util.mjs';
 import { STATES, stateSlug } from '../states.mjs';
 import { usMap } from '../usmap.mjs';
 import { mapData, num, plural, row, hasI } from './maputil.mjs';
-import { sceneBanner } from '../art.mjs';
+import { sceneBanner, sceneHero } from '../art.mjs';
+import { listHero, listTools, listBlock } from '../page-list.mjs';
+import { SIZE_CHIP } from '../page-facility.mjs';
 
 // URL found in a web search of fsis.usda.gov on 2026-12-23 (page title "FSIS Import Procedures for Meat, Poultry
 // & Egg Products"); not fetched, FSIS blocks scripts.
@@ -62,17 +64,47 @@ ${importMap(data, (code) => `/imports/#${stateSlug(code)}`)}
 </section>`;
 }
 
+// /imports/ in the list pages v3 design (page-list.mjs listHero + listBlock, lay-state.css): the port painting
+// full width, the white card (chip, crumbs, h1, lede from real counts, Use my location), four number cards, state
+// jump pills, the table grouped by state (Facility + I number, City · State, Work chips, Phone pill, Save), and the
+// aside (notice about what an I number means, CSV, print, the count map, related links).
 export function importsPages(d) {
   const data = importData(d);
   const SITE = loadConfig().siteUrl.replace(/\/$/, '');
   const codes = Object.keys(data.byState).sort((a, b) => STATES[a].localeCompare(STATES[b]));
-  const body = `${sceneBanner('port', true)}<div class="pg-head"><h1>Import inspection plants</h1><p class="pg-sub">${plural(data.list.length, 'official import inspection plant')} in ${plural(codes.length, 'state or territory', 'states and territories')}, from FSIS's directory.</p></div>
-<div class="notice"><p>${EXPLAIN} These plants hold an EST number that starts with I. <a href="${FSIS_IMPORT_URL}" rel="nofollow noopener" target="_blank">FSIS import procedures</a>.</p></div>
+  const n = data.list.length;
+  const onlyI = data.list.filter((f) => f.numbers.every((x) => /^I/.test(x))).length;
+  const other = n - onlyI;
+  const crumbsHtml = `<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Import inspection</span></li></ol></nav>`;
+  const fsis = `<a href="${FSIS_IMPORT_URL}" rel="nofollow noopener" target="_blank">FSIS import procedures</a>`;
+  const extra = (f) => [
+    f.size && `<span class="chip sz ${SIZE_CHIP[f.size] ?? ''}">${esc(f.size)}</span>`,
+    f.activities.includes('Imported Product') && '<span class="chip chip-imp">Imported product</span>',
+    f.activities.includes('Export certification') && '<span class="chip chip-imp">Export certification</span>',
+  ].filter(Boolean).join('');
+  const related = `<h2 class="sec-h">Where they are</h2>
 <div class="group group-pad im-card">${importMap(data, (code) => `#${stateSlug(code)}`)}</div>
-<nav class="im-jump" aria-label="States">${codes.map((c) => `<a class="pill" href="#${stateSlug(c)}">${esc(STATES[c])} <span class="mm-n">${data.byState[c].length}</span></a>`).join('')}</nav>
-${codes.map((c) => `<h2 class="sec-h im-st" id="${stateSlug(c)}">${esc(STATES[c])} (${data.byState[c].length})</h2>
-<div class="group">${data.byState[c].map((f) => row({ url: f.url, title: f.company, sub: [`EST. ${iNums(f).join(', ')}`, f.city].filter(Boolean).join(' · ') })).join('')}</div>`).join('\n')}
-<p class="group-foot">A plant can hold other EST numbers too; its page lists them all. <a href="/state/">Processors by state</a>.</p>`;
+<h2 class="sec-h">Related</h2>
+<div class="group">${row({ url: FSIS_IMPORT_URL, title: 'FSIS import procedures', sub: 'fsis.usda.gov', external: true })}${row({ url: '/state/', title: 'Processors by state' })}${row({ url: '/recalls/', title: 'Recalls and alerts' })}${row({ url: '/about/methodology/', title: 'Where this data comes from' })}</div>`;
+  const body = `${listHero({
+    img: sceneHero('port'), crumbsHtml,
+    chip: `${num(n)} import inspection ${n === 1 ? 'facility' : 'facilities'}`,
+    titleHtml: 'Import inspection plants',
+    ledeHtml: `${plural(n, 'facility', 'facilities')} in ${plural(codes.length, 'state or territory', 'states and territories')} hold an FSIS establishment number that starts with I. They are official import inspection establishments, where FSIS re-inspects imported meat, poultry and egg products before they can be sold in the U.S. ${num(onlyI)} hold only an I number; ${num(other)} also hold other EST numbers. ${fsis}.`,
+    toolsHtml: listTools(data.list, { noSeg: true, noSizePill: true, noCustomPill: true, noRelPill: true }),
+    cards: [[n, 'facilities'], [codes.length, 'states and territories'], [onlyI, 'hold only an I number'], [other, 'also hold other EST numbers']],
+  })}
+<div class="pp pp-list pp-sub pp-imp" data-state="import-inspection" data-animal="facilities" data-csv="import-inspection-facilities.csv">
+<nav class="im-jump" aria-label="Jump to a state">${codes.map((c) => `<a class="pill" href="#${stateSlug(c)}">${esc(STATES[c])} <span class="mm-n">${data.byState[c].length}</span></a>`).join('')}</nav>
+${listBlock({
+    heading: `Import inspection · ${plural(n, 'facility', 'facilities')}`, caption: 'Official import inspection plants by state', list: data.list, hideHead: true, toolsInHero: true,
+    order: 'by state', groupBy: (f) => ({ key: f.state, label: f.stateName ?? f.state, id: stateSlug(f.state) }), stateCell: true, cityHead: 'City · State', sizeChip: false,
+    estOf: (f) => iNums(f).join(', '), extra,
+    notice: `An I number covers the re-inspection of imported product. It says nothing about slaughter or custom work for farms; for that, see <a href="/state/">Processors by state</a>.`,
+    asideExtra: related,
+    foot: `<p class="group-foot">From FSIS's MPI directory. A plant can hold other EST numbers too; its page lists them all. Distance is a straight line from your location, which stays on this device.</p>`,
+  })}
+</div>`;
   return [{
     url: '/imports/',
     title: `USDA Import Inspection Plants by State (${data.list.length})`,

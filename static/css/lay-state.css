@@ -232,3 +232,22 @@ table.plist .sv:focus-visible, table.plist a.tel:focus-visible { outline: 2px so
   table.plist .c-chev { display: none !important; }
 }
 @media print and (min-width: 900px) { .lay-st table.plist td.c-phone { display: table-cell !important; } }
+
+/* Imports list (/imports/, body.lay-imp; scripts/lib/home/imports.mjs): state jump pills (one scrolling row on
+   phones), the table grouped by state (tbody.bd-grp, the state name in the band row), the count map in the aside. */
+.pp-imp .im-jump { order: 3; flex-wrap: nowrap; overflow-x: auto; margin: 16px -16px 0; padding: 2px 16px 6px; scrollbar-width: none; }
+.pp-imp .im-jump::-webkit-scrollbar { display: none; }
+.pp-imp .im-jump .pill { flex: none; white-space: nowrap; }
+table.plist tr.band th .bst { font-size: 15px; font-weight: 700; color: var(--text); }
+table.plist .bd-grp tr.band th[id] { scroll-margin-top: 16px; }
+table.plist .chip-imp { background: var(--field); color: var(--text); }
+.pp-imp .lst-more .im-card { padding: 12px; }
+.pp-imp .lst-more .mm-legend { margin-top: 10px; font-size: 13px; }
+@media (min-width: 900px) {
+  .pp-imp .im-jump { flex-wrap: wrap; overflow: visible; margin: 22px 0 4px; padding: 0; gap: 8px; }
+  .pp-imp .im-jump .pill { min-height: 38px; padding: 0 12px; font-size: 14px; box-shadow: var(--shadow); }
+}
+@media (min-width: 1100px) {
+  .pp-imp .im-jump { grid-column: 1 / -1; grid-row: 2; }
+}
+@media print { .pp-imp .im-jump { display: none !important; } }
