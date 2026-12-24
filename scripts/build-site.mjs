@@ -11,7 +11,7 @@ import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-facility.mjs';
 import { animalListPage, listBlock, tileRow, stHead, listHero, listTools } from './lib/page-list.mjs';
 import { methodologyBody } from './lib/page-method.mjs';
-import { aboutBody } from './lib/page-about.mjs';
+import { aboutBody, savedBody } from './lib/page-about.mjs';
 import { thumbImg, animalTile, farmBanner, stateArt, stateHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
@@ -694,11 +694,8 @@ for (const s of companyPages({ facilities, SITE })) page(s.url, s); // /company/
 page('/saved/', {
   title: 'Saved facilities', description: 'Facilities you saved on this device.', noindex: true, inSitemap: false,
   crumbs: [{ name: 'Saved', url: '/saved/' }],
-  scripts: ['saved.js'],
-  body: `<div class="pg-head"><h1>Saved</h1><p class="pg-sub">Facilities you saved stay on this device. Nothing is sent anywhere.</p></div>
-<div id="saved-list" class="group" hidden></div>
-<div id="saved-empty" class="group group-pad">${pastureImg()}<p class="saved-empty">No saved facilities yet. Tap the bookmark on a facility page to keep it here.</p></div>
-<noscript><p class="group-foot">Saving needs JavaScript.</p></noscript>`,
+  head: LAY_HEAD + ABOUT_HEAD, bodyClass: 'lay-st lay-ab',
+  body: savedBody(),
 });
 
 // ---------- 404, robots, sitemap, headers ----------
