@@ -11,6 +11,7 @@ import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-facility.mjs';
 import { animalListPage, listBlock, tileRow, stHead, listHero, listTools } from './lib/page-list.mjs';
 import { methodologyBody } from './lib/page-method.mjs';
+import { aboutBody } from './lib/page-about.mjs';
 import { thumbImg, animalTile, farmBanner, stateArt, stateHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
@@ -647,6 +648,8 @@ page('/help/', {
   body: `${sectionHero('help', 'Help')}<ul class="prose">${helpPages.map((h) => `<li><a href="/help/${h.slug}/">${esc(h.title)}</a><br><span class="muted small">${esc(h.description)}</span></li>`).join('')}</ul>`,
 });
 // Methodology body: scripts/lib/page-method.mjs; CSS static/css/lay-method.css (only on that page).
+// About, saved, search, 404 extras: static/css/lay-about.css (prefix ab-).
+const ABOUT_HEAD = `\n<link rel="stylesheet" href="/css/lay-about.css?v=${sha1(fs.readFileSync(p('static', 'css', 'lay-about.css'), 'utf8')).slice(0, 8)}">`;
 const METHOD_HEAD = `\n<link rel="stylesheet" href="/css/lay-method.css?v=${sha1(fs.readFileSync(p('static', 'css', 'lay-method.css'), 'utf8')).slice(0, 8)}">`;
 for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''))) {
   const a = fragment('about', slug);
@@ -661,7 +664,8 @@ for (const slug of fs.readdirSync(p('templates', 'about')).filter((f) => f.endsW
     spatialCoverage: 'United States',
   }] : [];
   if (slug === 'methodology') { page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, head: METHOD_HEAD, bodyClass: 'lay-mt', body: methodologyBody({ meta, cfg }) }); continue; }
-  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, body: `<h1>${esc(a.title)}</h1>${a.html}` });
+  // Disclaimer, privacy, contact (aboutv3): methodology hero + cards (lib/page-about.mjs, lay-method.css + lay-about.css).
+  page(`/about/${slug}/`, { title: a.title, description: a.description, crumbs: [{ name: a.title, url: `/about/${slug}/` }], jsonld, head: METHOD_HEAD + ABOUT_HEAD, bodyClass: 'lay-mt lay-ab', body: aboutBody(a) });
 }
 
 // ---------- search page ----------
