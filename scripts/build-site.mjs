@@ -9,9 +9,9 @@ import { p, readJSON, writeJSON, writeFile, loadConfig, esc, sha1, fmtDate, fmtP
 import { STATES, stateSlug } from './lib/states.mjs';
 import { icon, chev } from './lib/icons.mjs';
 import { facilityPage as facilityBody, inactiveFacilityPage } from './lib/page-facility.mjs';
-import { animalListPage, listBlock, tileRow, stHead, listHero, listTools } from './lib/page-list.mjs';
+import { animalListPage, listBlock, tileRow, listHero, listTools, stateLede } from './lib/page-list.mjs';
 import { methodologyBody } from './lib/page-method.mjs';
-import { thumbImg, animalTile, farmBanner, stateArt, stateHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
+import { thumbImg, animalTile, farmBanner, stateHero, sectionHero, pastureImg, sceneBanner } from './lib/art.mjs';
 import { nearbyMap, miles, nearbyByGroup } from './lib/nearby.mjs';
 import { homePage } from './lib/page-home.mjs';
 import { recallsPages } from './lib/page-recalls.mjs';
@@ -406,10 +406,10 @@ for (const st of statesWithFacilities) {
   const base = `/state/${slug}/`;
   const crumbsBase = [{ name: 'States', url: '/state/' }, { name, url: base }];
   const counts = {
-    meatSlaughter: list.filter((f) => f.slaughter.some((s) => s.group && !['chicken', 'turkey', 'duck'].includes(s.group))).length,
-    poultrySlaughter: list.filter((f) => f.animals.slaughter.some((g) => ['chicken', 'turkey', 'duck'].includes(g))).length,
     processOnly: list.filter((f) => !f.animals.slaughter.length && f.animals.processing.length).length,
     verySmall: list.filter((f) => f.sizeRank === 0).length,
+    slaughter: list.filter((f) => f.animals.slaughter.length).length,
+    custom: list.filter((f) => f.exemptions.custom).length,
   };
   const animalPages = GROUPS.map((g) => ({ g, list: list.filter((f) => allGroups(f).includes(g.slug)) })).filter((x) => x.list.length);
   const custom = list.filter((f) => f.exemptions.custom);
@@ -420,7 +420,7 @@ for (const st of statesWithFacilities) {
   stateIndexItems.push({ st, name, slug, n: list.length });
   const nearby = nearbyStates(st);
   const heroImg = stateHero(slug, name);
-  const tiles = (cur) => tileRow({ base, animalPages, custom, religious, largest, cur });
+  const tiles = (cur) => tileRow({ base, animalPages, custom, religious, largest, all: list.length, cur });
   // Number cards for a sub-list: very small, slaughter, process only, custom-exempt (that list's own numbers).
   const subCards = (rows) => {
     const s = rows.filter((f) => f.animals.slaughter.length).length;
@@ -461,9 +461,16 @@ ${listBlock({ heading, caption, list: rows, ctx: listCtx, extra, nearby: near ??
     jsonld: [itemList(`USDA-inspected facilities in ${name}`, list)],
     scripts: ['list.js'], head: LAY_HEAD,
     bodyClass: 'state-page lay-st',
-    body: `<div class="pp pp-list pp-state" data-animal="all" data-state="${esc(name)}" data-st="${esc(st)}">
-${stHead({ titleHtml: esc(name), subHtml: `${plural(list.length, 'USDA-inspected meat and poultry facility', 'USDA-inspected meat and poultry facilities')}<span class="dt-in">. Pick an animal, then call the plant.</span>`, cards: [[counts.verySmall, 'very small plants'], [counts.meatSlaughter, 'slaughter livestock'], [counts.poultrySlaughter, 'slaughter poultry'], [counts.processOnly, 'process only']] })}
-${stateArt(slug, name)}
+    // List pages v3 look: hero card (chip, crumbs, h1, lede, filters, phone count line), number cards for the whole
+    // state with the list pages' definitions, tiles (All plants current), phone animal rows, banded table, aside.
+    body: `${listHero({ img: heroImg, crumbsHtml: crumbTrail(crumbsBase),
+    chip: `${esc(name)} · ${plural(list.length, 'plant')}`,
+    titleHtml: `Meat and poultry plants in ${esc(name)}`,
+    ledeHtml: stateLede(name, list.length, counts.slaughter, counts.processOnly),
+    toolsHtml: listTools(list),
+    afterTools: `<a class="lh-jump mob-only no-print" href="#row-count"><span class="count-line">Showing ${list.length.toLocaleString('en-US')} of ${list.length.toLocaleString('en-US')} · smallest first</span><span class="lh-go">Go to the list</span></a>`,
+    cards: [[counts.verySmall, 'very small plants'], [counts.slaughter, 'slaughter plants'], [counts.processOnly, 'process only'], [counts.custom, 'custom-exempt']] })}
+<div class="pp pp-list pp-sub pp-state" data-animal="all" data-state="${esc(name)}" data-st="${esc(st)}">
 ${tiles('')}
 <div class="state-grid mob-only">
 <div class="state-col">
@@ -485,7 +492,8 @@ ${recentHtml}
 </div>
 </div>
 ${listBlock({
-    heading: `All ${plural(list.length, 'facility', 'facilities')}`, caption: `USDA-inspected facilities in ${name}`, list, ctx: listCtx, nearby,
+    heading: `All ${plural(list.length, 'facility', 'facilities')}`, caption: `USDA-inspected facilities in ${name}`, list, ctx: listCtx, hideHead: true, toolsInHero: true,
+    nearby: nearbyStates(st, '', 'Nearby states · all plants'),
     asideExtra: recentHtml ? `<div class="desk-only">${recentHtml}</div>` : '',
     foot: `<p class="group-foot">Size bands and animal lists are from the FSIS MPI directory and supplement; animals are what FSIS recorded in the past 360 days. <span class="desk-only">Deer and wild game are mostly state-regulated and aren't in this USDA data (<a href="/help/deer-and-wild-game/">why</a>). </span>Distance is a straight line from your location, which stays on this device.</p>`,
   })}

@@ -1,7 +1,7 @@
 /* State pages, state + animal lists and special lists (body.lay-st; scripts/lib/page-list.mjs). Loaded only on
    these pages, after ds.css, site.css and pages.css. Tokens only (light and the dark scheme come from ds.css).
    Layout v2 2026-12-23 (owner mockups "State + beef list · wide", "State · Alabama", "Beef processors · Alabama-2").
-   .pp-list children: .st-head, .st-art, .st-tiles, .state-grid (state page, phones), section.lst, .lst-aside.
+   .pp-list children: .st-tiles, .state-grid (state page, phones), section.lst, .lst-aside (holds .st-art on lists).
    Phones and up to 1099px: one flex column, the list's own pieces joined in with display: contents and `order`.
    From 1100px: grid, head and tiles across, list left, painting card and aside right.
    List pages v3 (owner mockup "Beef processors · Alabama · wide"): .lh hero (state painting full width, white card
@@ -10,7 +10,6 @@
 
 .lay-st .pp-list { display: flex; flex-direction: column; }
 .lay-st .lst, .lay-st .lst-main, .lay-st .lst-aside { display: contents; }
-.st-head { order: 1; }
 .st-art { order: 2; }
 .st-tiles { order: 3; }
 .lay-st .state-grid { order: 3; }
@@ -24,11 +23,7 @@
 .lst-foot { order: 11; }
 .lst-more { order: 12; }
 
-/* Title block */
-.st-head { margin: 2px 0 0; }
-.st-head h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
-.st-sub { margin: 4px 0 0; font-size: 15px; line-height: 1.35; color: var(--text2); }
-.st-sub .dt-in { display: none; }
+/* Card-only title pieces */
 .pp-sub .h1-tail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .st-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
 .st-cards-dt { display: none; }
@@ -92,6 +87,13 @@ table.plist td.c-work .chip-small, table.plist td.c-work .chip-large { white-spa
 .lst-filters .pill { box-shadow: var(--shadow); }
 .lst-filters .seg > button { flex: 1 1 auto; min-width: 44px; padding: 0 8px; }
 
+/* State page, phones: the live count under the filters, a link down to the list (the animal rows sit between). */
+.lh-jump { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin: 10px 0 -4px; padding-top: 6px; border-top: 1px solid var(--sep); text-decoration: none; font-size: 14px; }
+.lh-jump .count-line { color: var(--text2); }
+#row-count { scroll-margin-top: 12px; }
+.lh-jump .lh-go { flex: none; color: var(--accent); font-weight: 600; }
+.lh-jump .lh-go::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
 /* List head: count line left, hint right (desktop) */
 .lst-bar { order: 8; }
 .lst-hint { display: none; }
@@ -146,10 +148,8 @@ table.plist .sv:focus-visible, table.plist a.tel:focus-visible { outline: 2px so
 
 @media (min-width: 900px) {
   body.lay-st .wrap { max-width: 1180px; padding-inline: 24px; }
-  .st-head h1 { font-size: 40px; }
-  .pp-sub .h1-tail { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
-  .st-sub { font-size: 17px; }
-  .st-sub .dt-in { display: inline; }
+  /* Card-only title pieces */
+.pp-sub .h1-tail { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
   .st-cards, .st-cards-dt { display: grid; }
   .st-card { padding: 14px 16px 12px; }
   .st-card b { font-size: 28px; }
@@ -167,7 +167,6 @@ table.plist .sv:focus-visible, table.plist a.tel:focus-visible { outline: 2px so
   .lst-tools .pill { min-height: 38px; padding: 0 14px; font-size: 14px; box-shadow: var(--shadow); }
   .lst-tools .seg > button { min-height: 34px; font-size: 14px; }
   .lst-v3 .lst-tools { margin-top: 0; }
-  .pp-sub .st-head h1 { font-size: 34px; }
   .lay-st .pp-list .sec-h.count-line { margin: 10px 4px 8px; text-align: right; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text2); }
   .lst-acts { margin-top: 0; }
   .lst-more .sec-h { margin-top: 22px; }
@@ -203,13 +202,11 @@ table.plist .sv:focus-visible, table.plist a.tel:focus-visible { outline: 2px so
 
 /* Title left with the cards right; list left, painting card and aside right. */
 @media (min-width: 1100px) {
-  .st-head { display: flex; align-items: center; gap: 32px; margin-top: 6px; }
-  .st-title { flex: 1 1 auto; min-width: 0; max-width: 470px; }
   .st-cards, .st-cards-dt { flex: 1 1 0; max-width: 640px; margin: 0 0 0 auto; gap: 10px; }
   .st-card { min-height: 70px; }
   .lay-st .pp-list { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto auto auto auto 1fr; column-gap: 24px; align-items: start; }
-  .st-head, .st-tiles { grid-column: 1 / -1; }
-  .st-head { grid-row: 1; } .st-tiles { grid-row: 2; }
+  .st-tiles { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 8px; }
+  .st-tile { padding: 10px; } /* 12 tiles (All plants, 8 animals, 3 special lists) fit one row at 1180px */
   .lay-st .lst { display: block; grid-column: 1; grid-row: 3 / 6; }
   .lay-st .lst-main { display: flex; flex-direction: column; }
   .st-art, .pp-sub .st-art { grid-column: 2; grid-row: 3; aspect-ratio: 4 / 3; margin: 22px 0 14px; }
@@ -225,7 +222,7 @@ table.plist .sv:focus-visible, table.plist a.tel:focus-visible { outline: 2px so
 @media (max-width: 1099.98px) { .lst-aside .st-art { display: none; } }
 
 @media print {
-  .st-tiles, .st-art, .lst-more, .lst-notice, .lst-tools .seg, .lst-tools .pills, .lh-img, .lst-filters, .lh .st-cards, .lst-hint, .c-save, .c-sv, .lh-chip { display: none !important; }
+  .st-tiles, .st-art, .lay-st .state-grid, .lh-jump, .lst-more, .lst-notice, .lst-tools .seg, .lst-tools .pills, .lh-img, .lst-filters, .lh .st-cards, .lst-hint, .c-save, .c-sv, .lh-chip { display: none !important; }
   .lh { margin: 0; padding: 0; } .lh-card { box-shadow: none; padding: 0; } .lh .crumbs { padding: 0; }
   table.plist .c-phone a.tel { background: none; color: #000; padding: 0; min-height: 0; }
   table.plist .c-phone a.tel::before { display: none; }
