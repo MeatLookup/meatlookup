@@ -212,7 +212,7 @@ functions), and run `npm test` after any change.
 | Alias number | `/est/<alias>/` | Tiny page: canonical to the primary, `noindex, follow`, meta refresh. Not in the sitemap. |
 | Inactive facility | `/est/<number>/` | Plants inactive in the past 3 years, "No longer active" callout, warning that numbers can be reused. |
 | States index | `/state/` | |
-| State | `/state/<state-slug>/` | Counts, links to sub-pages, full filterable list (see "State and list page layout"), ItemList. |
+| State | `/state/<state-slug>/` | v3 hero, counts, tiles, full filterable list (see "List pages v3", state page item), ItemList. |
 | State + animal | `/state/<state>/<animal>/` | Animals from `aliases.json` groups: beef, pork, lamb, goat, bison, chicken, turkey, duck, rabbit. Smallest first. |
 | Custom exempt | `/state/<state>/custom/` | |
 | Religious exemptions | `/state/<state>/religious-exemption/`, `halal-exemption/`, `kosher-exemption/` | Each only when that state has some. The blueprint had only halal/kosher pages. |
@@ -352,9 +352,8 @@ sidebar: these pages pass no `side` (the tile row and the phone rows replace the
 
 ## List pages v3 (2026-12-23, branch listv3, owner mockup "Beef processors · Alabama · wide")
 
-Every state + animal list and the special lists (custom, religious-exemption, halal-exemption, kosher-exemption,
-largest). The state page (`/state/<slug>/`) keeps the v2 title block and painting card above; it shares only the new
-table. Code: `listHero`, `listTools`, `listBlock`, `animalListPage` in `scripts/lib/page-list.mjs`, `stateHero` and
+Every state + animal list, the special lists (custom, religious-exemption, halal-exemption, kosher-exemption,
+largest) and, since branch statev3, the state page itself (see "State page v3" at the end of this section). Code: `listHero`, `listTools`, `listBlock`, `animalListPage` in `scripts/lib/page-list.mjs`, `stateHero` and
 `animalArt(slug, lazy)` in `scripts/lib/art.mjs`, `subPage` / `nearbyStates` in `build-site.mjs`, `static/js/list.js`,
 `static/css/lay-state.css` (sections "v3 hero", "Size band rows", "Phone pill and Save button").
 - **Hero (`section.lh`, before `.pp-list`):** the state painting full width (`img.lh-img`, eager, high priority,
@@ -390,6 +389,49 @@ table. Code: `listHero`, `listTools`, `listBlock`, `animalListPage` in `scripts/
   targets 44px on phones (inline text links excepted). Sizes raw / gzip: Alabama beef 35,133 / 6,849 -> 35,297 /
   7,025; Texas beef 142,679 / 19,940 -> 137,028 / 20,039; California pork (largest list page) 196,606 / 25,326 ->
   186,971 / 25,327; Texas 324,088 / 40,037 -> 308,790 / 40,021.
+
+- **State page v3 (2026-12-23, branch statev3):** `/state/<slug>/` uses the same `listHero`, `listTools`, tile row,
+  `listBlock` and aside (no fork; `.pp-list` carries `pp-sub pp-state`). Chip "Alabama · 100 plants", trail States >
+  Alabama, h1 "Meat and poultry plants in Alabama" (title tag, meta, canonical and ItemList unchanged), lede from
+  `stateLede` (real counts: N slaughter, M process only, and "FSIS recorded no animal for the other K in the past 360
+  days" when some plants have no animal recorded; 26 of 100 in Alabama, 236 of 527 in Texas). Number cards for the
+  whole state: very small plants, slaughter plants (slaughter any animal), process only (process an animal and
+  slaughter none, same as the Processing only filter), custom-exempt. The tile row starts with "All plants" on every
+  state page and list (`tileRow({ all })`, links the state page; current with `aria-current="page"` on the state page).
+  From 1100px the tiles are `minmax(86px, 1fr)` so 12 fit one row; states with 13 or 14 lists wrap to a second row.
+  Aside: notice, Export CSV, Print, "Recent changes in <State>" (desktop, only real rows), "Nearby states · all
+  plants" (5 closest within 600 mi, each state's total). Phones keep the animal rows, Special cases and Recent changes
+  (`.state-grid`) between the hero and the list, so the hero card adds a line with the live count that links down to
+  the list (`a.lh-jump`, `afterTools`; list.js updates every `.count-line`). Removed: the v2 `stHead` title block
+  (and its `.st-head` CSS), the separate state painting card (`stateArt` is now unused; the painting is the hero),
+  the old cards "slaughter livestock" / "slaughter poultry". Print hides the phone rows and the jump line.
+
+## Imports page v3 (2026-12-23, branch importsv3)
+
+`/imports/` (the only page `importsPages` makes) uses the list pages v3 blocks: `listHero` + `listBlock` from
+`page-list.mjs`, `lay-state.css`, `list.js`; body `lay-st lay-imp`, `LAY_HEAD` and `list.js` passed by the build-site call.
+- **Hero:** the port painting full width (`sceneHero('port')` in `art.mjs`, eager; an illustration, never captioned
+  as a real port), the white card: chip "N import inspection facilities", crumbs Home > Import inspection (visible
+  only; the page still has one crumb, so no BreadcrumbList, as before), h1 "Import inspection plants", a lede from
+  real counts (facilities, states and territories, only an I number vs other EST numbers too, FSIS link), "Use my
+  location". Cards: facilities, states and territories, hold only an I number, also hold other EST numbers.
+- **List:** state jump pills (one scrolling row on phones), the table grouped by state (`tbody.bd-grp`, band row =
+  state name + count, `id` = state slug so the old `/imports/#<state>` links from the home section still land),
+  Facility + the I number(s), City · State, Work chips (size when FSIS lists one, Slaughter / Processing /
+  Custom-exempt from the data, "Imported product" and "Export certification" from FSIS activities), phone pill, Save.
+- **Aside:** notice "An I number covers the re-inspection of imported product..." (link to Processors by state), CSV
+  (adds a State column; file `import-inspection-facilities.csv`), print, the count map ("Where they are", kept from
+  the old page), Related (FSIS import procedures, Processors by state, Recalls, Methodology).
+- **Shared code, additive only:** `listBlock` options `groupBy`, `stateCell`, `estOf`, `sizeChip`, `cityHead`,
+  `notice`; `listTools` option `noSeg`; `asideHtml` `notice`; rows get `data-st` with `stateCell`; `list.js` reads a
+  band chip only when there is one, a row's own `data-st` for Save, `data-csv` for the file name, a State CSV column
+  when rows carry `.stn`. Every other page builds byte-identical.
+- **Kept:** title, description, canonical, ItemList JSON-LD, the map, state pills, FSIS link, the "other EST
+  numbers" note. **Removed:** the old section banner, `pg-head`, the separate notice above the map, the row lists
+  (replaced by the table).
+- **Measured 2026-12-23:** no overflow, no console errors or broken images, CLS 0 at 320, 390, 1440 light and dark;
+  text on real pixels 4.93:1 or better (the notice link, dark), 5.47 light; phone targets 44px (inline lede link
+  excepted).
 
 ## New plants, recall links, ZIP fix (2026-12-23, branch home-fixes)
 
@@ -813,11 +855,11 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); an
   as that company's plant), chip "N plants under USDA inspection", crumbs Companies > name, h1 the company name,
   lede from real counts (plants, states, slaughter / process without slaughtering / other work, animals on file),
   the filters, four cards (states, slaughter, process only, large). Table grouped by state, most plants first
-  (`listBlock` option `groups`, head row: state, "N plants", link "All N USDA plants in <State>"); rows show City ·
-  State (`withState`, `.cst`; `cityHead`), size as a chip in Work. Grouped by state rather than size band because
-  a company's plants span states and a band per state would make tiny groups. `list.js`: size falls back to the
-  row chip, Save uses the row's `.cst`, the CSV gets a State column when rows carry `.cst` and takes its name from
-  `data-csv` (`<slug>-usda-plants.csv`). Aside: the booking notice, CSV, print, "How companies are grouped" (the
+  (the same `listBlock` options as /imports/: `groupBy` with `noteHtml` for the link "All N USDA plants in
+  <State>", `stateCell`, `cityHead`, `sizeChip`); rows show City · State, size as a chip in Work. Grouped by state
+  rather than size band because a company's plants span states and a band per state would make tiny groups.
+  `list.js` (shared with /imports/): size falls back to the row chip, Save uses the row's `data-st`, the CSV adds a
+  State column when rows carry `.stn` and takes its name from `data-csv` (`<slug>-usda-plants.csv`). Aside: the booking notice, CSV, print, "How companies are grouped" (the
   not-parent-ownership note), "Names on the USDA grants", links to the leaderboard and all companies. Title, meta,
   canonical and ItemList JSON-LD unchanged; the `/company/` index is unchanged. Sizes raw / gzip: Lineage Logistics
   (biggest, 125 plants) 86,400 / 8,743 -> 96,610 / 13,901; Crider (3 plants) 11,534 / 3,198 -> 15,092 / 4,402.
@@ -835,7 +877,7 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); an
 | `scripts/lib/home/maputil.mjs` | `mapData(d)` (uses `d.facilities`, `d.GROUPS`, `d.meta` from page-home's ctx, else reads `data/out`), `row()`, `num`, `plural`, `fmtLong`, `hasI`. |
 | `scripts/lib/home/meatmap.mjs` | `meatmapSection(d)`: plants per state per animal (`animals.slaughter` + `animals.processing`, one count per plant per animal), each state coloured by its top animal, ties split, fact rows "Most <animal> plants: <State>" for animals with 50+ plants nationwide, and a closed details list of every state's top animal. Labelled "Number of USDA plants, not pounds of meat". Map, legend, side panel and panel data are in `meatmap-parts.mjs` (redesign 2026-12-23, see below). |
 | `scripts/lib/home/labgrown.mjs` | `labgrownSection(d)` and `cellExplainerHtml()` (home only since the 2026-12-23 v2 `/cell-cultured/` page): neutral explainer checked on FDA's "Human Food Made with Cultured Animal Cells" page, plus the one line "Some states restrict the sale of lab-grown meat. Check your state's laws." Never name states. |
-| `scripts/lib/home/imports.mjs` | `importsSection(d)` and `importsPages(d)` (`/imports/`, one call in build-site): plants with an I number, map shaded in three count bands cut from the data (terciles), list by state. Links FSIS's "FSIS Import Procedures for Meat, Poultry & Egg Products" page (URL from a web search, not fetched). |
+| `scripts/lib/home/imports.mjs` | `importsSection(d)` and `importsPages(d)` (`/imports/`, one call in build-site, v3 list design, see "Imports page v3"): plants with an I number, map shaded in three count bands cut from the data (terciles), table grouped by state. Links FSIS's "FSIS Import Procedures for Meat, Poultry & Egg Products" page (URL from a web search, not fetched). |
 
 - **Cell-cultured data:** the supplement has four grant columns (`meat|poultry_harvest|further_process_cell_cultured`), each with its own `<column>_last_edit_date` ("most recent date the grant was edited or changed", FSIS demographic documentation). build-data now writes `f.cellGrants = [{ type, edited }]`; pages say "Cell-cultured grant last changed <date>", and only fall back to "Plant's USDA grant date" when that is blank. On 2026-12-23 all four columns are blank for every row (checked in the raw CSV, not a parsing bug), so the box says 0 and shows no map. Upside's plant (M47807) is listed as ordinary meat and poultry processing; Mission Barns and Believer Meats are in the inactive file, which has no cell-cultured fields.
 - CSS: the map, legend and `/imports/` rules are in `pages.css` (every page); section-only rules in `static/css/home-meatmap.css`, `home-labgrown.css`, `home-imports.css` (home page only). Tile text contrast: white on every animal colour 5.81+, band inks 5.96+ (`#d9826b` with `#1c1c1e`), empty tiles `#636366` on `#e9e9ee` 4.95.
@@ -1181,6 +1223,36 @@ scene banners and the porch and desk scene files were removed.
 - No og:image: the layout has no og:image slot today.
 - Dist growth on 2026-12-23: about 2.7 MB (images about 1.9 MB of disk blocks, the rest thumbnail tags in HTML).
 - Catfish has no animal group or page; its picture is used only on facility rows that FSIS lists as Siluriformes.
+
+## New & closed page v3 (2026-12-23, branch changesv3, list pages v3 look)
+
+`/changes/`: `changesBody` in `scripts/lib/page-changes.mjs` (called from build-site.mjs), CSS `static/css/lay-state.css`
+plus `static/css/lay-changes.css` (`body.lay-st.lay-ch`), filters, Save, CSV and print in `static/js/changes.js`.
+Reuses `listHero` (page-list.mjs) and the v3 table, phone pill, Save and aside rules; `sectionLhImg(name)` in
+art.mjs (additive) gives the section painting as `img.lh-img`.
+- **Hero:** the "changes" section painting (ribboned building) full width, white card: plain chip "Past 90 days · N new
+  · N inactive", crumbs (Home > New & closed, visible only: `crumbs` passed to `page()` is unchanged, so no new
+  BreadcrumbList), the same h1, title, description and canonical, a lede with the definitions (new = FSIS grant date in
+  the past 90 days; no longer active = on FSIS's inactive establishment list with an inactive date in the past 90
+  days), then the filters: segmented All / New / No longer active, a search (name, DBA, EST numbers, city, state,
+  county; "EST", "No." and leading zeros ignored) and a state select (states with changes, with counts). Filters are
+  hidden without JS (`.ch-js` noscript style). Number cards: new, gone inactive, net (new minus inactive, labelled
+  gain or loss), states affected.
+- **Table:** `tbody#new-grants` (band row `th#new`) then `tbody#inactive`, each newest first. Columns Facility + EST,
+  City · State, Date ("Granted" / "Inactive"), Work (Slaughter / Processing chips from the past 360 days, else "No
+  animals recorded"; empty for inactive plants, FSIS keeps no animals for them), Phone pill (active plants only),
+  Save (same `ml_saved` list). Phones: cards; inactive rows have no phone line, Save sits beside the date. A
+  hashchange to #new-grants / #inactive clears the filters so the band is there.
+- **Aside:** notice (the old "a new grant can also mean a new owner or a new number" and "closed, merged or changed
+  numbers" notes, plus "Call to check availability and prices"), Export this list as CSV (rows shown: change, date,
+  EST, facility, city, state, slaughter, processing, phone), Print-friendly list, "By state" counts (most changes
+  first, new and inactive split) linking to the state page (plain row when the state has no page).
+- **Kept:** h1, title, meta, canonical, every plant link, both definitions, the weekly directory diffs section
+  (`#weekly`, still only when `history.json` has diffs in the window, now under the table). **Removed:** the old
+  separate h2 headings for the two lists (the band rows say it) and the plain `sectionHero` header.
+- Measured 2026-12-23 (headless Chrome): no overflow, no console errors or broken images, CLS 0 to 0.0003 at 320,
+  390, 1440, light and dark; text on real pixels 5.15:1 or better (count line, light), 6.14 dark; 44px targets on
+  phones.
 
 ## Recalls page v2 (2026-12-23, branch recallsv2, owner mockup "Recalls · wide")
 

@@ -65,10 +65,7 @@ export function companyPages(d = {}) {
     const work = [nS && `${num(nS)} slaughter`, nP && `${num(nP)} process without slaughtering`, nO && `${num(nO)} list other work, such as storage, freezing or export certification`].filter(Boolean);
     const lede = `${plural(n, 'active USDA-inspected plant')} in ${plural(g.states.length, 'state')} ${n === 1 ? 'holds a grant' : 'hold grants'} under this company name: ${andList(work)}.${animals.length ? ` Animals on file: ${esc(andList(animals))}.` : ''}`;
     const crumbs = [{ name: 'Companies', url: '/company/' }, { name: g.name, url: g.url }];
-    const groupsHtml = states.map(([stateName, l]) => ({
-      list: l,
-      headHtml: `<span class="bst">${esc(stateName)}</span><span class="bn">${plural(l.length, 'plant')}</span><span class="bnote"><a href="/state/${l[0].stateSlug}/">All ${num(stateCount.get(l[0].stateSlug))} USDA plants in ${esc(stateName)}</a></span>`,
-    }));
+    const stateNote = new Map(states.map(([stateName, l]) => [l[0].state, `<a href="/state/${l[0].stateSlug}/">All ${num(stateCount.get(l[0].stateSlug))} USDA plants in ${esc(stateName)}</a>`]));
     const asideExtra = `<h2 class="sec-h">How companies are grouped</h2>
 <div class="group group-pad"><p>${esc(NOTE)}</p></div>
 <h2 class="sec-h">Names on the USDA grants</h2>
@@ -93,7 +90,7 @@ export function companyPages(d = {}) {
 <div class="pp pp-list pp-sub pp-co" data-animal="company" data-state="${esc(g.name)}" data-st="" data-csv="${esc(g.slug)}-usda-plants.csv">
 ${listBlock({
         heading: `${esc(g.name)} · ${plural(n, 'plant')}`, caption: `${g.name} USDA-inspected plants`, list, ctx: { groupLabel, allGroups },
-        groups: groupsHtml, withState: true, cityHead: 'City · State', order: 'by state', hideHead: true, toolsInHero: true, asideExtra,
+        groupBy: (f) => ({ key: f.state, label: f.stateName ?? f.state, noteHtml: stateNote.get(f.state) }), stateCell: true, sizeChip: true, cityHead: 'City · State', order: 'by state', hideHead: true, toolsInHero: true, asideExtra,
         foot: `<p class="group-foot">Slaughter and processing are what FSIS recorded for each plant in the past 360 days; plants with neither hold grants for other work such as storage, freezing, export certification, egg products or species testing. Active plants only. Distance is a straight line from your location, which stays on this device.</p>`,
       })}
 </div>`,

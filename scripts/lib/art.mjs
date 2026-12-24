@@ -127,6 +127,12 @@ export function sectionHero(name, titleHtml) {
   const img = `<img src="${src(1344)}" srcset="${src(800)} 800w, ${src(1344)} ${s.w}w" sizes="${HERO_SIZES}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" fetchpriority="high" decoding="async">`;
   return heroBox(`ph-sec ph-${name}`, img, `<h1>${titleHtml}</h1>`);
 }
+// The same section painting as the full-width v3 hero image (img.lh-img, listHero in page-list.mjs).
+export function sectionLhImg(name) {
+  const s = SECTIONS[name];
+  const src = (w) => `/img/sections/${name}-${w}.webp`;
+  return `<img class="lh-img" src="${src(1344)}" srcset="${src(800)} 800w, ${src(1344)} ${s.w}w" sizes="100vw" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" fetchpriority="high" decoding="async">`;
+}
 export function sectionThumb(name) {
   return SECTIONS[name] || name === 'states' ? `<img class="row-ico ath ath48" src="/img/sections/${name}-thumb.webp" width="48" height="48" alt="" loading="lazy" decoding="async">` : null;
 }
@@ -166,6 +172,14 @@ const SCENES = {
   family: { alt: 'Watercolor painting of a family sharing a meal at an outdoor table', pos: '50% 40%' },
   port: { alt: 'Watercolor of a container ship at a port with cranes and stacked shipping containers', pos: '50% 60%' },
 };
+// List pages v3 hero (.lh-img, lay-state.css) from a scene painting: full width, the page's first image (/imports/,
+// company pages: a generic illustration, never captioned as that company's plant).
+export function sceneHero(name) {
+  const s = SCENES[name];
+  if (!s) return '';
+  const src = (w) => `/img/scenes/${name}-${w}.webp`;
+  return `<img class="lh-img" src="${src(1344)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="100vw" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" fetchpriority="high" decoding="async">`;
+}
 // eager = the page's first image (help pages); home sections are further down, so lazy.
 export function sceneBanner(name, eager = false) {
   const s = SCENES[name];
@@ -173,11 +187,4 @@ export function sceneBanner(name, eager = false) {
   const src = (w) => `/img/scenes/${name}-${w}.webp`;
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
   return `<figure class="art-banner art-scene"><img src="${src(960)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="${SIZES}" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" ${load} decoding="async"></figure>`;
-}
-// Company pages (page-company.mjs, v3 list hero .lh-img): a scene painting full width, the page's first image. A
-// generic illustration (no company has its own painting): never caption it as that company's plant.
-export function sceneHero(name) {
-  const s = SCENES[name];
-  const src = (w) => `/img/scenes/${name}-${w}.webp`;
-  return `<img class="lh-img" src="${src(1344)}" srcset="${src(480)} 480w, ${src(960)} 960w, ${src(1344)} 1344w" sizes="100vw" width="1344" height="538" alt="${esc(s.alt)}" style="object-position:${s.pos}" fetchpriority="high" decoding="async">`;
 }
