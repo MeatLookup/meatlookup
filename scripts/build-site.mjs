@@ -89,13 +89,18 @@ function render(tpl, data) {
 }
 // Google tag from site.config.json "googleTagId": a GTM-… container (gtm.js) or a G-… GA4 ID (gtag.js).
 // Only on real builds. Google signals and ad personalization are off. Never on /search/ (its URL holds what people typed).
+// One inline script (CLAUDE.md "Owner switch (GA4)"): it defines dataLayer and gtag() first (so report.js never
+// throws), then returns before adding the Google script when this browser carries the owner flag
+// (?owner-gradi-7429 sets it, ?owner-gradi-7429=off removes it) or the host is not meatlookup.com (localStorage
+// ga-local opts a test browser in). Never add a second loader that skips this check.
+const OWNER_PARAM = 'owner-gradi-7429';
 const tagId = cfg.googleTagId || cfg.ga4Id || '';
-const analytics = tagId && SAVE_STATE
-  ? (/^GTM-/.test(tagId)
-    ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${esc(tagId)}"></script>`
-    : `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(tagId)}"></script>`)
-    + `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false});${/^G-/.test(tagId) ? `gtag('config','${esc(tagId)}');` : ''}</script>`
-  : '';
+function tagHead(id) {
+  const src = /^GTM-/.test(id) ? `https://www.googletagmanager.com/gtm.js?id=${id}` : `https://www.googletagmanager.com/gtag/js?id=${id}`;
+  const js = (v) => JSON.stringify(String(v)).replace(/</g, '\\u003c');
+  return `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){var k=${js(OWNER_PARAM)};try{var m=new URLSearchParams(location.search).get(k);if(m!==null){if(m==='off')localStorage.removeItem(k);else localStorage.setItem(k,'1')}if(localStorage.getItem(k))return;if(!/(^|\\.)meatlookup\\.com$/.test(location.hostname)&&!localStorage.getItem('ga-local'))return}catch(e){}gtag('js',new Date());gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false});${/^G-/.test(id) ? `gtag('config',${js(id)});` : ''}var s=document.createElement('script');s.async=true;s.src=${js(src)};document.head.appendChild(s)})()</script>`;
+}
+const analytics = tagId && SAVE_STATE ? tagHead(tagId) : '';
 
 const sitemap = [];
 const changedUrls = [];

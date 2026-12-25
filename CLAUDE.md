@@ -5,6 +5,9 @@ owner's blueprint (`~/Downloads/MeatLookup Blueprint.pdf`) or `README.md` says s
 describes the code and says so. When you find a better way or a statement that is no longer true, fix this file in
 the same commit. Open work lives in `TODO.md`.
 
+**Analytics rule:** before touching the Google tag, a template head or anything analytics, read "Owner switch (GA4)"
+under "Analytics". Every page must keep its inline owner check before the tag loads.
+
 ---
 
 ## What the site is
@@ -938,8 +941,9 @@ Animal rows use the owner's paintings as thumbnails (see "Animal paintings"); an
 ## Analytics
 
 The Google tag (`googleTagId` in `site.config.json`, today GTM container `GTM-TJJ66G25`) is injected as the first
-thing in `<head>` on real builds only (not fixtures or trials), on every page except `/search/`. For a `GTM-` ID it
-loads `gtm.js`; for a `G-` ID it loads `gtag.js` and calls `config`. Both define `dataLayer` and `gtag()` and call
+thing in `<head>` on real builds only (not fixtures or trials), on every page except `/search/`, as one inline script
+(`tagHead()` in `scripts/build-site.mjs`) that adds the Google script itself, only after the owner check below. For a
+`GTM-` ID it loads `gtm.js`; for a `G-` ID it loads `gtag.js` and calls `config`. Both define `dataLayer` and `gtag()` and call
 `gtag('set', {allow_google_signals: false, allow_ad_personalization_signals: false})`. With a GTM container,
 whether those settings and the event below reach GA4 depends on how the container is set up (a Google tag and a
 GA4 event tag or trigger in GTM); that setup is not in this repo and was not verified. No GTM `<noscript>` iframe.
@@ -952,6 +956,31 @@ No consent banner. The 404 page loads the tag too.
 That is the only custom event (grep `gtag(` and `dataLayer` in `static/` and `scripts/` after adding one, and add
 its row here). Page views come from the tag itself. Never send search text, location, names or emails. The
 blueprint listed two reasons; the code adds `wrong_info`.
+
+
+### Owner switch (GA4)
+
+Owner request 2026-12-25, the same switch as on his other sites. Nothing is shown to anyone.
+
+- **Links:** https://meatlookup.com/?owner-gradi-7429 saves localStorage `owner-gradi-7429` = `1` in that browser;
+  from then on the Google tag is never added on that device (no request to googletagmanager.com or
+  google-analytics.com, nothing counted). https://meatlookup.com/?owner-gradi-7429=off removes the flag. Any page
+  works, not just the home page.
+- **Where:** `tagHead()` in `scripts/build-site.mjs` (constant `OWNER_PARAM`), written into `{{{analytics}}}` in
+  `templates/layout.html`, so every page built from the layout carries it (the 404 page too; `/search/` has no tag;
+  the `/est/` redirect stubs have no head scripts). The inline script first defines `dataLayer` and a `gtag()` that
+  only pushes to it, so `static/js/report.js` never throws; then it reads the parameter, then returns before adding
+  the Google script when the flag is set.
+- **Live host only:** the tag loads only when `location.hostname` is `meatlookup.com` or `www.meatlookup.com`
+  (regex `(^|\.)meatlookup\.com$`). Localhost previews, `npm run serve` and copies never load it.
+- **Test opt-in:** a browser test that needs GA hits on another host sets localStorage `ga-local` = `1`.
+- **Rule for future work:** any new page, template, embed or change to the tag must keep this inline check before
+  the tag loads. Never add a second GA or GTM loader (a `<script src=...googletagmanager...>` tag, a `<noscript>`
+  iframe, a first-party sender) that skips it; route it through `tagHead()` instead.
+- **Verify:** after `node scripts/build-site.mjs`, `grep -rl --include='*.html' -e googletagmanager -e 'gtag(' dist | xargs grep -L owner-gradi-7429`
+  must print nothing. Then headless Chrome (route `https://meatlookup.com/*` to `dist/`, count requests to
+  googletagmanager.com and google-analytics.com): a normal visit loads the tag; after `?owner-gradi-7429` the next
+  pages make 0 requests; `?owner-gradi-7429=off` loads it again; on localhost it never loads.
 
 ---
 
