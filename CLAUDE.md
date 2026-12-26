@@ -66,12 +66,14 @@ Break none of these. They protect visitors, small farms and the owner.
   (`rel="noopener"`, 44px target). Measured 2026-12-23 at 320, 390, 1440, light and dark: text 17.0:1 / 13.5:1,
   link 6.05:1 / 7.09:1 on the solid footer card; above the phone tab bar when scrolled to the end. Also in the
   disclaimer's first item, and as `publisher` (Organization, name only) in the methodology Dataset JSON-LD.
-- **Never show the contact address, and never put it in the HTML, JSON-LD, sitemap or a JS string.** It is
-  assembled at click time in `static/js/mail.js` from reversed parts and opens the visitor's mail app
-  (subject "MeatLookup"; off the contact page the body carries the page URL). Any element with `data-mail` uses
-  it: the footer "Contact us" (falls back to `/about/contact/` without JS) and the contact page's "Email us"
-  button (a `<noscript>` line says email needs JavaScript). `build-data.mjs` strips emails FSIS types into the
-  street field (M2539B). Check: `grep -r "artivicolab@gmail" dist/ static/ scripts/ templates/` prints nothing.
+- **Contact address: `hello@meatlookup.com`** (owner 2026-12-25; it replaced the old ArtivicoLab Gmail address and
+  the 2026-12-23 "never show the address" rule). Always a plain `mailto:` link that works without JS: the footer has
+  "Contact us" (`data-mail`) and the address itself as a link (`translate="no"`); the contact page has the
+  "Email us" button (`a.btn[data-mail]`) and "Our address: hello@meatlookup.com"; the privacy page ends with it.
+  `static/js/mail.js` only adds the page URL to the body off the contact page. The FSIS `userAgent` in
+  `site.config.json` uses it too. `build-data.mjs` strips emails FSIS types into the street field (M2539B).
+  Check: `grep -rE "artivicolab[@]gmail" dist/ static/ scripts/ templates/` prints nothing. Cloudflare may rewrite live
+  mailto links to `/cdn-cgi/l/email-protection#...`: check the built files, not the live HTML.
 - **Test fixtures can never deploy.** See "Test data" below. Never add more fake facilities.
 - **FSIS blocks scripts; never route around it.** See next section.
 
@@ -499,7 +501,7 @@ in `art.mjs`, CSS `static/css/lay-about.css` (prefix `ab-`, tokens only, linked 
   `section:help`), `chip`, `lede`; `<!--ico:name-->` in the body becomes an icon. The page crumbs stay one step, so no
   BreadcrumbList is added. Every legal and privacy sentence is the same as before (only split into cards with plain
   headings); the disclaimer still starts with "not affiliated ... It is created and managed by Artivico Lab." The
-  contact page keeps `<button type="button" class="btn" data-mail>Email us</button>` (mail.js), its `<noscript>` line,
+  contact page keeps the "Email us" button (`<a class="btn" href="mailto:hello@meatlookup.com?subject=MeatLookup" data-mail>`) and the address line,
   and the hide / remove / corrections guidance. Never click it in a test browser (it opens the owner's Mail app).
 - **/saved/** (`body.lay-st.lay-ab`, with `lay-state.css`): list pages v3 hero (`.lh`, field painting, chip "Saved on
   this device only"), then a v3 `table.plist` (Facility + EST, City, Phone pill, Save toggle) drawn by
@@ -682,8 +684,7 @@ Run all of these on a real build (not fixtures) and read the output:
   only adds search, near-me, filters and the report buttons. Keep rows in the HTML (filters hide, never remove).
 - **Short files, one job per file** where practical. `build-data.mjs` (516 lines) and `build-site.mjs` (600
   lines) are the exceptions today; split them rather than grow them.
-- **Never show the contact email, not even in a `mailto:` href**: use a `data-mail` element (see `static/js/mail.js`).
-  The `userAgent` string in `site.config.json` carries contact@meatlookup.com for FSIS; it is not visitor copy.
+- **Contact email**: `hello@meatlookup.com`, as `mailto:` links (see "Contact address" above).
 - Plain, honest wording; speak to the reader; no health claims.
 
 ---
